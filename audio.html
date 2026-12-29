@@ -5245,5 +5245,20 @@ document.getElementById("aiMeaning").onclick=async function(){
 apply();
 })();
 </script>
+
+<script>
+/* Share current line */
+(function(){
+var bar=document.getElementById("aiBar");if(!bar||document.getElementById("shareLine"))return;
+var b=document.createElement("button");b.id="shareLine";b.textContent="שתף שורה";
+b.onclick=async function(){
+ var line=(document.querySelector(".subtitle")||{}).textContent||document.title;
+ var text=line+"\n"+location.href;
+ if(navigator.share){try{await navigator.share({title:document.title,text:text,url:location.href});return;}catch(e){}}
+ try{await navigator.clipboard.writeText(text);b.textContent="הועתק ✓";setTimeout(function(){b.textContent="שתף שורה";},2000);}catch(e){}
+};
+bar.appendChild(b);
+})();
+</script>
 </body>
 </html>
