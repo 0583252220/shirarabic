@@ -5260,5 +5260,23 @@ b.onclick=async function(){
 bar.appendChild(b);
 })();
 </script>
+
+<script>
+/* Daily mix + save word */
+(function(){
+var bar=document.getElementById("aiBar");if(!bar)return;
+var b=document.createElement("button");b.textContent="מיקס יומי";
+b.onclick=function(){var artists=["אום כולתום","פיירוז","עבד אלחלים חאפז","ג׳ורג׳ וסוף","ורדה","חכים"];
+var a=artists[new Date().getDate()%artists.length];
+var q=document.getElementById("q");if(q){q.value=a;q.dispatchEvent(new Event("input",{bubbles:true}));q.scrollIntoView({behavior:"smooth"});}};
+bar.appendChild(b);
+var w=document.createElement("button");w.textContent="שמור מילה";
+w.onclick=function(){var line=(document.querySelector(".subtitle")||{}).textContent||"";
+if(!line.trim())return;var saved=JSON.parse(localStorage.getItem("myWords")||"[]");
+saved.push(line.trim());localStorage.setItem("myWords",JSON.stringify(saved.slice(-200)));
+w.textContent="נשמר ✓";setTimeout(function(){w.textContent="שמור מילה";},2000);};
+bar.appendChild(w);
+})();
+</script>
 </body>
 </html>
