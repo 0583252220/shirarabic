@@ -5012,5 +5012,32 @@ q.addEventListener("input",t);t();})();</script>
   addEventListener("online",sync); addEventListener("offline",sync); sync();
 })();
 </script>
+
+<script>
+/* deep links: ?q=search opens results, search updates the URL */
+(function(){
+  var q=document.getElementById("q"); if(!q) return;
+  try{
+    var params=new URLSearchParams(location.search);
+    var initial=params.get("q");
+    if(initial){ q.value=initial;
+      q.dispatchEvent(new Event("input",{bubbles:true}));
+      setTimeout(function(){ if(typeof doSearch==="function") doSearch(); },300);
+    }
+  }catch(e){}
+  var t=null;
+  q.addEventListener("input",function(){
+    clearTimeout(t);
+    t=setTimeout(function(){
+      try{
+        var v=q.value.trim();
+        var url=v?("?q="+encodeURIComponent(v)):location.pathname;
+        history.replaceState(null,"",url);
+        document.title=v?(v+" | שירים בערבית"):"שירים בערבית | חיפוש בעברית ותעתיק מעל הסרטון";
+      }catch(e){}
+    },800);
+  });
+})();
+</script>
 </body>
 </html>
