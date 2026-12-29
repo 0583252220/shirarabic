@@ -52,6 +52,14 @@ for(const f of ['index.html','audio.html']){
   assert(s.includes('libraryAllStyle')&&s.includes('allList')&&s.includes('כל השירים'),f+': library all songs');
   assert(s.includes('recentList')&&s.includes('נוספו לאחרונה'),f+': library recently added');
   assert(s.includes('cat-ico')&&s.includes('category icons in settings'),f+': settings category icons');
+  // search inside the queue with live count, tab keyboard navigation
+  assert(s.includes('queueSearchStyle')&&s.includes('queueSearch')&&s.includes('חיפוש בתור'),f+': queue search');
+  assert(s.includes('queueCount')&&s.includes('מוצגים')&&s.includes('MutationObserver'),f+': queue count stays live');
+  assert(s.includes('tab keyboard navigation')&&s.includes('ArrowLeft')&&s.includes('Home'),f+': tab keyboard navigation');
+  assert(s.includes('captionStrongBtn')&&s.includes('כיתוב חזק וקריא')&&s.includes('caption-strong'),'caption contrast toggle');
+  // library: add a whole tab to the queue, never replacing it
+  assert(s.includes('libraryAddAllStyle')&&s.includes('הוסף הכל לתור'),f+': add all to queue');
+  assert(s.includes('__addAllToQueue')&&s.includes('כל השירים כבר בתור'),f+': add-all keeps queue');
   assert(s.includes('function searchQueryVariants')&&s.includes('searchQueryVariants(ar, raw)'),f+': search variants');
 }
 const audio=fs.readFileSync('audio.html','utf8');
