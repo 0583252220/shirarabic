@@ -1198,6 +1198,11 @@ input,textarea,select{font-size:16px}
 .clear-q{flex:none;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;
   background:rgba(255,247,224,.16);color:inherit;display:grid;place-items:center}
 .clear-q[hidden]{display:none}
+
+#playPlaylist{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a05;
+  border:0;border-radius:99px;padding:12px 26px;font-weight:800;min-height:48px;
+  box-shadow:0 10px 24px rgba(185,138,47,.35)}
+#playPlaylist:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -1512,7 +1517,7 @@ input,textarea,select{font-size:16px}
       <h3>הפלייליסט שלי</h3>
       <p>מוסיפים שיר מהנגן, לוחצים ״נגן את הפלייליסט״, ובסוף כל שיר הבא מתחיל לבד.</p>
       <div class="actions" style="margin-top:6px">
-        <button class="btn teal small" id="playPlaylist" type="button">▶ נגן את הפלייליסט</button>
+        <button class="btn teal small" id="playPlaylist" type="button">נגן את הפלייליסט</button>
         <button class="btn ghost small" id="nextTrack" type="button" style="color:var(--ink)">השיר הבא</button>
         <button class="btn ghost small" id="shuffleBtn" type="button" aria-pressed="false" style="color:var(--ink)">ערבוב</button>
         <button class="btn ghost small" id="repeatBtn" type="button" aria-pressed="false" style="color:var(--ink)">חזרה</button>
