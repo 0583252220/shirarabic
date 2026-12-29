@@ -23,6 +23,19 @@ for(const f of ['index.html','audio.html']){
   assert(!s.includes('רומנטי'),f+': clean framing');
   // backup export/restore wired, search spelling variants present
   assert(s.includes('backupExportBtn')&&s.includes('backupImportBtn')&&s.includes('backupFile'),f+': backup wiring');
+  // clean professional player: options from top-left, caption small on top,
+  // no clutter in the middle, visible save row, mini player keeps playing
+  assert(s.includes('cleanPlayerStyle')&&s.includes('sheetSections'),f+': clean player menu');
+  assert(s.includes('sheetRepeat')&&s.includes('sheetShuffle')&&s.includes('חזרות וערבוב'),f+': repeats in menu');
+  assert(s.includes('left:10px')&&s.includes('#videoMenuBtn'),f+': menu from top-left edge');
+  assert(s.includes('#aiBar,.player-shell .controls,.ab-bar'),f+': middle clutter hidden');
+  assert(s.includes('saveRow')&&s.includes('שמור לספרייה')&&s.includes('הורד תעתיק'),f+': visible save row');
+  assert(s.includes('#playerSec:not(.active)')&&s.includes('יציאה ממסך הנגן לא עוצרת'),f+': leaving player keeps song');
+  assert(s.includes('bgExplain')&&s.includes('מגבלה של הדפדפן'),f+': background limit explained');
+  assert(s.includes('settings-group'),f+': settings dropdown groups');
+  assert(s.includes('dialectSel')&&s.includes('מצרי — גמאל'),f+': dialect select');
+  assert(s.includes('createElement("details")')&&s.includes('sheet-body')&&s.includes('sec("חזרות וערבוב",true)'),f+': menu sections are dropdowns');
+  assert(s.includes('if(nav)nav.remove()')&&s.includes('"infoBtn"'),f+': duplicate menu nav removed');
   assert(s.includes('function searchQueryVariants')&&s.includes('searchQueryVariants(ar, raw)'),f+': search variants');
 }
 const audio=fs.readFileSync('audio.html','utf8');

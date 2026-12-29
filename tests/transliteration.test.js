@@ -168,6 +168,34 @@ const cases = [
   ['يا ليت الزمان يرجع', 'יא לית אזמאן ירג׳ע'],
   ['تكفى لا تروح', 'תכפא לא תרוח'],
   ['ضفة النهر وجزيرة بعيدة', 'דפת אנהר וג׳זירה בעידה'],
+  // Palestinian/Jordanian, Sudanese, Yemeni, Maghrebi, classical
+  ['هسا جاي بدنا نشوفك', 'הסא ג׳אי בדנא נשופך'],
+  ['داير اشوفك يا زول', 'דאיר אשופך יא זול'],
+  ['اشتي اشوفك في صنعاء', 'אשתי אשופך פי צנעא'],
+  ['برشا نحبك يعيشك', 'ברשה נחיבך יעישך'],
+  ['هلبا نحبك باهي', 'הלבא נחיבך באהי'],
+  ['كيف حالك شو اسمك من وين', 'כיף חאלך שו אסמך מן וין'],
+  ['سامحني لا تزعل ابقى معي', 'סאמחני לא תזעל אבקא מעי'],
+  ['يلا بينا مش هيك عشان هيك', 'יאללה בינא מש היך עאשאן היך'],
+  // more sung lines: Egyptian, Levantine, Gulf, Maghrebi, dad/za as sung
+  ['ألف ليلة وليلة', 'אלף ליילה וליילה'],
+  ['على بالي', 'עלא באלי'],
+  ['أنا في انتظارك', 'אנא פי אינתזארכ'],
+  ['يا حبيبي تعالى الحقني', 'יא חביבי תעאל אילחקני'],
+  ['لسه فاكر', 'ליסה פאכר'],
+  ['يا ريتك معايا', 'יא ריתך מעאיא'],
+  ['مش قادر انسى', 'מש קאדר אנסא'],
+  ['خليك معايا', 'ח׳ליך מעאיא'],
+  ['يا غايب عني', 'יא ע׳איב עני'],
+  ['نامت عيوني', 'נאמת עיוני'],
+  ['ضاع عمري', 'דאע עומרי'],
+  ['ظلموني الناس', 'זלמוני אנאס'],
+  ['يا بعد عمري', 'יא בעד עומרי'],
+  ['يا هلا بالغالي', 'יא הלא באלע׳אלי'],
+  ['يا الزين نبغيك', 'יא אזין נבע׳יך'],
+  ['دخيلك يا قمرنا', 'דח׳ילך יא קמרנא'],
+  ['وحيد في الدنيا', 'וחיד פי אדוניא'],
+  ['نسيت النوم', 'נסית אנום'],
 ];
 
 let failed = 0;
@@ -191,6 +219,14 @@ for (const [ar, expected] of cases) {
     console.error(`FAIL audio ${ar}: got "${got}", expected "${expected}"`);
   }
 }
+// dialect profile: Egyptian jeem is sung as gimel, default keeps geresh
+if (arabicToHebrew('جمال يا جميل') !== 'ג׳מאל יא ג׳מיל') { failed++; console.error('FAIL dialect default'); }
+if (arabicToHebrew('جمال يا جميل', 'egyptian') !== 'גמאל יא גמיל') { failed++; console.error('FAIL dialect egyptian'); }
+if (arabicToHebrew('جايلك بكره', 'egyptian') !== 'גאילך בוכרה') { failed++; console.error('FAIL dialect egyptian line'); }
+setTranslitDialect('egyptian');
+if (arabicToHebrew('جمال') !== 'גמאל') { failed++; console.error('FAIL dialect global'); }
+setTranslitDialect('');
+if (arabicToHebrew('جمال') !== 'ג׳מאל') { failed++; console.error('FAIL dialect reset'); }
 // personal correction wins everywhere, clearing restores the engine
 setTranslitOverride('بحبش', 'בחיבשש');
 if (arabicToHebrew('بحبش') !== 'בחיבשש') { failed++; console.error('FAIL override'); }
