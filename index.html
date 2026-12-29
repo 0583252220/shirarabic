@@ -1173,6 +1173,14 @@ body:not(.typing) .convert{display:none}
 .own-controls input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;
   background:var(--gold2);border:2px solid #241a05}
 .seek-row{padding-block:8px}
+
+/* small Arabic conversion line, not huge boxes */
+.convert{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;align-items:baseline}
+.convert .box{background:transparent;border:0;padding:0;display:flex;gap:6px;align-items:baseline}
+.convert .label{font-size:.72rem;font-weight:600;margin:0;opacity:.85}
+.convert .val{font-size:.95rem;line-height:1.4;min-height:0;font-weight:600}
+.convert .box button{display:none}
+@media (min-width:721px){.convert .val{font-size:1rem}}
 </style>
 </head>
 <body>
