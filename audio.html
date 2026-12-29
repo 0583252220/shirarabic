@@ -5311,5 +5311,15 @@ var b=document.createElement("button");b.id="printBtn";b.textContent="הדפס �
 b.onclick=function(){window.print();};bar.appendChild(b);
 })();
 </script>
+
+<script>
+/* Loop current line */
+(function(){
+var bar=document.getElementById("aiBar");if(!bar||document.getElementById("loopLine"))return;
+var b=document.createElement("button");b.id="loopLine";b.textContent="חזור על שורה";
+b.onclick=function(){var btn=document.querySelector("[data-prev-line],#prevLine");if(btn)btn.click();};
+bar.appendChild(b);
+})();
+</script>
 </body>
 </html>
