@@ -26,5 +26,34 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "categories": [
+  "music",
+  "entertainment",
+  "education"
+ ],
+ "shortcuts": [
+  {
+   "name": "חיפוש שיר",
+   "short_name": "חיפוש",
+   "url": "./?q=פיירוז",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "אום כולתום",
+   "short_name": "אום כולתום",
+   "url": "./?q=אום כולתום",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
  ]
 }
