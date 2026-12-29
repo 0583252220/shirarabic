@@ -1203,6 +1203,23 @@ input,textarea,select{font-size:16px}
   border:0;border-radius:99px;padding:12px 26px;font-weight:800;min-height:48px;
   box-shadow:0 10px 24px rgba(185,138,47,.35)}
 #playPlaylist:active{transform:scale(.97)}
+
+/* phase 9: safe areas, landscape overlays, toast, drawer polish */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.bottom-nav{margin-bottom:env(safe-area-inset-bottom)}
+.wa-fab{bottom:calc(170px + env(safe-area-inset-bottom))}
+@media (max-height:500px) and (orientation:landscape){
+  .popup,.drive{max-height:92dvh;overflow-y:auto}
+}
+.toast{max-width:min(92vw,480px);text-align:center;line-height:1.5}
+.drawer summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+button,a{-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none;user-select:none}
+::selection{background:var(--gold);color:#241a05}
+@media (prefers-contrast:more){
+  :root{--muted:#3d4a48}
+  .result-meta,.lib-text small{color:inherit}
+}
 </style>
 </head>
 <body>
