@@ -16,11 +16,6 @@
 <link rel="alternate" hreflang="ar" href="https://0583252220.github.io/shirarabic/">
 <link rel="alternate" hreflang="x-default" href="https://0583252220.github.io/shirarabic/">
 <meta property="og:url" content="https://0583252220.github.io/shirarabic/">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="שירים בערבית — תעתיק בעברית">
-<meta name="twitter:image" content="https://0583252220.github.io/shirarabic/share-1200x630.png">
-<meta property="og:image" content="https://0583252220.github.io/shirarabic/share-1200x630.png">
 <script>try{var _t=localStorage.getItem("shirarabic:theme");if(_t==="dark"||_t==="light"){document.documentElement.setAttribute("data-theme",_t);document.documentElement.style.colorScheme=_t;}}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b3a'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23d9b45c' font-family='serif'%3E%D8%B7%3C/text%3E%3C/svg%3E">
 <title>שמע בלבד — שירים בערבית | חיפוש בעברית ותעתיק על המסך</title>
@@ -40,7 +35,6 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"שירים בערבית","alternateName":["أغاني عربية","שירים בערבית בתעתיק עברי"],"inLanguage":"he","description":"אתר שירים בערבית: חיפוש שיר או זמר בעברית, גם עם שגיאות כתיב, והאזנה לשיר עם מילותיו בתעתיק עברי על המסך.","about":{"@type":"Thing","name":"שירים בערבית"}}
 </script>
-<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="dns-prefetch" href="https://www.youtube.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2098,6 +2092,38 @@ var WORDS = {
   "بيت":"בית","باب":"באב","طريق":"טריק","بحر":"בחר","نهر":"נהר","سماء":"סמאא","أرض":"ארד","الأرض":"אלארד",
   "ورد":"ורד","زهر":"זהר","عطر":"עטר","نسيم":"נסים","مطر":"מטר","ريح":"ריח","نار":"נאר","ماء":"מאא",
   "غني":"ע׳ני","أغني":"אע׳ני","اسمع":"אסמע","شوف":"שוף","تعال":"תעאל","روحي وقلبي":"רוחי וקלבי",
+  /* sung forms heard in real lines: pronouns, dialect verbs, everyday song words */
+  "معاك":"מעאך","معايا":"מעאיא","وياك":"ויאך","ويايا":"ויאיא","معانا":"מעאנא","معاكم":"מעאכום",
+  "هواك":"הוואך","حبك":"חובך","قلبك":"קלבך","صوتك":"צוותך","عمرك":"עומרך","وحدك":"ווחדך",
+  "قوي":"אווי","حلوة":"חילווה","حلو":"חילו","بعرف":"בעארף","أعرفش":"אערפש","بيعرف":"ביעארף",
+  "عم":"עאם","هيك":"היך","هالحكي":"האלחכי","الحكي":"אלחכי","حكي":"חכי","فكر":"פאכר","أفكر":"אפכר",
+  "بيوجعني":"ביווג׳עני","بيصحيني":"ביצחיני","قتلني":"קתלני","غبت":"ע׳יבת","أشوفك":"אשופך",
+  "لسه":"ליסה","لسا":"ליסה","احنا":"איחנא","إحنا":"איחנא","حاجة":"חאג׳ה","عليه":"עליה","عليها":"עליהא",
+  "تعالى":"תעאל","تعال":"תעאל","تملي":"תמלי","حتى":"חתא","دلع":"דלאע","أجمل":"אג׳מל","سيدي":"סידי",
+  "أنستينا":"אנסתינא","جانا":"ג׳אנא","فرحنا":"פרחנא","ربيع":"רביע","بديع":"בדיע","صبح":"צבח","طل":"טל",
+  "هويت":"הוית","انتهيت":"אנתהית","هنا":"הנא","بلاش":"בלאש","دول":"דול","خليك":"ח׳ליך","جنبي":"ג׳נבי",
+  "تخافش":"תח׳אפש","أوعى":"אועא","هتنساني":"התנסאני","تنساني":"תנסאני","أنساك":"אנסאך","أنسى":"אנסא",
+  "مش":"מש","قادر":"קאדר","إياك":"איאך","ترجع":"תרג׳ע","هيدا":"היידא","صحيح":"צחיח","عشانك":"עשאנך",
+  "عشان":"עשאן","علشان":"עלשאן","خاطر":"ח׳אטר","دي":"די","غرقان":"ע׳רקאן","نزلت":"נזלת","خدي":"ח׳די",
+  "الشوق":"אשוק","ارجع":"ארג׳ע","النوم":"אנום","قولوا":"קולו","ضحكت":"דחכת","مشتاق":"משתאק",
+  "فاكرك":"פאכרך","فاكر":"פאכר","سهران":"סהראן","واقف":"ואקף","دليلي":"דלילי","تقول":"תקול",
+  "ظالمني":"זאלמני","أروح":"ארוח","لمين":"למין","عذاب":"עד׳אב","خاطري":"ח׳אטרי","الكون":"אלכון",
+  "العيد":"אלעיד","الخميس":"אלח׳מיס","بعد":"בעד","ننسى":"ננסא","فات":"פאת","حنين":"חנין",
+  "مشتاقلك":"משתאקלך","ليلتنا":"ליילתנא","فرحة":"פרחה","بيك":"ביך","نار":"נאר","يوجعني":"יוג׳עני",
+  "وجع":"ווג׳ע","دموعي":"דמועי","عيونك":"עיונך","بابي":"באבי","قمرين":"קמרין","عينين":"עינין",
+  "طبلي":"טבלי","طبطب":"טבטב","الليلة":"אללילה","الليالي":"אלליאלי","سوا":"סווא","سهر":"סהר",
+  "سهرت":"סהרת","نام":"נאם","نمت":"נמת","صحيت":"צחית","رجعت":"רג׳עת","رجع":"רג׳ע","غاب":"ע׳אב",
+  "غايب":"ע׳איב","حاضر":"חאדר","واقفة":"ואקפה","قاعدة":"קאעדה","ماشية":"מאשיה","جاية":"ג׳איה",
+  "رايحة":"ראיחה","عايشة":"עאישה","عايش":"עאיש","ميت":"מיית","تعبانة":"תעבאנה","زعلانة":"זעלאנה",
+  "فرحانة":"פרחאנה","مبسوطة":"מבסוטה","حزينة":"חזינה","وحيدة":"וחידה","غريبة":"ע׳ריבה","جميلة":"ג׳מילה",
+  "كبيرة":"כבירה","صغيرة":"צע׳ירה","جديدة":"ג׳דידה","قديمة":"קדימה","بعيدة":"בעידה","قريبة":"קריבה",
+  "سعيدة":"סעידה","طويلة":"טווילה","قصيرة":"קצירה","حلوين":"חילוין","غاليين":"ע׳אליין",
+  "يا عيني":"יא עיני","يا قلبي":"יא קלבי","يا روحي":"יא רוחי","يا عمري":"יא עומרי",
+  "يا ليل يا عين":"יא ליל יא עין","يا ليل":"יא ליל","الله عليك":"אללה עליך",
+  "الله يرحمه":"אללה ירחמו","الله يخليك":"אללה יח׳ליך","الله يسلمك":"אללה יסלמך",
+  "يا حبيبي يا نور العين":"יא חביבי יא נור אלעין","نور العين":"נור אלעין",
+  "أهلاً وسهلاً":"אהלן וסהלן","أهلا وسهلا":"אהלן וסהלן","صباح الخير":"צבאח אלח׳יר",
+  "مساء الخير":"מסאא אלח׳יר","ليلة سعيدة":"ליילה סעידה","كل سنة وانت طيب":"כול סנה ואינתה טייב",
   /* sung pronunciation: pronouns, dialect and common song words */
   "عليكم":"עליכום","إليك":"איליך","لديك":"לדיך","عندي":"ענדי","عندك":"ענדך","عنده":"ענדו","عندها":"ענדהא",
   "معي":"מעי","معك":"מעך","معاه":"מעאה","معاها":"מעאהא","ليك":"ליך","ليكي":"ליכי","ليا":"ליא","ليه":"ליה",
@@ -2143,12 +2169,53 @@ var WORDS = {
   "قلوبنا":"קלובנא","عيوننا":"עיוננא","حياتنا":"חיאתנא","دنيانا":"דוניאנא","بلدنا":"בלדנא","أهلنا":"אהלנא",
   "ناسنا":"נאסנא","حبنا":"חובנא","عشقنا":"עשקנא","غرامنا":"ע׳ראמנא","شوقنا":"שוקנא","حنينا":"חנינא",
   "وينك":"וויינך","وين":"וויין","شلونك":"שלונך","شلون":"שלון","هلا":"הלא","هلا والله":"הלא ואללה","مرحبتين":"מרחבתין",
-  "تسلم":"תסלם","يسلمو":"יסלמו","الله يسلمك":"אללה יסלמך","مبروك":"מברוך","إن شاء الله":"אין שאא אללה",
-  "ما شاء الله":"מא שאא אללה","الحمد لله":"אלחמד ליללה","بسم الله":"ביסם אללה","توكلنا":"תוכולנא"
+  "تسلم":"תסלם","يسلمو":"יסלמו","الله يسلمك":"אללה יסלמך","مبروك":"מברוך","إن شاء الله":"אינשאללה",
+  "ما شاء الله":"מאשאללה","الحمد لله":"אלחמד ליללה","بسم الله":"ביסמיללה","توكلنا":"תוכולנא"
 
 ,
-  "אום":"أم","אמ":"أم","כולתום":"كلثوم","כולת׳ום":"كلثوم","כלתום":"كلثوم","כולסום":"كلثوم","פיירוז":"فيروز","פירוז":"فيروز","אינתה":"إنت","אנתה":"إنت","אנת":"إنت","עומרי":"عمري","אלף":"ألف","לילה":"ليلة","וליילה":"وليلة","אלאטלאל":"الأطلال","אטלאל":"الأطلال","סירת":"سيرة","אלחוב":"الحب","חביבי":"حبيبي","חייאתי":"حياتي","יא":"يا","מסהרני":"مسهرني","עבד":"عبد","אלחלים":"الحليم","חאפז":"حافظ","חאפט׳":"حافظ","מחמד":"محمد","פריד":"فريد","אלאטרש":"الأطرش","אטרש":"الأطرش","ווהאב":"الوهاب","אלוהאב":"الوهاب","ורדה":"وردة","צבאח":"صباح","חוסיין":"حسين","אלג׳סמי":"الجسمي","ג׳סמי":"الجسمي","קאזם":"كاظم","אלסאהר":"الساهر","עמר":"عمرو","דיאב":"دياب","תאמר":"تامر","חוסני":"حسني","ננסי":"نانسي","עג׳רם":"عجرم","אליסה":"إليسا","שירין":"شيرين","אסאלה":"أصالة","מאג׳דה":"ماجدة","אלרומי":"الرومي","ג׳ורג׳":"جورج","ווסוף":"وسوف","מלחם":"ملحم","אלווהאב":"الوهاب","ואהב":"الوهاب","מחמוד":"محمود","פאוזי":"فوزي","עדויה":"عدوية","רושדי":"رشدي","אלאסמר":"الأسمر","עזיזה":"عزيزة","ג׳לאל":"جلال","סועאד":"سعاد","אלהודא":"الهدى","טטליסס":"تاتليسس","טאטליסס":"تاتليسس","טטליס":"تاتليسس","ברקאת":"بركات","ברכאת":"بركات","זין":"زين","וואהב":"الوهاب","סמירה":"سميرة","נסם":"نسم","עלינא":"علينا","אלהווא":"الهوى","הווא":"هوى","קאריאת":"قارئة","אלפנג׳אן":"الفنجان","פנג׳אן":"فنجان","סוואח":"سواح","בעיד":"بعيد","ענך":"عنك","ענכ":"عنك","אמל":"أمل","דארת":"دارت","אלאיאם":"الأيام","פכרוני":"فكروني","הרדן":"الأردن","אלארדן":"الأردن","אלרדן":"الأردن","ארדן":"الأردن","מצר":"مصر","לבנאן":"لبنان","בירות":"بيروت","דמשק":"دمشق","בגדאד":"بغداد","אלקאהרה":"القاهرة","קהיר":"القاهرة","שיר":"أغنية","שירים":"أغاني","מקורי":"الأصلية","מקורית":"الأصلية","הופעה":"حفلة","חי":"مباشر","עוד":"عود","דרבוקה":"طبلة","אורגן":"أورغ","כינור":"كمان","בושרת":"بشرة","ח׳יר":"خير","כיפך":"كيفك","כיפכ":"كيفك","סאלוני":"سألوني","אנאס":"الناس","זהרת":"زهرة","אלמדאאן":"المدائن","חביתך":"حبيتك","באלציף":"بالصيف","באלסיף":"بالصيف","אנהאר":"النهر","ג׳אנה":"جانا","אחלב":"أحلف","בסמאהא":"بسماها","אלליל":"الليل","אהלן":"أهلا","סלאם":"سلام","מרחבא":"مرحبا","אחמד":"أحمد","עלי":"علي","חסן":"حسن","אברהים":"إبراهيم","יוסף":"يوسف","סעיד":"سعيد","כרים":"كريم","נור":"نور","קמר":"قمر","שמס":"شمس","זהרה":"زهرة","ורד":"ورد","ג׳מיל":"جميل","ח׳ליל":"خليل","סמיר":"سمير","ראמי":"رامي","סונבאטי":"السنباطي","בליע׳":"بليغ","חמדי":"حمدي","זיאד":"زياد","רחבאני":"الرحباني","אלא":"إلى","עלא":"على","פי":"في","מן":"من","מא":"ما","לא":"لا","כול":"كل","יום":"يوم","זמאן":"زمان","קלבי":"قلبي","רוחי":"روحي","עיני":"عيني","דוניא":"دنيا","אדוניא":"الدنيا","חוב":"حب","עשק":"عشق","ג׳נא":"جانا","אל":"ال","אבו":"أبو","אבן":"ابن","בנת":"بنت","אח׳":"أخ","אוח׳ת":"أخت","מוחמד":"محمد","אלואהב":"الوهاب","עבדלוואהב":"عبد الوهاب","סבאח":"صباح","פח׳רי":"فخري","פכרי":"فخري","אסמהאן":"أسمهان","מוראד":"مراد","נג׳את":"نجاة","אלצע׳ירה":"الصغيرة","פאיזה":"فايزة","סייד":"سيد","דרוויש":"درويش","ריאד":"رياض","אלסונבאטי":"السنباطي","אלג׳זאיריה":"الجزائرية","האני":"هاني","שאכר":"شاكر","וואיל":"وائل","כפורי":"كفوري","ראגב":"راغب","עלאמה":"علامة","נאזם":"ناظم","נאט׳ם":"ناظم","אלע׳זאלי":"الغزالي"
+  "אום":"أم","אמ":"أم","כולתום":"كلثوم","כולת׳ום":"كلثوم","כלתום":"كلثوم","כולסום":"كلثوم","פיירוז":"فيروز","פירוז":"فيروز","אינתה":"إنت","אנתה":"إنت","אנת":"إنت","עומרי":"عمري","אלף":"ألف","לילה":"ليلة","וליילה":"وليلة","אלאטלאל":"الأطلال","אטלאל":"الأطلال","סירת":"سيرة","אלחוב":"الحب","חביבי":"حبيبي","חייאתי":"حياتي","יא":"يا","מסהרני":"مسهرني","עבד":"عبد","אלחלים":"الحليم","חאפז":"حافظ","חאפט׳":"حافظ","מחמד":"محمد","פריד":"فريد","אלאטרש":"الأطرش","אטרש":"الأطرش","ווהאב":"الوهاب","אלוהאב":"الوهاب","ורדה":"وردة","צבאח":"صباح","חוסיין":"حسين","אלג׳סמי":"الجسمي","ג׳סמי":"الجسمي","קאזם":"كاظم","אלסאהר":"الساهر","עמר":"عمرو","דיאב":"دياب","תאמר":"تامر","חוסני":"حسني","ננסי":"نانسي","עג׳רם":"عجرم","אליסה":"إليسا","שירין":"شيرين","אסאלה":"أصالة","מאג׳דה":"ماجدة","אלרומי":"الرومي","ג׳ורג׳":"جورج","ווסוף":"وسوف","מלחם":"ملحم","אלווהאב":"الوهاب","ואהב":"الوهاب","מחמוד":"محمود","פאוזי":"فوزي","עדויה":"عدوية","רושדי":"رشدي","אלאסמר":"الأسمر","עזיזה":"عزيزة","ג׳לאל":"جلال","סועאד":"سعاد","אלהודא":"الهدى","טטליסס":"تاتليسس","טאטליסס":"تاتليسس","טטליס":"تاتليسس","ברקאת":"بركات","ברכאת":"بركات","זין":"زين","וואהב":"الوهاب","סמירה":"سميرة","נסם":"نسم","עלינא":"علينا","אלהווא":"الهوى","הווא":"هوى","קאריאת":"قارئة","אלפנג׳אן":"الفنجان","פנג׳אן":"فنجان","סוואח":"سواح","בעיד":"بعيد","ענך":"عنك","ענכ":"عنك","אמל":"أمل","דארת":"دارت","אלאיאם":"الأيام","פכרוני":"فكروني","הרדן":"الأردن","אלארדן":"الأردن","אלרדן":"الأردن","ארדן":"الأردن","מצר":"مصر","לבנאן":"لبنان","בירות":"بيروت","דמשק":"دمشق","בגדאד":"بغداد","אלקאהרה":"القاهرة","קהיר":"القاهرة","שיר":"أغنية","שירים":"أغاني","מקורי":"الأصلية","מקורית":"الأصلية","הופעה":"حفلة","חי":"مباشر","עוד":"عود","דרבוקה":"طبلة","אורגן":"أورغ","כינור":"كمان","בושרת":"بشرة","ח׳יר":"خير","כיפך":"كيفك","כיפכ":"كيفك","סאלוני":"سألوني","אנאס":"الناس","זהרת":"زهرة","אלמדאאן":"المدائن","חביתך":"حبيتك","באלציף":"بالصيف","באלסיף":"بالصيف","אנהאר":"النهر","ג׳אנה":"جانا","אחלב":"أحلف","בסמאהא":"بسماها","אלליל":"الليل","אהלן":"أهلا","סלאם":"سلام","מרחבא":"مرحبا","אחמד":"أحمد","עלי":"علي","חסן":"حسن","אברהים":"إبراهيم","יוסף":"يوسف","סעיד":"سعيد","כרים":"كريم","נור":"نور","קמר":"قمر","שמס":"شمس","זהרה":"زهرة","ורד":"ورد","ג׳מיל":"جميل","ח׳ליל":"خليل","סמיר":"سمير","ראמי":"رامي","סונבאטי":"السنباطي","בליע׳":"بليغ","חמדי":"حمدي","זיאד":"زياد","רחבאני":"الرحباني","אלא":"إلى","עלא":"على","פי":"في","מן":"من","מא":"ما","לא":"لا","כול":"كل","יום":"يوم","זמאן":"زمان","קלבי":"قلبي","רוחי":"روحي","עיני":"عيني","דוניא":"دنيا","אדוניא":"الدنيا","חוב":"حب","עשק":"عشق","ג׳נא":"جانا","אל":"ال","אבו":"أبو","אבן":"ابن","בנת":"بنت","אח׳":"أخ","אוח׳ת":"أخت","מוחמד":"محمد","אלואהב":"الوهاب","עבדלוואהב":"عبد الوهاب","סבאח":"صباح","פח׳רי":"فخري","פכרי":"فخري","אסמהאן":"أسمهان","מוראד":"مراد","נג׳את":"نجاة","אלצע׳ירה":"الصغيرة","פאיזה":"فايزة","סייד":"سيد","דרוויש":"درويش","ריאד":"رياض","אלסונבאטי":"السنباطي","אלג׳זאיריה":"الجزائرية","האני":"هاني","שאכר":"شاكر","וואיל":"وائل","כפורי":"كفوري","ראגב":"راغب","עלאמה":"علامة","נאזם":"ناظم","נאט׳ם":"ناظم","אלע׳זאלי":"الغزالي",
+  "عشان":"עאשאן","علشان":"עלאשאן","عشانك":"עאשאנך","دلوقتي":"דילוקתי","بكره":"בוכרה","بكرا":"בוכרא",
+  "امبارح":"אימבארח","النهارده":"אינהארדה","اوي":"אווי","وين":"ויין","شباك":"שובאכ","صوت":"צוות",
+  "غنوة":"ע׳ינוה","أغنية":"אוע׳ניה","اغنية":"אוע׳ניה","موال":"מוואל","طرب":"טאראב","دف":"דוף",
+  "طبلة":"טאבלה","كمنجة":"כמאנג׳ה","صبح":"צובח","هوا":"האווא","ميه":"מאיה","وش":"ויש",
+  "ضحكة":"דיחכה","دمعة":"דאמעה","بسمة":"באסמה","نظرة":"נאזרה","حضن":"חודן","ميحانه":"מיחאנה",
+  "بحب":"בחיב","بتحب":"בתחיב","بنحب":"בנחיב","بيحب":"ביחיב","بيحبوا":"ביחיבו","بحكي":"בחכי",
+  "بيحكي":"ביחכי","بيقول":"ביקול","بتقول":"בתקול","بنقول":"בנקול","بيشوف":"בישוף","بتشوف":"בתשוף",
+  "بيعرف":"ביעארף","بتعرف":"בתעארף","بيروح":"בירוח","بييجي":"בייג׳י","بيجي":"ביג׳י","بيغني":"ביע׳ני",
+  "بتغني":"בתע׳ני","بيسمع":"ביסמע","بيكتب":"ביכתב","بينام":"בינאם","بيصحى":"ביצחא","بيضحك":"בידחכ",
+  "بيبكي":"ביבכי","بيفكر":"ביפכר","بينسى":"בינסא","بيفتكر":"בייפתכר","بيستنى":"בייסטנא",
+  "اجوا":"איג׳ו","إجوا":"איג׳ו","رحت":"רוחת","رحنا":"רוחנא","جيت":"ג׳ית","جينا":"ג׳ינא",
+  "شفت":"שופת","شفتك":"שופתך","عرفت":"ערפת","سمعت":"סמעת","قلت":"קולת","قلتلك":"קולתלך",
+  "كتبت":"כתבת","نسيت":"נסית","فكرت":"פכרת","حبيت":"חבית","عشقت":"עשקת","غنيت":"ע׳נית",
+  "هروح":"הארוח","هقول":"האקול","هشوفك":"האשופך","هحبك":"האחיבך","هاروح":"הארוח","حروح":"חארוח",
+  "حشوفك":"חאשופך","رح اروح":"רח ארוח","رح روح":"רח רוח","بدي روح":"בדי רוח","بدي شوفك":"בדי שופך",
+  "مابحبش":"מאבחיבש","بحبش":"בחיבש","معرفش":"מעארפש","ماعرفش":"מאעארפש","مقدرش":"מקדרש",
+  "ماقدرش":"מאקדרש","منساش":"מנסאש","مانساش":"מאנסאש","مش قادر":"מש קאדר","مش عارف":"מש עארף",
+  "يا قلبي":"יא קלבי","يا روحي":"יא רוחי","يا عيني":"יא עיני","يا حياتي":"יא חייאתי","نور العين":"נור אלעין",
+  "على طول":"עלא טול","من زمان":"מן זמאן","كل يوم":"כול יום","كل ليلة":"כול לילה","بعدين":"בעדין",
+  "قبلين":"קבלין","هون":"הון","هونيك":"הוניכ","هناك":"הנאכ","هنا":"הנא","برا":"ברא","جوا":"ג׳ווא",
+  "فوق":"פוק","تحت":"תחת","قدام":"קודאם","ورا":"ווארא","جنب":"ג׳אנב","حوالي":"חוואלי",
+  "شوية":"שווייה","شوي":"שווי","كتير اوي":"כתיר אווי","قوي اوي":"אווי אווי","خالص":"ח׳אלץ",
+  "برضو":"ברדו","برضه":"ברדו","كمان":"כמאן","لسه بدري":"ליסה בדרי","بدري":"בדרי","متأخر":"מתאח׳ר",
+  "زعلان":"זעלאן","فرحان":"פרחאן","تعبان":"תעבאן","جعان":"ג׳עאן","عطشان":"עטשאן","نعسان":"נעסאן",
+  "خايف":"ח׳איף","واقف":"ואקף","قاعد":"קאעד","ماشي":"מאשי","جاي":"ג׳אי","رايح":"ראיח",
+  "طالع":"טאלע","نازل":"נאזל","داخل":"דאח׳ל","خارج":"ח׳ארג׳","مسافر":"מסאפר","راجع":"ראג׳ע",
+  "شايف":"שאיף","سامع":"סאמע","فاهم":"פאהם","ناسي":"נאסי","فاكر":"פאכר","مستني":"מסתני",
+  "وحشتني":"וחשתני","وحشتيني":"וחשתיני","اشتقتلك":"אשתקתלך","مشتاق":"משתאק","مشتاقة":"משתאקה",
+  "بحبك اوي":"בחיבך אווי","بحبك كتير":"בחיבך כתיר","انت حياتي":"אינתה חייאתי","انتي حياتي":"אינתי חייאתי",
+  "عيونك":"עיונך","عيوني":"עיוני","قلبك":"קלבך","روحك":"רוחך","صوتك":"צוותך","ضحكتك":"דיחכתך",
+  "اسمك":"אסמך","عمرك":"עומרך","حبك":"חובך","هواك":"הוואך","معاك":"מעאך","معايا":"מעאיא",
+  "وياك":"וייאך","ويايا":"וייאיא","عليك":"עליך","عليا":"עליא","اليك":"איליך","ليك":"ליכ","ليا":"ליא"
+
 };
+/* personal corrections: a word the user fixed stays fixed everywhere */
+var TRANSLIT_OVERRIDES={};
+try{ TRANSLIT_OVERRIDES=JSON.parse(localStorage.getItem("shirarabic:translitFixes")||"{}")||{}; }catch(e){}
+function setTranslitOverride(ar,he){
+  var k=stripMarks(String(ar||"").trim()); if(!k) return;
+  if(he) TRANSLIT_OVERRIDES[k]=he; else delete TRANSLIT_OVERRIDES[k];
+  try{ localStorage.setItem("shirarabic:translitFixes",JSON.stringify(TRANSLIT_OVERRIDES)); }catch(e){}
+}
 function stripMarks(s){ return s.replace(/[\u064B-\u0655\u0670\u0640\u0674]/g,""); }
 function applyFinals(word){
   if(!word) return word;
@@ -2206,6 +2273,34 @@ function assimilateArticle(raw, clean){
 var SUFFIXES=["ها","هم","هن","نا","ني","كم","كن","ك","ي","ه"];
 var SUFFIX_HE=["הא","הום","הן","נא","ני","כום","כן","ך","י","ו"];
 function decompose(clean){
+  /* dialect negation ما...ش / verb+ش: بحبش is בחיבש, مابحبش מאבחיבש */
+  if(clean.length>4 && clean.slice(-1)==="ش"){
+    var negStem=clean.slice(0,-1), negPre="";
+    if(negStem.indexOf("ما")===0 && negStem.length>4){ negPre="מא"; negStem=negStem.slice(2); }
+    var negHit=dictLookup(negStem) || decompose(negStem);
+    if(negHit) return applyFinals(negPre+negHit.replace(/[םןףץך]$/,"")+"ש");
+  }
+  /* future ها (Egyptian) / حا (Levantine): هروح הארוח, حشوفك חאשופך */
+  if(clean.length>4 && (clean.indexOf("ها")===0 || clean.indexOf("حا")===0)){
+    var futStem=clean.slice(2);
+    var futHit=dictLookup(futStem) || decompose(futStem);
+    if(futHit) return applyFinals((clean[0]==="ه"?"הא":"חא")+futHit);
+  }
+  /* present tense ب/بت/بن/بي + verb: the sung vowel is written,
+     بتحب בתחיב, بيقول ביקול, بنشوف בנשוף */
+  var pres=clean.match(/^(بي|بت|بن|ب)(.+)$/);
+  if(pres && clean.length>3){
+    var presStem=pres[2];
+    var presHit=dictLookup(presStem) || dictLookup("ي"+presStem) || dictLookup("ت"+presStem);
+    if(!presHit && pres[1].length===1) presHit=dictLookup("ي"+presStem);
+    if(presHit && pres[1].length===2){
+      var presHe={"بي":"בי","بت":"בת","بن":"בנ"}[pres[1]];
+      var stemHe=presHit;
+      if(dictLookup(presStem)===presHit) stemHe=presHit;
+      else stemHe=presHit.slice(1);
+      return applyFinals(presHe+stemHe);
+    }
+  }
   for(var i=0;i<SUFFIXES.length;i++){
     var suf=SUFFIXES[i];
     if(clean.slice(-suf.length)===suf && clean.length>suf.length+2){
@@ -2245,6 +2340,7 @@ function decompose(clean){
 }
 function translitWord(raw, construct){
   var clean=stripMarks(raw);
+  if(TRANSLIT_OVERRIDES[clean]) return TRANSLIT_OVERRIDES[clean];
   if(construct && (clean.indexOf("ال")===0 || (/^[وفبكل]ال/.test(clean)))) construct=false;
   var hit=dictLookup(clean);
   if(hit){
@@ -2307,22 +2403,51 @@ function arabicToHebrew(text){
   if(!text) return "";
   return text.split("\n").map(function(line){
     var toks=line.split(/(\s+)/);
-    return toks.map(function(tok,ti){
-      if(/^\s+$/.test(tok)||tok==="") return tok;
+    var out=[], i=0;
+    function parseTok(tok){
       var m=tok.match(/^([^\u0600-\u06FF]*)([\u0600-\u06FF][\u0600-\u06FF\u064B-\u0652\u0670]*)([^\u0600-\u06FF]*)$/);
-      if(!m) return tok;
+      return m ? {pre:m[1], core:m[2], post:m[3]} : null;
+    }
+    while(i<toks.length){
+      var tok=toks[i];
+      if(/^\s+$/.test(tok)||tok===""){ out.push(tok); i++; continue; }
+      var p=parseTok(tok);
+      if(!p){ out.push(tok); i++; continue; }
+      /* phrases sung as one unit win over word-by-word conversion:
+         إن شاء الله is אינשאללה, not three separate words */
+      var phrase=null, phraseLen=0, phrasePost="";
+      if(!p.pre && !p.post){
+        for(var n=4;n>=2;n--){
+          var cores=[], ok=true, lastPost="";
+          for(var k=0;k<n;k++){
+            var ti=i+k*2;
+            if(ti>=toks.length){ ok=false; break; }
+            if(k>0 && !/^\s+$/.test(toks[ti-1])){ ok=false; break; }
+            var pk=parseTok(toks[ti]);
+            if(!pk || pk.pre || (pk.post && k<n-1)){ ok=false; break; }
+            cores.push(stripMarks(pk.core)); lastPost=pk.post;
+          }
+          if(!ok) continue;
+          var key=cores.join(" ");
+          var hit=dictLookup(key) ||
+            dictLookup(key.replace(/[أإآٱ]/g,"ا"));
+          if(hit){ phrase=hit; phraseLen=n; phrasePost=lastPost; break; }
+        }
+      }
+      if(phrase){ out.push(phrase+phrasePost); i+=phraseLen*2-1; continue; }
       var construct=false;
-      for(var j=ti+1;j<toks.length;j++){
+      for(var j=i+1;j<toks.length;j++){
         var nt=stripMarks(toks[j].trim());
         if(!nt) continue;
         construct=nt.indexOf("ال")===0 && nt.length>2;
         break;
       }
-      return m[1]+translitWord(m[2],construct)+m[3];
-    }).join("");
+      out.push(p.pre+translitWord(p.core,construct)+p.post);
+      i++;
+    }
+    return out.join("");
   }).join("\n");
 }
-
 /* ============ Hebrew -> Arabic search query ============ */
 var HE2AR_WORDS = {
   "אום":"أم","אמ":"أم","כולתום":"كلثوم","כולת׳ום":"كلثوم","כלתום":"كلثوم","כולסום":"كلثوم","פיירוז":"فيروز","פירוז":"فيروز",
@@ -2378,6 +2503,58 @@ function hebrewToArabic(text){
   return text.trim().split(/\s+/).map(hebrewWordToArabic).join(" ");
 }
 
+
+/* Latin search ("fairuz", "anta omri") becomes an Arabic query too,
+   so the whole world can search in the letters it has. Known names
+   and song words first; otherwise a consonant skeleton with the
+   long vowels, added as one more query form — never replacing the
+   original, so no result is lost. */
+var LATIN_KNOWN={"fairuz":"فيروز","fayrouz":"فيروز","umm":"أم","kulthum":"كلثوم","kalthoum":"كلثوم",
+ "abdel":"عبد","halim":"الحليم","hafez":"حافظ","farid":"فريد","atrash":"الأطرش","warda":"وردة",
+ "kazem":"كاظم","saher":"الساهر","hussain":"حسين","jassmi":"الجسمي","george":"جورج","wassouf":"وسوف",
+ "amr":"عمرو","diab":"دياب","nancy":"نانسي","ajram":"عجرم","elissa":"إليسا","sherine":"شيرين",
+ "assala":"أصالة","majida":"ماجدة","roumi":"الرومي","sabah":"صباح","fakhri":"فخري","asmahan":"أسمهان",
+ "leila":"ليلى","layla":"ليلى","mourad":"مراد","nagat":"نجاة","wael":"وائل","kfoury":"كفوري",
+ "ragheb":"راغب","alama":"علامة","melhem":"ملحم","barakat":"بركات","samira":"سميرة","said":"سعيد",
+ "tamer":"تامر","hosny":"حسني","hany":"هاني","shaker":"شاكر","hakim":"حكيم","ziad":"زياد",
+ "rahbani":"الرحباني","sayed":"سيد","darwish":"درويش","mohamed":"محمد","mohammed":"محمد","wahab":"الوهاب",
+ "anta":"إنت","enti":"إنت","omri":"عمري","alf":"ألف","leila":"ليلة","habibi":"حبيبي","habibti":"حبيبتي",
+ "hayati":"حياتي","albi":"قلبي","qalbi":"قلبي","rouhi":"روحي","eini":"عيني","ya":"يا","el":"ال",
+ "al":"ال","fi":"في","men":"من","min":"من","ala":"على","hawa":"هوى","hob":"حب","eshq":"عشق",
+ "layl":"ليل","leil":"ليل","amar":"قمر","qamar":"قمر","shams":"شمس","nour":"نور","ward":"ورد",
+ "tamally":"تملي","maak":"معاك","zedini":"زيديني","nassam":"نسم","alayna":"علينا","boshret":"بشرة",
+ "kheir":"خير","keifak":"كيفك","kayfak":"كيفك","atlal":"الأطلال","qariat":"قارئة","finjan":"الفنجان"};
+function latinWordToArabic(w){
+  var x=w.toLowerCase().replace(/[^a-z]/g,"");
+  if(!x) return "";
+  if(LATIN_KNOWN[x]) return LATIN_KNOWN[x];
+  var out="",i=0;
+  while(i<x.length){
+    var two=x.substr(i,2);
+    if(two==="sh"){out+="ش";i+=2;continue;}
+    if(two==="kh"){out+="خ";i+=2;continue;}
+    if(two==="gh"){out+="غ";i+=2;continue;}
+    if(two==="th"){out+="ث";i+=2;continue;}
+    if(two==="dh"){out+="ذ";i+=2;continue;}
+    if(two==="ch"){out+="تش";i+=2;continue;}
+    if(two==="aa"){out+="ا";i+=2;continue;}
+    if(two==="ee"||two==="ei"||two==="ey"){out+="ي";i+=2;continue;}
+    if(two==="oo"||two==="ou"||two==="ow"){out+="و";i+=2;continue;}
+    if(two==="ai"||two==="ay"){out+="اي";i+=2;continue;}
+    var c=x[i];
+    var map={b:"ب",t:"ت",j:"ج",h:"ح",d:"د",r:"ر",z:"ز",s:"س",f:"ف",q:"ق",k:"ك",l:"ل",m:"م",n:"ن",w:"و",y:"ي",g:"ج",p:"ب",v:"ف",c:"ك",x:"كس"};
+    if(map[c]) out+=map[c];
+    else if(c==="a" && i>0 && i<x.length-1) out+="ا";
+    else if(c==="i" && i===x.length-1) out+="ي";
+    i++;
+  }
+  return out;
+}
+function latinToArabicQuery(text){
+  if(!/[a-zA-Z]/.test(text||"")) return "";
+  return String(text).trim().split(/\s+/).map(latinWordToArabic).filter(Boolean).join(" ");
+}
+
 /* ============ Catalog ============ */
 var SONGS = [
  {id:"auip6crQLc0", he:"אינתה עומרי", ar:"إنت عمري", artistHe:"אום כולתום", artistAr:"أم كلثوم", letter:"ع",
@@ -2423,6 +2600,11 @@ var CHIPS = ["אום כולתום אלארדן","אום כולתום אינתה 
 
 /* ============ State & player ============ */
 var $ = function(id){ return document.getElementById(id); };
+/* Kosher audio-only surface: images are not fetched at all,
+   not merely hidden. Detected from the page itself so both
+   sites keep running one identical engine. */
+var AUDIO_ONLY = /audio\.html$/.test(location.pathname) ||
+  document.title.indexOf("שמע בלבד") === 0;
 var lines = [];        /* [{ar, he, t}] */
 var cur = 0, player = null, playerReady = false, pendingVideo = null, autoTimer = null, lastAdvance = 0;
 
@@ -2437,7 +2619,13 @@ function renderLines(){
     b.innerHTML = '<span class="he"></span><span class="ar"></span>';
     b.querySelector(".he").textContent = L.he;
     b.querySelector(".ar").textContent = L.ar;
-    b.addEventListener("click", function(){ showLine(i); lastAdvance = Date.now(); });
+    b.addEventListener("click", function(){
+      showLine(i); lastAdvance = Date.now();
+      window.__manualUntil = Date.now() + 1500;
+      if(lines[i] && lines[i].t != null && playerReady && player && player.seekTo){
+        try{ player.seekTo(Math.max(0, lines[i].t - syncOffsetFor(currentVideo && currentVideo.id)), true); }catch(e){}
+      }
+    });
     box.appendChild(b);
   });
 }
@@ -2467,7 +2655,7 @@ function loadVideo(id, titleHe, sub){
   window.__fromPlaylist=false;
   setLines([{ar:sub||titleHe||"", he:titleHe||"שיר מיוטיוב", t:null}]);
   var ib=$("infoBox"); if(ib) ib.hidden=true;
-  document.documentElement.style.setProperty("--np-img","url(https://i.ytimg.com/vi/"+id+"/hqdefault.jpg)"); updateFavBtn(); if(window.addHistory) addHistory(currentVideo);
+  document.documentElement.style.setProperty("--np-img", AUDIO_ONLY ? "none" : "url(https://i.ytimg.com/vi/"+id+"/hqdefault.jpg)"); updateFavBtn(); if(window.addHistory) addHistory(currentVideo);
   if(playerReady && player && player.loadVideoById){ player.loadVideoById(id); }
   else if(window.YT && YT.Player){ createPlayer(id); }
   else {
@@ -2535,7 +2723,8 @@ function updateConversion(){
   var raw = $("q").value.trim();
   var q = raw || "אום כולתום אלארדן";
   var fixed = correctQuery(q);
-  var ar = hebrewToArabic(fixed);
+  var ar = (/[a-zA-Z]/.test(fixed) && !/[\u0590-\u05FF]/.test(fixed))
+    ? (latinToArabicQuery(fixed) || fixed) : hebrewToArabic(fixed);
   $("arabicQuery").textContent = ar;
   $("hebrewQuery").textContent = arabicToHebrew(ar);
   $("ytSearch").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(ar);
@@ -2620,7 +2809,7 @@ function resultCard(title, sub, letter, badge, fn, opts){
   var durEl = main.querySelector(".dur");
   if(opts.duration){ durEl.textContent = fmtTime(opts.duration); } else { durEl.remove(); }
   var artistSrc = (typeof artistPhotoFor==="function") ? artistPhotoFor(title+" "+sub) : "";
-  var src = opts.thumb || artistSrc;
+  var src = AUDIO_ONLY ? "" : (opts.thumb || artistSrc);
   if(src){ var _img=document.createElement("img"); _img.alt=""; _img.loading="lazy"; _img.decoding="async"; _img.src=src;
     _img.onerror=function(){ if(artistSrc && _img.src!==artistSrc){ _img.src=artistSrc; } else { _img.remove(); } };
     var _tile=main.querySelector(".tile"); _tile.classList.add("has-img"); _tile.insertBefore(_img,_tile.firstChild); }
@@ -2809,7 +2998,7 @@ function renderLiveResults(state){
   });
   var more = document.createElement("button");
   more.type = "button"; more.className = "btn teal"; more.id = "loadMoreResults";
-  var hasMorePages = state.sources.some(function(s){ return nextPageUrl(s, state.ar); });
+  var hasMorePages = state.sources.some(function(s){ return nextPageUrl(s, s.query || state.ar); });
   if(state.shown < list.length || hasMorePages){
     more.textContent = "הצג עוד תוצאות · " +
       Math.min(state.shown, list.length) + " מתוך " + list.length;
@@ -2833,7 +3022,7 @@ function loadMoreResults(state){
   var btn = $("loadMoreResults");
   if(btn){ btn.disabled = true; btn.textContent = "מביא עוד תוצאות…"; }
   Promise.all(state.sources.map(function(src){
-    return fetchSearchPage(state, src, state.ar, true);
+    return fetchSearchPage(state, src, src.query || state.ar, true);
   })).then(function(added){
     state.loadingMore = false;
     if(state.seq !== liveSeq) return;
@@ -2854,8 +3043,8 @@ function tryLiveResults(arOverride, rawOriginal){
   }
   var state = liveState = {
     seq:seq, ar:ar, raw:raw, results:[], byId:{}, shown:15,
-    sources:PIPED_INSTANCES.slice(0,12).map(function(b){ return {kind:"piped", base:b, token:null, page:0}; })
-      .concat([{kind:"lemnos", base:"", token:null, page:0}])
+    sources:PIPED_INSTANCES.slice(0,12).map(function(b){ return {kind:"piped", base:b, token:null, page:0, query:ar}; })
+      .concat([{kind:"lemnos", base:"", token:null, page:0, query:ar}])
   };
   box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   $("searchStatus").textContent = "מחפש ביוטיוב בערבית: " + ar + " ...";
@@ -2863,22 +3052,24 @@ function tryLiveResults(arOverride, rawOriginal){
      the Hebrew-to-Arabic conversion of them */
   var variants = [ar];
   var arBare = ar.split(/\s+/).map(function(w){ return w.indexOf("ال")===0 && w.length>3 ? w.slice(2) : w; }).join(" ");
-  [raw, hebrewToArabic(raw || ""), arBare].forEach(function(v){
+  [raw, hebrewToArabic(raw || ""), arBare, latinToArabicQuery(raw || "")].forEach(function(v){
     if(v && variants.indexOf(v) < 0) variants.push(v);
   });
-  var jobs = state.sources.map(function(src){
-    return fetchSearchPage(state, src, ar, false);
-  });
+  /* each query form is its own source, so its next-page token can
+     never overwrite the main query's pagination (or the reverse) */
   variants.slice(1).forEach(function(v){
-    jobs.push(fetchSearchPage(state, state.sources[0], v, false));
-    jobs.push(fetchSearchPage(state, state.sources[state.sources.length - 1], v, false));
+    state.sources.push({kind:"piped", base:PIPED_INSTANCES[0], token:null, page:0, query:v});
+    state.sources.push({kind:"lemnos", base:"", token:null, page:0, query:v});
+  });
+  var jobs = state.sources.map(function(src){
+    return fetchSearchPage(state, src, src.query || ar, false);
   });
   jobs.push(fetchJsonTimeout("https://api.invidious.io/instances.json?sort_by=health", 8000)
     .then(function(list){
       if(seq !== liveSeq || !Array.isArray(list)) return;
       var inv = list.filter(function(e){ return e[1] && e[1].api && e[1].cors && e[1].uri; })
         .slice(0,5).map(function(e){
-          return {kind:"invidious", base:e[1].uri.replace(/\/$/,""), token:null, page:0};
+          return {kind:"invidious", base:e[1].uri.replace(/\/$/,""), token:null, page:0, query:ar};
         });
       state.sources = state.sources.concat(inv);
       return Promise.all(inv.map(function(src){ return fetchSearchPage(state, src, ar, false); }));
@@ -2934,6 +3125,47 @@ var ARTIST_LATIN = {
   "hany-shaker":"Hany Shaker"
 };
 var lyricsSeq = 0;
+
+/* Chorus = the line block that comes back. Normalised Arabic lines
+   are counted; the most repeated non-adjacent line wins, and the
+   block continues while following lines also repeat in order. */
+function normChorusLine(s){
+  return String(s||"").replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/[^\u0600-\u06FF ]/g," ").replace(/\s+/g," ").trim();
+}
+function detectChorus(arr){
+  if(!arr || arr.length<6) return null;
+  var counts={}, firstAt={};
+  arr.forEach(function(L,i){
+    var k=normChorusLine(L.ar);
+    if(k.length<6) return;
+    counts[k]=(counts[k]||0)+1;
+    if(firstAt[k]==null) firstAt[k]=i;
+  });
+  var best=null,bestCount=1;
+  Object.keys(counts).forEach(function(k){
+    if(counts[k]>bestCount || (counts[k]===bestCount && best && firstAt[k]<firstAt[best])){
+      best=k; bestCount=counts[k];
+    }
+  });
+  if(!best || bestCount<2) return null;
+  var starts=[];
+  arr.forEach(function(L,i){ if(normChorusLine(L.ar)===best) starts.push(i); });
+  /* adjacent repeats of one line are emphasis, not a returning chorus */
+  var spread=starts.some(function(i){ return i-starts[0]>2; });
+  if(!spread) return null;
+  var len=1;
+  while(starts[0]+len<arr.length){
+    var next=normChorusLine(arr[starts[0]+len].ar);
+    var repeats=starts.slice(1).some(function(st){
+      return st+len<arr.length && normChorusLine(arr[st+len].ar)===next;
+    });
+    if(!repeats || next.length<6) break;
+    len++;
+  }
+  return {start:starts[0], starts:starts, length:len, count:bestCount};
+}
 function setLyricsStatus(msg){
   var el = $("lyricsStatus"); if(el) el.textContent = msg || "";
 }
@@ -3111,6 +3343,9 @@ function scoreLyricsHit(hit, parsed, duration){
   if(parsed.artist && hit.artistName && artistSim < 0.2) score -= 28; /* a cover by someone else */
   if(duration && hit.duration){
     var diff = Math.abs(duration - hit.duration);
+    /* a timed text from a recording of a wholly different length
+       would drift off the singing: reject it outright */
+    if(diff > 240 && diff > duration * 0.6) return -1;
     if(diff <= 5) score += 10; else if(diff <= 20) score += 5;
     else if(diff > 180) score -= 12;
   }
@@ -3142,8 +3377,7 @@ function chooseLyricsText(hit){
   return {text:hit.syncedLyrics || "", synced:!!hit.syncedLyrics};
 }
 function applyAutoLyrics(text, synced, sourceLabel){
-  var arr = parseLyrics(synced
-    ? text.replace(/\[(\d+):(\d+)\.\d+\]/g,"[$1:$2]") : text);
+  var arr = parseLyrics(text);
   if(arr.length < 4) return false;
   setLines(arr);
   $("arabicLyrics").value = arr.map(function(L){ return L.ar; }).join("\n");
@@ -3157,14 +3391,49 @@ function applyAutoLyrics(text, synced, sourceLabel){
    instead of a fixed seconds-per-line guess. */
 function estimateLineTimes(duration){
   if(!duration || duration < 60 || !lines.length) return;
-  if(lines.some(function(L){ return L.t != null; })) return;
-  var start = Math.min(20, duration * 0.06), end = duration * 0.97;
+  if(lines.every(function(L){ return L.t != null; })) return;
   var weights = lines.map(function(L){ return Math.max(8, L.ar.length); });
-  var total = weights.reduce(function(a,b){ return a+b; }, 0), acc = 0;
-  lines.forEach(function(L,i){
-    L.t = Math.round(start + (end - start) * acc / total);
-    acc += weights[i];
-  });
+  var anchors = [];
+  lines.forEach(function(L,i){ if(L.t != null) anchors.push(i); });
+  if(!anchors.length){
+    /* no timing at all: spread by line length across the song */
+    var start = Math.min(20, duration * 0.06), end = duration * 0.97;
+    var total = weights.reduce(function(a,b){ return a+b; }, 0), acc = 0;
+    lines.forEach(function(L,i){
+      L.t = Math.round(start + (end - start) * acc / total);
+      L.est = true; acc += weights[i];
+    });
+    return;
+  }
+  /* some lines timed: fill the gaps between anchors by line length,
+     so a partly-timed text still sits on the singing */
+  var first = anchors[0], last = anchors[anchors.length-1];
+  if(first > 0){
+    var w0 = weights.slice(0, first+1).reduce(function(a,b){ return a+b; }, 0);
+    var t0 = Math.max(0, lines[first].t - Math.min(30, first * 4));
+    var acc0 = 0;
+    for(var i=0;i<first;i++){
+      lines[i].t = Math.round(t0 + (lines[first].t - t0) * acc0 / w0);
+      lines[i].est = true; acc0 += weights[i];
+    }
+  }
+  for(var a=0;a<anchors.length-1;a++){
+    var i1 = anchors[a], i2 = anchors[a+1];
+    if(i2 - i1 < 2) continue;
+    var w = weights.slice(i1, i2).reduce(function(x,y){ return x+y; }, 0), acc2 = 0;
+    for(var j=i1+1;j<i2;j++){
+      acc2 += weights[j-1];
+      lines[j].t = Math.round(lines[i1].t + (lines[i2].t - lines[i1].t) * acc2 / w);
+      lines[j].est = true;
+    }
+  }
+  if(last < lines.length-1){
+    var span = Math.max(4, (duration * 0.97 - lines[last].t) / (lines.length - last));
+    for(var k=last+1;k<lines.length;k++){
+      lines[k].t = Math.round(Math.min(duration - 1, lines[last].t + span * (k - last)));
+      lines[k].est = true;
+    }
+  }
 }
 function fetchJsonTimeout(url, ms){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -3344,7 +3613,7 @@ function fetchLyrics(title, opts){
   var key = lyricsCacheKey(opts.id, parsed);
   var cached = lyricsCacheGet(key);
   if(cached && cached.text){
-    if(applyAutoLyrics(cached.text, cached.synced, "מהמטמון")) return;
+    if(applyAutoLyrics(cached.text, cached.synced, cached.source || "מהמטמון")) return;
   }
   setLyricsStatus("מחפש כתוביות ומילים בערבית כדי ליצור תעתיק לבד…");
   /* YouTube captions first (exact timing on this very video), lyrics
@@ -3355,8 +3624,8 @@ function fetchLyrics(title, opts){
   ]).then(function(res){
     if(seq !== lyricsSeq) return;
     var fromVideo = res[0], hit = res[1];
-    if(fromVideo && fromVideo.lines && fromVideo.lines.length >= 8){
-      lyricsCacheSet(key, {text:captionsToLrc(fromVideo.lines), synced:true, at:Date.now()});
+    if(fromVideo && fromVideo.lines && fromVideo.lines.length >= 4){
+      lyricsCacheSet(key, {text:captionsToLrc(fromVideo.lines), synced:true, source:"מכתוביות היוטיוב", at:Date.now()});
       setLines(fromVideo.lines);
       $("arabicLyrics").value = fromVideo.lines.map(function(L){ return L.ar; }).join("\n");
       $("translitOut").textContent = fromVideo.lines.map(function(L){ return L.he; }).join("\n");
@@ -3368,22 +3637,15 @@ function fetchLyrics(title, opts){
       /* unsynced database lyrics lose to lyrics written in this very
          video's description, which match this recording */
       if(!chosen.synced && fromVideo && fromVideo.text){
-        lyricsCacheSet(key, {text:fromVideo.text, synced:false, at:Date.now()});
+        lyricsCacheSet(key, {text:fromVideo.text, synced:false, source:"מתיאור השיר", at:Date.now()});
         if(applyAutoLyrics(fromVideo.text, false, "מתיאור השיר")) return;
       }
-      lyricsCacheSet(key, {text:chosen.text, synced:chosen.synced, at:Date.now()});
+      lyricsCacheSet(key, {text:chosen.text, synced:chosen.synced, source:"ממאגר המילים", at:Date.now()});
       applyAutoLyrics(chosen.text, chosen.synced);
       return;
     }
-    if(fromVideo && fromVideo.lines){
-      setLines(fromVideo.lines);
-      $("arabicLyrics").value = fromVideo.lines.map(function(L){ return L.ar; }).join("\n");
-      $("translitOut").textContent = fromVideo.lines.map(function(L){ return L.he; }).join("\n");
-      setLyricsStatus("התעתיק נוצר לבד מכתוביות היוטיוב של השיר ורץ בדיוק עם השירה.");
-      return;
-    }
     if(fromVideo && fromVideo.text){
-      lyricsCacheSet(key, {text:fromVideo.text, synced:false, at:Date.now()});
+      lyricsCacheSet(key, {text:fromVideo.text, synced:false, source:"מתיאור השיר", at:Date.now()});
       if(applyAutoLyrics(fromVideo.text, false, "מתיאור השיר")) return;
     }
     if(!lines.length || lines.length <= 1)
@@ -3440,7 +3702,7 @@ var ARTIST_INFO=[
  ["האני שאכר","هاني شاكر","hany-shaker","מצרים"]
 ];
 function artistPhotoFor(text){
-  if(!text) return "";
+  if(AUDIO_ONLY || !text) return "";
   var t=String(text);
   for(var i=0;i<ARTIST_INFO.length;i++){
     var a=ARTIST_INFO[i];
@@ -3468,7 +3730,7 @@ SONGS.forEach(function(s){
   c.innerHTML='<img class="photo" alt="" loading="lazy" decoding="async"><span class="letter ar" hidden></span><h3></h3><span class="ar-title ar"></span><span class="artist"></span><span class="first"></span><span class="play">נגן עם תעתיק על המסך</span>';
   c.querySelector(".letter").textContent=s.letter;
   var _ph=c.querySelector(".photo"); _ph.alt=s.artistHe;
-  _ph.src=artistPhotoFor(s.artistHe)||""; _ph.onerror=function(){_ph.remove();};
+  var _phSrc=artistPhotoFor(s.artistHe); if(_phSrc){ _ph.src=_phSrc; _ph.onerror=function(){_ph.remove();}; } else { _ph.remove(); }
   c.querySelector("h3").textContent=s.he;
   c.querySelector(".ar-title").textContent=s.ar+" · "+s.artistAr;
   c.querySelector(".artist").textContent=s.artistHe;
@@ -3536,12 +3798,35 @@ $("loadUrl").addEventListener("click", function(){
     });
 });
 function parseLyrics(text){
-  return text.split("\n").map(function(raw){
-    var line=raw.trim(); if(!line) return null;
-    var t=null, m=line.match(/^\[?(\d{1,2}):(\d{2})(?::(\d{2}))?\]?\s*(.*)$/);
-    if(m && m[4]){ t = m[3] ? (+m[1])*3600+(+m[2])*60+(+m[3]) : (+m[1])*60+(+m[2]); line=m[4]; }
-    return {ar:line, he:arabicToHebrew(line), t:t};
-  }).filter(Boolean);
+  /* Accepts plain lines, LRC ([01:23], [01:23.45], several stamps on
+     one line), and pasted SRT blocks. Metadata tags are dropped. */
+  var out=[], pendingT=null;
+  String(text||"").split("\n").forEach(function(raw){
+    var line=raw.trim(); if(!line) return;
+    var srt=line.match(/^(\d{1,2}):(\d{2}):(\d{2})[,.]\d+\s*-->/);
+    if(srt){ pendingT=(+srt[1])*3600+(+srt[2])*60+(+srt[3]); return; }
+    if(/^\d{1,4}$/.test(line)) return; /* SRT cue number */
+    if(/^\[(ti|ar|al|by|offset|length|re|ve):/i.test(line)) return;
+    var stamps=[];
+    line=line.replace(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g, function(_,m,sec,frac){
+      stamps.push((+m)*60+(+sec)+((+frac||0)/100));
+      return "";
+    }).trim();
+    if(!line) return;
+    if(stamps.length){
+      stamps.forEach(function(t){ out.push({ar:line, he:arabicToHebrew(line), t:Math.round(t)}); });
+    } else {
+      out.push({ar:line, he:arabicToHebrew(line), t:pendingT});
+    }
+    pendingT=null;
+  });
+  out.sort(function(a,b){
+    if(a.t==null && b.t==null) return 0;
+    if(a.t==null) return 1;
+    if(b.t==null) return -1;
+    return a.t-b.t;
+  });
+  return out;
 }
 $("makeTranslit").addEventListener("click", function(){
   lyricsSeq++;
@@ -3820,7 +4105,7 @@ ARTISTS.forEach(function(a){
   b.querySelector(".nm").textContent=a;
   b.querySelector(".ar").textContent=hebrewToArabic(a);
   var av=b.querySelector(".avatar"); av.alt=a; av.loading="lazy";
-  av.src=artistPhotoFor(a)||""; av.onerror=function(){av.remove();};
+  var avSrc=artistPhotoFor(a); if(avSrc){ av.src=avSrc; av.onerror=function(){av.remove();}; } else { av.remove(); }
   b.addEventListener("click",function(){ searchArtist(a); });
   $("drawerArtists").appendChild(b);
 });
@@ -3975,7 +4260,9 @@ var playlist=cleanSongs(store.get("playlist",[]),100), queueIndex=-1, shuffleOn=
 function libItem(item, opts){
   var row=document.createElement("div"); row.className="lib-item"+(opts.playing?" playing":"");
   var main=document.createElement("button"); main.type="button"; main.className="grow lib-main";
-  main.innerHTML='<img class="lib-thumb" alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg">'
+  main.innerHTML=(AUDIO_ONLY
+    ? '<span class="lib-thumb lib-letter ar" aria-hidden="true">♪</span>'
+    : '<img class="lib-thumb" alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg">')
     +'<span class="lib-text"><b></b><small></small></span>';
   main.querySelector("b").textContent=item.title;
   main.querySelector("small").textContent=item.sub||"";
@@ -4000,8 +4287,9 @@ function renderContinue(){
     var b=document.createElement("button"); b.type="button"; b.className="continue-card";
     b.innerHTML='<span class="continue-thumb"><img alt="" loading="lazy" decoding="async"></span><span class="continue-title"></span>';
     var img=b.querySelector("img");
-    img.src="https://i.ytimg.com/vi/"+it.id+"/mqdefault.jpg";
-    img.onerror=function(){ img.remove(); };
+    if(AUDIO_ONLY){ img.remove(); }
+    else { img.src="https://i.ytimg.com/vi/"+it.id+"/mqdefault.jpg";
+      img.onerror=function(){ img.remove(); }; }
     b.querySelector(".continue-title").textContent=it.title;
     b.addEventListener("click",function(){
       loadVideo(it.id,it.title,it.sub);
@@ -4321,7 +4609,7 @@ var ARTIST_INFO=[
  ["האני שאכר","هاني شاكر","hany-shaker","מצרים"]
 ];
 function artistPhotoFor(text){
-  if(!text) return "";
+  if(AUDIO_ONLY || !text) return "";
   var t=String(text);
   for(var i=0;i<ARTIST_INFO.length;i++){
     var a=ARTIST_INFO[i];
@@ -4353,7 +4641,7 @@ function renderArtists(filter){
       '<span class="meta"><b></b><span class="ar"></span><small></small></span></span>';
     b.querySelector(".ar-init").textContent=a[1].charAt(0);
     var img=b.querySelector("img"); img.alt=a[0];
-    img.src=ARTIST_PHOTOS[a[2]]||""; img.onerror=function(){img.remove();};
+    if(AUDIO_ONLY){ img.remove(); } else { img.src=ARTIST_PHOTOS[a[2]]||""; img.onerror=function(){img.remove();}; }
     b.querySelector(".meta b").textContent=a[0];
     b.querySelector(".meta .ar").textContent=a[1];
     b.querySelector(".meta small").textContent=a[3];
@@ -4363,7 +4651,7 @@ function renderArtists(filter){
   $("artistsEmpty").hidden=shown>0;
 }
 renderArtists("");
-["popCover","driveCover","miniCover"].forEach(function(id){ var el=$(id); if(el) el.src=ARTIST_PHOTOS["umm-kulthum"]||""; });
+if(!AUDIO_ONLY) ["popCover","driveCover","miniCover"].forEach(function(id){ var el=$(id); if(el) el.src=ARTIST_PHOTOS["umm-kulthum"]||""; });
 /* singer photos on the home screen, visible right away */
 (function(){
   var grid=$("homeArtists"); if(!grid) return;
@@ -4373,7 +4661,7 @@ renderArtists("");
     var b=document.createElement("button"); b.type="button"; b.className="home-artist";
     b.setAttribute("aria-label","חפש שירים של "+a[0]);
     b.innerHTML='<img alt="" decoding="async"><b></b><span class="ar"></span>';
-    var img=b.querySelector("img"); img.alt=a[0]; img.src=ARTIST_PHOTOS[slug]||"";
+    var img=b.querySelector("img"); if(AUDIO_ONLY){ img.remove(); } else { img.alt=a[0]; img.src=ARTIST_PHOTOS[slug]||""; }
     b.querySelector("b").textContent=a[0];
     b.querySelector(".ar").textContent=a[1];
     b.addEventListener("click",function(){ searchArtist(a[0]); });
@@ -4430,7 +4718,7 @@ function renderReco(){
     var b=document.createElement("button"); b.type="button"; b.className="reco-card";
     b.innerHTML='<span class="cover"><span class="ar"></span><span class="playbadge">▶</span></span><span class="why"></span><b></b><small></small>';
     b.querySelector(".cover .ar").textContent=it.ar||"طرب";
-    if(it.img){ var img=document.createElement("img"); img.alt=""; img.loading="lazy"; img.decoding="async"; img.src=it.img;
+    if(it.img && !AUDIO_ONLY){ var img=document.createElement("img"); img.alt=""; img.loading="lazy"; img.decoding="async"; img.src=it.img;
       img.onerror=function(){img.remove();}; b.querySelector(".cover").insertBefore(img,b.querySelector(".cover").firstChild); }
     b.querySelector(".why").textContent=it.why;
     b.querySelector("b").textContent=it.title;
@@ -4449,6 +4737,7 @@ renderDrawerLists=function(){ _renderDrawerLists2(); renderReco(); };
 /* ============ Popup mini player + driving mode ============ */
 var popupOpen=false, driving=false, wakeLock=null;
 function currentCover(){
+  if(AUDIO_ONLY) return "";
   if(currentVideo){ var src=artistPhotoFor(currentVideo.title+" "+(currentVideo.sub||"")); if(src) return src; }
   return ARTIST_PHOTOS["umm-kulthum"]||"";
 }
@@ -4523,7 +4812,7 @@ document.addEventListener("keydown",function(e){
 });
 function syncPopupDrive(){
   var cover=currentCover();
-  ["miniCover","popCover","driveCover"].forEach(function(id){ var el=$(id); if(el && el.getAttribute("src")!==cover) el.src=cover; });
+  ["miniCover","popCover","driveCover"].forEach(function(id){ var el=$(id); if(el && cover && el.getAttribute("src")!==cover) el.src=cover; });
   var title=currentVideo?currentVideo.title:"עוד לא נבחר שיר";
   var sub=currentVideo?(currentVideo.sub||""):"";
   $("popTitle").textContent=title; $("popSub").textContent=sub;
@@ -5426,6 +5715,46 @@ bar.appendChild(w);
 })();
 </script>
 
+<script>
+/* Chorus + fix */
+</script>
+
+<script>
+/* Jump to chorus + personal transliteration correction */
+(function(){
+var bar=document.getElementById("aiBar");if(!bar||document.getElementById("chorusBtn"))return;
+var cb=document.createElement("button");cb.id="chorusBtn";cb.textContent="קפוץ לפזמון";
+cb.onclick=function(){
+  if(typeof lines==="undefined"||!lines.length||typeof detectChorus!=="function")return;
+  var ch=detectChorus(lines);
+  if(!ch){cb.textContent="לא זוהה פזמון";setTimeout(function(){cb.textContent="קפוץ לפזמון";},2000);return;}
+  var target=ch.starts.filter(function(i){return i>cur;})[0];
+  if(target==null)target=ch.starts[0];
+  showLine(target);window.__manualUntil=Date.now()+1500;
+  if(lines[target]&&lines[target].t!=null&&typeof player!=="undefined"&&playerReady&&player&&player.seekTo){
+    try{player.seekTo(Math.max(0,lines[target].t-syncOffsetFor(currentVideo&&currentVideo.id)),true);}catch(e){}
+  }
+};
+bar.appendChild(cb);
+var fb=document.createElement("button");fb.id="fixTranslit";fb.textContent="תקן תעתיק";
+fb.onclick=function(){
+  var ar=((document.getElementById("subAr")||{}).textContent||"").trim();
+  var first=ar.split(/\s+/)[0]||"";
+  var word=prompt("איזו מילה בערבית לתקן?",first);
+  if(!word)return;
+  var now=(typeof arabicToHebrew==="function")?arabicToHebrew(word):"";
+  var fix=prompt("איך שרים את "+word+"? (ריק = ביטול תיקון)",now);
+  if(fix===null)return;
+  if(typeof setTranslitOverride==="function")setTranslitOverride(word,fix.trim());
+  if(typeof lines!=="undefined"&&lines.length){
+    lines.forEach(function(L){L.he=arabicToHebrew(L.ar);});
+    renderLines();showLine(cur);
+  }
+  fb.textContent="נשמר ✓";setTimeout(function(){fb.textContent="תקן תעתיק";},2000);
+};
+bar.appendChild(fb);
+})();
+</script>
 <script>
 /* Report line error via WhatsApp */
 (function(){
