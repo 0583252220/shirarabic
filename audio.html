@@ -5284,5 +5284,17 @@ w.textContent="נשמר ✓";setTimeout(function(){w.textContent="שמור מי�
 bar.appendChild(w);
 })();
 </script>
+
+<script>
+/* Report line error via WhatsApp */
+(function(){
+var bar=document.getElementById("aiBar");if(!bar||document.getElementById("reportLine"))return;
+var b=document.createElement("button");b.id="reportLine";b.textContent="דווח טעות";
+b.onclick=function(){var line=(document.querySelector(".subtitle")||{}).textContent||"";
+var text=encodeURIComponent("שלום, יש טעות בתעתיק: "+line+" "+location.href);
+window.open("https://wa.me/972583252220?text="+text,"_blank");};
+bar.appendChild(b);
+})();
+</script>
 </body>
 </html>
