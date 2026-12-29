@@ -14,10 +14,10 @@ const cases = [
   ['الشمس', 'אשמס'],
   ['السلام عليكم', 'אסלאם עליכום'],
   ['الشجرة الكبيرة', 'אשג׳רה אלכבירה'],
-  ['والشمس', 'ואשמס'],
-  ['بالشمس', 'באשמס'],
-  ['للشمس', 'לאשמס'],
-  ['للناس', 'לאנאס'],
+  ['والشمس', 'ושמס'],
+  ['بالشمس', 'בשמס'],
+  ['للشمس', 'לשמס'],
+  ['للناس', 'לנאס'],
   ['والله', 'ואללה'],
   ['بالليل', 'באלליל'],
   ['الليل', 'אלליל'],
@@ -57,6 +57,29 @@ const cases = [
   // vocalised input: shadda doubles, short vowels are not written
   ['الشَّمْس', 'אשמס'],
   ['نَجَّار', 'נג׳ג׳אר'],
+  // construct state: ة is sung as ת before ال, but not after a definite noun
+  ['مدرسة المدينة', 'מדרסת אלמדינה'],
+  ['بشرة خير', 'בושרת ח׳יר'],
+  ['قارئة الفنجان', 'קאריאת אלפנג׳אן'],
+  // pronoun suffixes as sung
+  ['كتابه', 'כתאבו'],
+  ['قلبه', 'קלבו'],
+  ['حياتك', 'חיאתך'],
+  ['عينيها', 'עיניהא'],
+  ['وحبيبي', 'וחביבי'],
+  ['بالحب', 'באלחוב'],
+  // silent alif after waw al-jamaa
+  ['كتبوا', 'כתבו'],
+  ['راحوا', 'ראחו'],
+  // vocalised: damma/kasra restored, final fatha sung
+  ['كِتَابُهُ', 'כתאבו'],
+  ['مَدْرَسَة', 'מדרסה'],
+  // real song lines across dialects
+  ['نسم علينا الهوى', 'נסם עלינא אלהווא'],
+  ['إنت عمري', 'אינתה עומרי'],
+  ['رجعوني عينيك لأيامي اللي راحوا', 'רג׳עוני עיניך לאיאמי איללי ראחו'],
+  ['كيفك إنت', 'כיפך אינתה'],
+  ['عايز أقولك', 'עאיז אקולך'],
 ];
 
 let failed = 0;
@@ -64,8 +87,21 @@ for (const [ar, expected] of cases) {
   const got = arabicToHebrew(ar);
   if (got !== expected) {
     failed++;
-    console.error(`FAIL ${ar}: got "${got}", expected "${expected}"`);
+    console.error(`FAIL index ${ar}: got "${got}", expected "${expected}"`);
   }
 }
-if (failed) { console.error(`${failed}/${cases.length} failed`); process.exit(1); }
-console.log(`all ${cases.length} transliteration cases passed`);
+// the kosher audio site must run the identical engine
+const audio = fs.readFileSync(path.join(__dirname, '..', 'audio.html'), 'utf8');
+const aStart = audio.indexOf('var AR2HE');
+const aEnd = audio.indexOf('/* ============ Hebrew');
+if (aStart < 0 || aEnd < 0) { console.error('audio transliteration section not found'); process.exit(1); }
+eval(audio.slice(aStart, aEnd));
+for (const [ar, expected] of cases) {
+  const got = arabicToHebrew(ar);
+  if (got !== expected) {
+    failed++;
+    console.error(`FAIL audio ${ar}: got "${got}", expected "${expected}"`);
+  }
+}
+if (failed) { console.error(`${failed} failed`); process.exit(1); }
+console.log(`all ${cases.length} transliteration cases passed on both sites`);
