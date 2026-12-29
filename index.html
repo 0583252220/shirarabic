@@ -1024,12 +1024,43 @@ body.searching .mood-row{display:none}
 .ctl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ctl-wide{grid-column:1/-1}
 @media (max-width:640px){.ctl-grid{grid-template-columns:1fr 1fr}}
+
+/* ===== side menu like YouTube: slide-in drawer, quiet rows, dividers ===== */
+.scrim{background:rgba(3,14,13,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.drawer{width:min(300px,86vw);padding:14px 12px 28px;
+  background:linear-gradient(180deg,#0d3b38,#08211f);
+  border-inline-end:1px solid var(--glass-line);
+  box-shadow:24px 0 60px rgba(0,0,0,.45);
+  transition:transform .34s cubic-bezier(.32,.72,.24,1),visibility 0s .34s}
+.drawer.open{transition:transform .34s cubic-bezier(.32,.72,.24,1)}
+.drawer .brand{font-size:1.25rem;padding:4px 10px 2px}
+.drawer .sub{padding:0 10px;font-size:.92rem}
+.drawer h3.group{font-size:.82rem;letter-spacing:.6px;color:#cdbd8f;font-weight:700;
+  margin:20px 10px 6px;padding-top:16px;border-top:1px solid rgba(255,247,224,.12)}
+.drawer nav{gap:2px}
+.drawer nav button,.drawer .listbtn{border:0;background:transparent;border-radius:12px;
+  padding:11px 12px;min-height:46px;font-weight:600;font-size:.98rem;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  color:#fff7e0;text-align:start;transition:background .15s}
+.drawer nav button:hover,.drawer .listbtn:hover{background:rgba(255,247,224,.09)}
+.drawer nav button:active{background:rgba(217,180,92,.22)}
+.drawer nav button.active{background:rgba(217,180,92,.2);color:#fff7e0}
+.drawer nav button.active .chev{color:var(--gold2)}
+.drawer .chev{opacity:.55}
+.drawer .chev svg{width:16px;height:16px;display:block}
+.drawer details{margin-top:18px;border-top:1px solid rgba(255,247,224,.12);padding-top:8px}
+.drawer summary{padding:10px;border-radius:12px}
+.drawer summary:hover{background:rgba(255,247,224,.08)}
+#menuBtn{width:46px;height:46px;border-radius:50%}
+#menuBtn:hover{background:rgba(255,247,224,.12)}
+#menuBtn:active{transform:scale(.94)}
+@media (min-width:1100px){.drawer{box-shadow:none}}
 </style>
 </head>
 <body>
 <div class="topbar">
   <button class="iconbtn" id="menuBtn" type="button" aria-label="פתח תפריט" aria-expanded="false">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
   <button class="iconbtn" id="backBtn" type="button" aria-label="חזרה למסך הקודם" hidden>
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
