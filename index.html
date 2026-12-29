@@ -4858,5 +4858,24 @@ q.addEventListener("input",t);t();})();</script>
   }catch(e){}
 })();
 </script>
+
+<script>
+/* live search: results appear as you type */
+(function(){
+  var q=document.getElementById("q"); if(!q) return;
+  var timer=null,last="";
+  q.addEventListener("input",function(){
+    clearTimeout(timer);
+    var v=q.value.trim();
+    if(v.length<2||v===last) return;
+    timer=setTimeout(function(){
+      if(q.value.trim()!==v||v===last) return;
+      last=v;
+      if(typeof doSearch==="function") doSearch();
+    },550);
+  });
+  q.addEventListener("keydown",function(e){ if(e.key==="Enter") last=q.value.trim(); });
+})();
+</script>
 </body>
 </html>
