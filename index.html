@@ -5045,5 +5045,18 @@ q.addEventListener("input",t);t();})();</script>
   });
 })();
 </script>
+
+<script>
+/* remember scroll + restore on return */
+(function(){
+  try{
+    var y=sessionStorage.getItem("shirarabic:scroll");
+    if(y&&location.hash==="") setTimeout(function(){scrollTo(0,parseInt(y,10)||0);},50);
+    var t=null;
+    addEventListener("scroll",function(){clearTimeout(t);
+      t=setTimeout(function(){try{sessionStorage.setItem("shirarabic:scroll",String(scrollY));}catch(e){}},250);},{passive:true});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
