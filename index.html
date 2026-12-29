@@ -1124,6 +1124,18 @@ body:not(.typing) .convert{display:none}
 .own-controls input[type=range]:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
 .chip,.filter-chip,.karaoke .k-nav button{min-height:44px}
 .seek-row,.vol-wrap{direction:ltr}
+
+/* review phase 2: empty states, rails, table */
+.empty-note,.results-empty{text-align:center;padding:22px 16px;line-height:1.7;
+  border:1px dashed var(--line);border-radius:18px;background:var(--card)}
+.artists-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important}
+@media (max-width:560px){
+  table{font-size:.92rem}
+  th,td{padding:10px 8px}
+}
+.chips,.mood-row,.continue-rail{
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 </style>
 </head>
 <body>
@@ -1338,7 +1350,7 @@ body:not(.typing) .convert{display:none}
       <div class="karaoke" id="subtitle" hidden aria-live="polite">
         <div class="k-label"><span>התעתיק רץ כאן, מעל הסרטון</span><span id="lineCount"></span></div>
         <div class="he" id="subHe"></div>
-        <div class="ar-line ar" id="subAr"></div>
+        <div class="ar-line ar" id="subAr" lang="ar"></div>
         <div class="next" id="subNext"></div>
         <div class="k-nav">
           <button type="button" class="js-prev">השורה הקודמת</button>
@@ -1472,7 +1484,7 @@ body:not(.typing) .convert{display:none}
       <div class="panel">
         <h3>קישור לסרטון ביוטיוב</h3>
         <p>קישור רגיל, קישור מקוצר או Shorts — הכול עובד.</p>
-        <input type="url" id="ytUrl" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" style="text-align:left">
+        <input type="url" id="ytUrl" aria-label="קישור מיוטיוב" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" style="text-align:left">
         <div class="actions">
           <button class="btn teal" id="loadUrl" type="button">טען את הסרטון</button>
         </div>
@@ -1481,7 +1493,7 @@ body:not(.typing) .convert{display:none}
       <div class="panel">
         <h3>מילות השיר בערבית</h3>
         <p>שורה בכל שורה. התעתיק יופיע מיד מתחת, וייכנס לנגן.</p>
-        <textarea id="arabicLyrics" class="ar" dir="rtl" placeholder="الصق كلمات الأغنية هنا..."></textarea>
+        <textarea id="arabicLyrics" aria-label="מילים בערבית" lang="ar" class="ar" dir="rtl" placeholder="الصق كلمات الأغنية هنا..."></textarea>
         <div class="actions">
           <button class="btn" id="makeTranslit" type="button">עשה תעתיק והצג מעל הסרטון</button>
           <button class="btn ghost" id="copyTranslit" type="button" style="color:var(--ink)">העתק תעתיק</button>
@@ -2764,7 +2776,7 @@ function fetchJsonTimeout(url, ms){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   var to = setTimeout(function(){ if(ctrl) ctrl.abort(); }, ms || 9000);
   return fetch(url, ctrl ? {signal:ctrl.signal} : {})
-    .then(function(r){ clearTimeout(to); if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(v){ clearTimeout(to); return v; })
     .catch(function(e){ clearTimeout(to); throw e; });
 }
 function searchLrclib(parsed, duration){
@@ -2866,7 +2878,7 @@ function fetchTextTimeout(url, ms){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   var to = setTimeout(function(){ if(ctrl) ctrl.abort(); }, ms || 9000);
   return fetch(url, ctrl ? {signal:ctrl.signal} : {})
-    .then(function(r){ clearTimeout(to); if(!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(v){ clearTimeout(to); return v; })
     .catch(function(e){ clearTimeout(to); throw e; });
 }
 function captionsToLrc(lines){
