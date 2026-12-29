@@ -795,6 +795,15 @@ body.searching .hero .chips,body.searching .hero .eyebrow,body.searching .hero h
 body.has-mini .toast{bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .artist-card,.reco-card,.home-artist{border-radius:var(--r-lg)}
 input[type=text],input[type=url],textarea{border-radius:var(--r-md)}
+
+.result-filters{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+.result-filters::-webkit-scrollbar{display:none}
+.filter-chip{flex:none;border:1px solid rgba(255,247,224,.4);background:rgba(255,247,224,.07);
+  color:#fff7e0;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:700;font-size:.92rem;
+  transition:background .18s,color .18s,border-color .18s}
+.filter-chip:hover{background:rgba(217,180,92,.25)}
+.filter-chip.active{background:var(--gold);color:#241a05;border-color:transparent}
+.results-empty{grid-column:1/-1;color:#e9dcba;line-height:1.7;padding:14px 6px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1788,6 +1797,8 @@ function doSearch(){
   var liveLabel = document.createElement("div"); liveLabel.className="results-label"; liveLabel.id="liveLabel";
   liveLabel.textContent = "מיוטיוב";
   res.appendChild(liveLabel);
+  var filters = document.createElement("div"); filters.className="result-filters"; filters.id="resultFilters";
+  res.appendChild(filters);
   res.appendChild(liveBox);
   if(hits.length){
     $("searchStatus").textContent = "מחפש גם ביוטיוב: " + ar + " …";
@@ -1938,12 +1949,42 @@ function fetchSearchPage(state, src, query, isNext){
     return mergeResults(state, parsed);
   }).catch(function(){ src.done = true; src.token = null; return 0; });
 }
+var RESULT_FILTERS = [
+  {id:"all", label:"הכל", test:function(p){ return true; }},
+  {id:"live", label:"הופעה חיה", test:function(p){ return /حفلة|مباشر|live|concert/i.test(p.title); }},
+  {id:"lyrics", label:"עם מילים", test:function(p){ return /كلمات|lyrics|مع الكلمات/i.test(p.title); }},
+  {id:"short", label:"עד 10 דק׳", test:function(p){ return p.duration && p.duration <= 600; }}
+];
+function filteredResults(state){
+  var f = RESULT_FILTERS.filter(function(x){ return x.id === (state.filter || "all"); })[0] || RESULT_FILTERS[0];
+  return state.results.filter(f.test);
+}
+function renderResultFilters(state){
+  var wrap = $("resultFilters"); if(!wrap) return;
+  wrap.innerHTML = "";
+  RESULT_FILTERS.forEach(function(f){
+    var n = state.results.filter(f.test).length;
+    if(f.id !== "all" && !n) return;
+    var b = document.createElement("button"); b.type="button";
+    b.className = "filter-chip" + ((state.filter||"all")===f.id ? " active" : "");
+    b.textContent = f.label + " · " + n;
+    b.addEventListener("click", function(){ state.filter = f.id; state.shown = 15; renderLiveResults(state); });
+    wrap.appendChild(b);
+  });
+}
 function renderLiveResults(state){
   if(state.seq !== liveSeq) return;
   var box = $("liveResults") || $("results");
   rankResults(state);
+  renderResultFilters(state);
+  var list = filteredResults(state);
   box.innerHTML = "";
-  state.results.slice(0, state.shown).forEach(function(p){
+  if(state.results.length && !list.length){
+    var empty = document.createElement("div"); empty.className="results-empty";
+    empty.textContent = "אין תוצאות בסינון הזה — נסה ״הכל״ או ״הצג עוד״.";
+    box.appendChild(empty);
+  }
+  list.slice(0, state.shown).forEach(function(p){
     var heTitle = arabicToHebrew(p.title);
     var firstAr = (p.title.match(/[\u0600-\u06FF]/) || ["♪"])[0];
     box.appendChild(resultCard(heTitle, p.title, firstAr, "", function(){
@@ -1955,13 +1996,13 @@ function renderLiveResults(state){
   var more = document.createElement("button");
   more.type = "button"; more.className = "btn teal"; more.id = "loadMoreResults";
   var hasMorePages = state.sources.some(function(s){ return nextPageUrl(s, state.ar); });
-  if(state.shown < state.results.length || hasMorePages){
+  if(state.shown < list.length || hasMorePages){
     more.textContent = "הצג עוד תוצאות · " +
-      Math.min(state.shown, state.results.length) + " מתוך " + state.results.length;
+      Math.min(state.shown, list.length) + " מתוך " + list.length;
     more.addEventListener("click", function(){ loadMoreResults(state); });
     box.appendChild(more);
   } else if(state.results.length){
-    more.textContent = "אלה כל התוצאות · " + state.results.length;
+    more.textContent = "אלה כל התוצאות · " + list.length;
     more.disabled = true;
     box.appendChild(more);
   }
@@ -1971,7 +2012,7 @@ function renderLiveResults(state){
 }
 function loadMoreResults(state){
   if(state.seq !== liveSeq || state.loadingMore) return;
-  if(state.shown < state.results.length){
+  if(state.shown < filteredResults(state).length){
     state.shown += 15; renderLiveResults(state); return;
   }
   state.loadingMore = true;
