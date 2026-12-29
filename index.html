@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="preload" as="image" href="images/artists/umm-kulthum.webp">
 <script>try{var _t=localStorage.getItem("shirarabic:theme");if(_t==="dark"||_t==="light"){document.documentElement.setAttribute("data-theme",_t);document.documentElement.style.colorScheme=_t;}}catch(e){}</script>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b3a'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23d9b45c' font-family='serif'%3E%D8%B7%3C/text%3E%3C/svg%3E">
 <title>שירים בערבית | חיפוש בעברית ותעתיק מעל הסרטון</title>
 <meta name="description" content="שירים בערבית — מחפשים שם שיר או זמר בעברית, גם עם שגיאות כתיב, והאתר מוצא את השיר המקורי בערבית ומציג את המילים בתעתיק עברי מעל הסרטון. אום כולתום, פיירוז, עבד אלחלים חאפז, פריד אלאטרש, חוסיין אלג׳סמי ועוד.">
 <meta name="keywords" content="שירים בערבית, שיר בערבית, תעתיק שירים בערבית, מילים של שירים בערבית בעברית, אום כולתום, פיירוז, עבד אלחלים חאפז, חוסיין אלגסמי, שירים מצריים, שירים לבנוניים, טרב, عربي, أغاني عربية">
@@ -26,7 +26,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4efe4; --bg2:#ece2cd; --card:#fffaf0; --ink:#17302f; --muted:#6b6a5e;
@@ -740,6 +740,61 @@ section.screen{margin-top:0}
   .own-controls .time{min-width:76px;font-size:.8rem}
   .player-options{gap:8px 12px}
 }
+
+/* ===== site polish: convenient search results + consistent high-end UI ===== */
+:root{--r-sm:10px;--r-md:14px;--r-lg:20px}
+::selection{background:var(--gold2);color:#241a05}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.btn{border-radius:var(--r-md);font-weight:700}
+.btn.ghost{color:var(--ink);border:1px solid var(--line);background:var(--card)}
+.hero .btn.ghost{color:#fff7e0;border-color:rgba(255,247,224,.45);background:rgba(255,247,224,.06)}
+.hero::before,.karaoke::before{display:none}
+.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{font-weight:600}
+/* searching: hero collapses so results start immediately */
+body.searching .hero{padding:18px 18px 16px}
+body.searching .hero .lead,body.searching .hero .convert,body.searching .hero .actions,
+body.searching .hero .chips,body.searching .hero .eyebrow,body.searching .hero h1{display:none}
+#searchStatus{font-weight:700;font-size:1rem;margin-top:14px}
+.results-label{font-weight:800;color:var(--gold2);font-size:.92rem;margin:16px 2px 2px;letter-spacing:.01em}
+/* result rows: scannable list, real thumbnails */
+.results-grid{grid-template-columns:1fr;gap:9px;margin-top:10px}
+@media (min-width:721px){.results-grid{grid-template-columns:1fr 1fr}}
+.result-card{flex-direction:row;align-items:center;gap:13px;padding:10px;border-radius:var(--r-lg);
+  background:rgba(0,0,0,.3);border:1px solid rgba(255,247,224,.22);text-align:start;width:100%}
+.result-card:hover{border-color:rgba(217,180,92,.75);transform:none;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.result-card:active{transform:scale(.99)}
+.result-card .tile{flex:none;width:128px;height:72px;border-radius:12px;overflow:hidden}
+@media (max-width:480px){.result-card .tile{width:112px;height:63px}}
+.result-card .tile .ar{font-size:1.7rem}
+.result-card .tile img{object-position:center}
+.result-card .playdot{position:absolute;inset:0;margin:auto;width:36px;height:36px;border-radius:50%;z-index:2;
+  display:grid;place-items:center;background:rgba(8,24,23,.55);color:#fff7e0;
+  border:1px solid rgba(255,247,224,.5);backdrop-filter:blur(2px);transition:background .18s,transform .18s}
+.result-card .playdot svg{width:16px;height:16px;margin-inline-start:2px}
+.result-card:hover .playdot{background:var(--gold);color:#241a05;transform:scale(1.08)}
+.result-card .dur{position:absolute;bottom:5px;inset-inline-end:5px;z-index:2;background:rgba(5,16,15,.82);
+  color:#fff7e0;font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 6px;direction:ltr;
+  font-variant-numeric:tabular-nums}
+.result-card .meta{flex:1;min-width:0;padding:2px 0;display:grid;gap:3px}
+.result-card .badge{justify-self:start;background:rgba(217,180,92,.22);color:var(--gold2);
+  font-size:.74rem;font-weight:700;padding:2px 9px}
+.result-card .t{font-size:1rem;font-weight:700;line-height:1.45;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.result-card .s{font-size:.88rem;color:#e9dcba;line-height:1.45;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;word-break:normal}
+.result-card .m{font-size:.8rem;color:rgba(233,220,186,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#loadMoreResults{grid-column:1/-1;width:100%;min-height:52px;border-radius:var(--r-md);font-size:1rem;margin-top:4px}
+#loadMoreResults:disabled{opacity:.65;cursor:default}
+.skel{min-height:92px;border-radius:var(--r-lg)}
+/* quieter, consistent surfaces everywhere */
+.card,.panel,.player-shell{border-radius:var(--r-lg)}
+.sec-head p{line-height:1.55}
+.seg{backdrop-filter:blur(12px);background:color-mix(in srgb,var(--chip) 82%,transparent)}
+body.has-mini .toast{bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.artist-card,.reco-card,.home-artist{border-radius:var(--r-lg)}
+input[type=text],input[type=url],textarea{border-radius:var(--r-md)}
 </style>
 </head>
 <body>
@@ -817,7 +872,7 @@ section.screen{margin-top:0}
     <p class="lead">כתוב שם של זמר או שיר בעברית, למשל <b>אום כולתום אינתה עומרי</b>. האפליקציה מבינה גם שגיאות כתיב, מחפשת לבד בערבית, ופותחת את השיר כאן עם <b>תעתיק שרץ מעל הסרטון</b> — איך שרים באמת, באותיות עבריות: ג׳, ח׳, ת׳, ד׳, ע׳, והאותיות ض ו־ظ כמו ד וז.</p>
 
     <div class="searchwrap"><form class="searchbar" id="searchForm">
-      <input id="q" type="text" autocomplete="off" placeholder="כתוב שם שיר או זמר בעברית — גם עם שגיאות, אני אבין" aria-label="חיפוש שיר בעברית">
+      <input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="כתוב שם שיר או זמר בעברית — גם עם שגיאות, אני אבין" aria-label="חיפוש שיר בעברית">
       <button class="btn" type="submit">חפש את השיר</button>
       <button class="btn ghost" id="voiceBtn" type="button" aria-label="חיפוש קולי">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
@@ -934,7 +989,7 @@ section.screen{margin-top:0}
         <button class="btn ghost small favbtn" id="favBtn" type="button" aria-pressed="false" style="color:var(--ink)">הוסף למועדפים</button>
         <button class="btn ghost small" id="addPlaylistBtn" type="button" style="color:var(--ink)">+ לפלייליסט</button>
         <button class="btn ghost small" id="shareBtn" type="button" style="color:var(--ink)">שתף שיר</button>
-        <button class="btn ghost small" id="infoBtn" type="button" aria-expanded="false" style="color:var(--ink)">ⓘ פרטי השיר</button>
+        <button class="btn ghost small" id="infoBtn" type="button" aria-expanded="false" style="color:var(--ink)">פרטי השיר</button>
       </div>
       <div class="info-box" id="infoBox" hidden></div>
       <p class="status" id="lyricsStatus" role="status"></p>
@@ -1715,6 +1770,7 @@ function matchCatalog(q){
 function doSearch(){
   var raw = $("q").value.trim();
   if(!raw){ $("q").focus(); return; }
+  document.body.classList.add("searching");
   hideSuggest();
   var fixed = correctQuery(raw);
   var ar = updateConversion();
@@ -1723,12 +1779,21 @@ function doSearch(){
   var res = $("results"); res.innerHTML = "";
   var catBox = document.createElement("div"); catBox.className="results-grid"; catBox.id="catResults";
   var liveBox = document.createElement("div"); liveBox.className="results-grid"; liveBox.id="liveResults";
-  res.appendChild(catBox); res.appendChild(liveBox);
   if(hits.length){
-    $("searchStatus").textContent = "מצאתי בקטלוג, ומחפש גם ביוטיוב בערבית: " + ar + " ...";
-    hits.forEach(function(s){ catBox.appendChild(resultCard(s.he+" — "+s.artistHe, s.ar+" · "+s.artistAr, s.letter, "בקטלוג · עם תעתיק", function(){ playSong(s); })); });
+    var catLabel = document.createElement("div"); catLabel.className="results-label";
+    catLabel.textContent = "מהקטלוג · תעתיק מוכן";
+    res.appendChild(catLabel);
+  }
+  res.appendChild(catBox);
+  var liveLabel = document.createElement("div"); liveLabel.className="results-label"; liveLabel.id="liveLabel";
+  liveLabel.textContent = "מיוטיוב";
+  res.appendChild(liveLabel);
+  res.appendChild(liveBox);
+  if(hits.length){
+    $("searchStatus").textContent = "מחפש גם ביוטיוב: " + ar + " …";
+    hits.forEach(function(s){ catBox.appendChild(resultCard(s.he+" — "+s.artistHe, s.ar+" · "+s.artistAr, s.letter, "בקטלוג · עם תעתיק", function(){ playSong(s); }, {catalog:true, thumb:"https://i.ytimg.com/vi/"+s.id+"/mqdefault.jpg"})); });
   } else {
-    $("searchStatus").textContent = "מחפש לבד ביוטיוב בערבית: " + ar + " ...";
+    $("searchStatus").textContent = "מחפש ביוטיוב: " + ar + " …";
   }
   tryLiveResults(ar, raw);
 }
@@ -1738,19 +1803,35 @@ function resultBtn(title, sub, fn){
   b.querySelector(".t").textContent=title; b.querySelector(".s").textContent=sub;
   b.addEventListener("click",fn); return b;
 }
-function resultCard(title, sub, letter, badge, fn){
+function fmtViews(v){
+  if(!v || !isFinite(v)) return "";
+  if(v>=1e6) return (Math.round(v/1e5)/10).toString().replace(/\.0$/,"")+" מיליון צפיות";
+  if(v>=1e3) return Math.round(v/1e3)+" אלף צפיות";
+  return v+" צפיות";
+}
+function resultCard(title, sub, letter, badge, fn, opts){
+  opts = opts || {};
   var b=document.createElement("button"); b.type="button"; b.className="result-card";
-  b.innerHTML='<span class="tile"><span class="ar"></span><span class="playbadge">▶ נגן כאן</span></span>'+
-
-    '<span class="meta"><span class="badge"></span><span class="t"></span><span class="s"></span></span>';
-  b.querySelector(".tile .ar").textContent = letter || "♪";
-  b.querySelector(".badge").textContent = badge || "מיוטיוב";
-  var _src = (typeof artistPhotoFor==="function") ? artistPhotoFor(title+" "+sub) : "";
-  if(_src){ var _img=document.createElement("img"); _img.alt=""; _img.loading="lazy"; _img.decoding="async"; _img.src=_src;
-    _img.onerror=function(){_img.remove();};
+  b.innerHTML='<span class="tile"><span class="ar"></span>'+
+    '<span class="playdot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14z" fill="currentColor"/></svg></span>'+
+    '<span class="dur"></span></span>'+
+    '<span class="meta"><span class="badge"></span><span class="t"></span><span class="s"></span><span class="m"></span></span>';
+  b.querySelector(".tile .ar").textContent = letter || "";
+  var badgeEl = b.querySelector(".badge");
+  if(opts.catalog){ badgeEl.textContent = badge || "בקטלוג · עם תעתיק"; }
+  else { badgeEl.remove(); }
+  var durEl = b.querySelector(".dur");
+  if(opts.duration){ durEl.textContent = fmtTime(opts.duration); } else { durEl.remove(); }
+  var artistSrc = (typeof artistPhotoFor==="function") ? artistPhotoFor(title+" "+sub) : "";
+  var src = opts.thumb || artistSrc;
+  if(src){ var _img=document.createElement("img"); _img.alt=""; _img.loading="lazy"; _img.decoding="async"; _img.src=src;
+    _img.onerror=function(){ if(artistSrc && _img.src!==artistSrc){ _img.src=artistSrc; } else { _img.remove(); } };
     var _tile=b.querySelector(".tile"); _tile.classList.add("has-img"); _tile.insertBefore(_img,_tile.firstChild); }
   b.querySelector(".t").textContent = title;
   b.querySelector(".s").textContent = sub;
+  var metaLine = [opts.channel, fmtViews(opts.views)].filter(Boolean).join(" · ");
+  var mEl = b.querySelector(".m");
+  if(metaLine){ mEl.textContent = metaLine; } else { mEl.remove(); }
   b.addEventListener("click", fn);
   return b;
 }
@@ -1865,35 +1946,33 @@ function renderLiveResults(state){
   state.results.slice(0, state.shown).forEach(function(p){
     var heTitle = arabicToHebrew(p.title);
     var firstAr = (p.title.match(/[\u0600-\u06FF]/) || ["♪"])[0];
-    var badge = "מיוטיוב" + (p.duration ? " · " + fmtTime(p.duration) : "");
-    box.appendChild(resultCard(heTitle, p.title + (p.sub ? " · " + p.sub : ""), firstAr, badge, function(){
+    box.appendChild(resultCard(heTitle, p.title, firstAr, "", function(){
       loadVideo(p.id, heTitle, p.title);
       setLines([{ar:p.title, he:heTitle, t:null}]);
       fetchLyrics(p.title, {id:p.id, duration:p.duration});
-    }));
+    }, {thumb:"https://i.ytimg.com/vi/"+p.id+"/mqdefault.jpg", duration:p.duration, channel:p.sub, views:p.views}));
   });
   var more = document.createElement("button");
   more.type = "button"; more.className = "btn teal"; more.id = "loadMoreResults";
   var hasMorePages = state.sources.some(function(s){ return nextPageUrl(s, state.ar); });
   if(state.shown < state.results.length || hasMorePages){
-    more.textContent = "הצג עוד תוצאות (מוצגות " +
-      Math.min(state.shown, state.results.length) + " מתוך " + state.results.length + " שנמצאו עד כה)";
+    more.textContent = "הצג עוד תוצאות · " +
+      Math.min(state.shown, state.results.length) + " מתוך " + state.results.length;
     more.addEventListener("click", function(){ loadMoreResults(state); });
     box.appendChild(more);
   } else if(state.results.length){
-    more.textContent = "אלה כל התוצאות שמצאתי (" + state.results.length + ")";
+    more.textContent = "אלה כל התוצאות · " + state.results.length;
     more.disabled = true;
     box.appendChild(more);
   }
   $("searchStatus").textContent = state.results.length
-    ? "נמצאו " + state.results.length + " תוצאות לחיפוש בערבית (" + state.ar +
-      ") — לחיצה מנגנת כאן, והתעתיק נוצר לבד מעל הסרטון:"
-    : "מחפש ביוטיוב בערבית: " + state.ar + " ...";
+    ? state.results.length + " תוצאות · " + state.ar
+    : "מחפש ביוטיוב: " + state.ar + " …";
 }
 function loadMoreResults(state){
   if(state.seq !== liveSeq || state.loadingMore) return;
   if(state.shown < state.results.length){
-    state.shown += 30; renderLiveResults(state); return;
+    state.shown += 15; renderLiveResults(state); return;
   }
   state.loadingMore = true;
   var btn = $("loadMoreResults");
@@ -1903,7 +1982,7 @@ function loadMoreResults(state){
   })).then(function(added){
     state.loadingMore = false;
     if(state.seq !== liveSeq) return;
-    state.shown += 30;
+    state.shown += 15;
     if(!added.some(function(n){ return n > 0; }))
       state.sources.forEach(function(s){ s.done = true; s.token = null; });
     renderLiveResults(state);
@@ -1915,11 +1994,11 @@ function tryLiveResults(arOverride, rawOriginal){
   var seq = ++liveSeq;
   var box = $("liveResults") || $("results");
   if(liveCache[ar]){
-    liveState = liveCache[ar]; liveState.seq = seq; liveState.shown = 30;
+    liveState = liveCache[ar]; liveState.seq = seq; liveState.shown = 15;
     renderLiveResults(liveState); return;
   }
   var state = liveState = {
-    seq:seq, ar:ar, raw:raw, results:[], byId:{}, shown:30,
+    seq:seq, ar:ar, raw:raw, results:[], byId:{}, shown:15,
     sources:PIPED_INSTANCES.slice(0,12).map(function(b){ return {kind:"piped", base:b, token:null, page:0}; })
       .concat([{kind:"lemnos", base:"", token:null, page:0}])
   };
@@ -2916,7 +2995,7 @@ function toast(msg){
 function updateFavBtn(){
   var on = currentVideo && favorites.some(function(f){return f.id===currentVideo.id;});
   $("favBtn").setAttribute("aria-pressed", on?"true":"false");
-  $("favBtn").textContent = on ? "במועדפים ♥" : "הוסף למועדפים";
+  $("favBtn").textContent = on ? "במועדפים" : "הוסף למועדפים";
   $("favCount").textContent = favorites.length;
 }
 function renderDrawerLists(){
@@ -3565,8 +3644,8 @@ function syncPopupDrive(){
   $("driveLine").textContent=currentVideo?he:"בחר שיר, והתעתיק יופיע כאן בגדול";
   $("driveAr").textContent=ar;
   var favOn=currentVideo && favorites.some(function(f){return f.id===currentVideo.id;});
-  $("popFav").textContent=favOn?"במועדפים ♥":"הוסף למועדפים";
-  $("driveFav").textContent=favOn?"במועדפים ♥":"מועדפים";
+  $("popFav").textContent=favOn?"במועדפים":"הוסף למועדפים";
+  $("driveFav").textContent=favOn?"במועדפים":"מועדפים";
   var playing=false,t=0,d=0;
   try{ if(playerReady&&player){ playing=player.getPlayerState()===1; t=player.getCurrentTime()||0; d=player.getDuration()||0; } }catch(e){}
   setPlayState($("popPlay"), playing);
