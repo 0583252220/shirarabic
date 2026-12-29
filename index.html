@@ -5290,5 +5290,14 @@ window.open("https://wa.me/972583252220?text="+text,"_blank");};
 bar.appendChild(b);
 })();
 </script>
+
+<script>
+/* Print transliteration */
+(function(){
+var bar=document.getElementById("aiBar");if(!bar||document.getElementById("printBtn"))return;
+var b=document.createElement("button");b.id="printBtn";b.textContent="הדפס תעתיק";
+b.onclick=function(){window.print();};bar.appendChild(b);
+})();
+</script>
 </body>
 </html>
