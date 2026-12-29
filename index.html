@@ -1277,6 +1277,11 @@ html{scroll-behavior:smooth}
 .bottom-nav button.active{color:#e8c268}
 input[type=range]{accent-color:#c9a24a}
 ::placeholder{opacity:.75}
+
+/* phases 26-30 */
+.artist-card img,.continue-card img{aspect-ratio:1/1;object-fit:cover}
+.toast{border-radius:999px}
+@media (max-width:380px){h1{font-size:1.55rem}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איך מחפשים שיר בערבית בעברית?", "acceptedAnswer": {"@type": "Answer", "text": "כותבים שם שיר או זמר בעברית, גם עם שגיאות כתיב, והאתר מוצא את השיר המקורי בערבית."}}, {"@type": "Question", "name": "איך רואים תעתיק עברי של שיר בערבית?", "acceptedAnswer": {"@type": "Answer", "text": "פותחים שיר והמילים מופיעות בתעתיק עברי לפי ההגייה בשירה, מסונכרנות מעל הסרטון."}}, {"@type": "Question", "name": "האם האתר חינמי?", "acceptedAnswer": {"@type": "Answer", "text": "כן, האתר חינמי ואפשר להתקין אותו כאפליקציה בטלפון."}}]}</script>
 </head>
@@ -5072,6 +5077,15 @@ q.addEventListener("input",t);t();})();</script>
       t=setTimeout(function(){try{sessionStorage.setItem("shirarabic:scroll",String(scrollY));}catch(e){}},250);},{passive:true});
   }catch(e){}
 })();
+</script>
+
+<script>
+/* phases 26-30: keyboard / focus / visibility */
+document.addEventListener("keydown",function(e){
+  if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)){
+    e.preventDefault(); var q=document.getElementById("q"); if(q){q.focus();q.select();}
+  }
+});
 </script>
 </body>
 </html>
