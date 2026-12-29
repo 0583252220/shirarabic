@@ -1194,6 +1194,10 @@ body{font-weight:400}
 .bottom-nav button,.bottom-nav a{font-weight:600}
 input,textarea,select{font-size:16px}
 @media (max-width:640px){.section{padding-block:18px}}
+
+.clear-q{flex:none;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(255,247,224,.16);color:inherit;display:grid;place-items:center}
+.clear-q[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -4896,6 +4900,27 @@ q.addEventListener("input",t);t();})();</script>
     },550);
   });
   q.addEventListener("keydown",function(e){ if(e.key==="Enter") last=q.value.trim(); });
+})();
+</script>
+
+<script>
+/* clear-search button inside the search pill */
+(function(){
+  var q=document.getElementById("q"); if(!q) return;
+  var bar=q.closest(".searchbar")||q.parentElement;
+  var btn=document.createElement("button");
+  btn.type="button"; btn.className="clear-q"; btn.setAttribute("aria-label","נקה חיפוש");
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  btn.hidden=true;
+  bar.appendChild(btn);
+  function sync(){ btn.hidden=!q.value; }
+  q.addEventListener("input",sync); sync();
+  btn.addEventListener("click",function(){
+    q.value=""; sync();
+    q.dispatchEvent(new Event("input",{bubbles:true}));
+    document.body.classList.remove("searching","typing");
+    q.focus();
+  });
 })();
 </script>
 </body>
