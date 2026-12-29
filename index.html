@@ -1136,6 +1136,16 @@ body:not(.typing) .convert{display:none}
 .chips,.mood-row,.continue-rail{
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
   mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+
+/* review phase 3: library rows with artwork */
+.lib-item{display:flex;align-items:center;gap:8px}
+.lib-main{display:flex;align-items:center;gap:12px;text-align:start;min-width:0}
+.lib-thumb{width:72px;height:42px;object-fit:cover;border-radius:10px;flex:none;background:#071615}
+.lib-text{display:grid;min-width:0}
+.lib-text b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.lib-text small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-item.playing{border-color:var(--gold);box-shadow:0 8px 22px rgba(185,138,47,.16)}
+.lib-item .mini{min-width:44px;min-height:44px}
 </style>
 </head>
 <body>
@@ -3580,8 +3590,11 @@ document.addEventListener("keydown",function(e){
 var playlist=cleanSongs(store.get("playlist",[]),100), queueIndex=-1, shuffleOn=false, repeatOn=false, playedHistory=cleanSongs(store.get("history",[]),15);
 function libItem(item, opts){
   var row=document.createElement("div"); row.className="lib-item"+(opts.playing?" playing":"");
-  var main=document.createElement("button"); main.type="button"; main.className="grow";
-  main.textContent=(opts.playing?"▶ ":"")+item.title;
+  var main=document.createElement("button"); main.type="button"; main.className="grow lib-main";
+  main.innerHTML='<img class="lib-thumb" alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg">'
+    +'<span class="lib-text"><b></b><small></small></span>';
+  main.querySelector("b").textContent=item.title;
+  main.querySelector("small").textContent=item.sub||"";
   main.addEventListener("click",opts.onPlay); row.appendChild(main);
   (opts.buttons||[]).forEach(function(b){
     var btn=document.createElement("button"); btn.type="button"; btn.className="mini"; btn.textContent=b[0];
