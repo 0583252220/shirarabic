@@ -821,6 +821,27 @@ input[type=text],input[type=url],textarea{border-radius:var(--r-md)}
 body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:35;
   background:color-mix(in srgb,var(--teal) 88%,transparent);backdrop-filter:blur(14px);
   padding:10px;border-radius:18px;border:1px solid rgba(217,180,92,.35);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+
+/* continue rail + popup more + calmer home */
+.continue-rail{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.continue-rail::-webkit-scrollbar{display:none}
+.continue-card{flex:none;width:168px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:10px;text-align:start;color:var(--ink);
+  transition:border-color .18s,transform .15s}
+.continue-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.continue-thumb{display:block;height:84px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,var(--teal2),var(--teal))}
+.continue-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.continue-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-weight:700;line-height:1.45;margin-top:9px;font-size:.95rem}
+.mini-popup .pop-more{margin-top:8px}
+.mini-popup .pop-more[hidden]{display:none}
+.tile .ic{background:linear-gradient(145deg,var(--teal2),var(--teal))!important;color:#fff7e0}
+.tile:first-child .ic{background:linear-gradient(145deg,var(--gold2),var(--gold))!important;color:#241a05}
+.tile{border-radius:var(--r-lg)}
+.sec-head p,.reco-head p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.artist-card .meta,.reco-card .meta{padding:12px 14px}
+[data-theme-icon]{display:inline-grid;place-items:center}
 </style>
 </head>
 <body>
@@ -836,7 +857,7 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
   <button class="iconbtn" id="topSearch" type="button" aria-label="חיפוש שיר">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
   </button>
-  <button class="iconbtn js-theme" id="themeBtn" type="button" aria-label="מצב כהה או בהיר"><span data-theme-icon>☾</span></button>
+  <button class="iconbtn js-theme" id="themeBtn" type="button" aria-label="מצב כהה או בהיר"><span data-theme-icon><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></button>
 </div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="תפריט ראשי" aria-hidden="true">
@@ -926,6 +947,11 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
     <div id="searchStatus" class="status" style="color:#f7ecd2"></div>
     <div id="results"></div>
   </header>
+
+  <div id="continueWrap" hidden>
+    <div class="reco-head"><div><h2>המשך להאזין</h2><p>מה ששמעת ואהבת, בלחיצה אחת.</p></div></div>
+    <div class="continue-rail" id="continueRail"></div>
+  </div>
 
   <div class="reco-head">
     <div><h2>הגדולים — עם תמונות</h2><p>לחיצה על תמונה של זמר מחפשת אותו לבד בערבית ומביאה את השירים שלו.</p></div>
@@ -1332,7 +1358,7 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
           </div>
           <div class="setting-row">
             <span class="grow"><b>מצב כהה או בהיר</b><small>נוח לערב, לחפלה או לאור יום</small></span>
-            <button class="btn teal small js-theme" id="themeBtn2" type="button"><span data-theme-icon>☾</span> החלף מצב</button>
+            <button class="btn teal small js-theme" id="themeBtn2" type="button"><span data-theme-icon><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span> החלף מצב</button>
           </div>
         </div>
         <div class="panel" style="margin-top:16px">
@@ -1374,9 +1400,12 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
     <button type="button" class="js-drive">מצב נהיגה</button>
     <button type="button" id="popFav">הוסף למועדפים</button>
     <button type="button" id="popPlaylist">+ לפלייליסט</button>
+    <button type="button" id="popClose">סגור</button>
+    <button type="button" id="popMore" aria-expanded="false">עוד אפשרויות</button>
+  </div>
+  <div class="pop-actions pop-more" id="popMoreActions" hidden>
     <button type="button" class="js-sleep">טיימר שינה</button>
     <button type="button" class="js-bg" aria-pressed="false">נסה ניגון ברקע</button>
-    <button type="button" id="popClose">סגור</button>
     <button type="button" class="js-repeat-mode">חזרה: <span class="repeat-label">כבוי</span></button>
     <button type="button" class="js-shuffle-setting" aria-pressed="false">ערבוב כבוי</button>
     <button type="button" class="js-ab-a">סמן A</button>
@@ -3214,8 +3243,34 @@ function libItem(item, opts){
   });
   return row;
 }
+function renderContinue(){
+  var wrap=$("continueWrap"), rail=$("continueRail");
+  if(!wrap||!rail) return;
+  var seen={}, items=[];
+  playedHistory.concat(favorites).forEach(function(it){
+    if(it && it.id && !seen[it.id]){ seen[it.id]=1; items.push(it); }
+  });
+  items=items.slice(0,10);
+  wrap.hidden=!items.length;
+  rail.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button"); b.type="button"; b.className="continue-card";
+    b.innerHTML='<span class="continue-thumb"><img alt="" loading="lazy" decoding="async"></span><span class="continue-title"></span>';
+    var img=b.querySelector("img");
+    img.src="https://i.ytimg.com/vi/"+it.id+"/mqdefault.jpg";
+    img.onerror=function(){ img.remove(); };
+    b.querySelector(".continue-title").textContent=it.title;
+    b.addEventListener("click",function(){
+      loadVideo(it.id,it.title,it.sub);
+      setLines([{ar:it.sub||it.title, he:it.title, t:null}]);
+      fetchLyrics(it.sub||it.title, {id:it.id});
+    });
+    rail.appendChild(b);
+  });
+}
 function renderLibrary(){
   store.set("playlist",playlist); store.set("history",playedHistory);
+  renderContinue();
   var pl=$("playlistList"); pl.innerHTML="";
   if(!playlist.length) pl.innerHTML='<p class="lib-empty">הפלייליסט ריק. נגן שיר ולחץ ״+ לפלייליסט״ ליד שם השיר.</p>';
   playlist.forEach(function(item,i){
@@ -3311,7 +3366,7 @@ $("voiceBtn").addEventListener("click",function(){
 /* ============ Dark / light mode ============ */
 (function(){ var t=document.documentElement.getAttribute("data-theme");
   if(t) document.querySelectorAll("[data-theme-icon]").forEach(function(ic){
-    ic.textContent = t==="dark" ? "☀" : "☾"; }); })();
+    ic.innerHTML = t==="dark" ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'; }); })();
 document.querySelectorAll(".js-theme").forEach(function(btn){
   btn.addEventListener("click",function(){
     var root=document.documentElement;
@@ -3322,7 +3377,7 @@ document.querySelectorAll(".js-theme").forEach(function(btn){
     root.style.colorScheme=next;
     try{ localStorage.setItem("shirarabic:theme",next); }catch(e){}
     document.querySelectorAll("[data-theme-icon]").forEach(function(ic){
-      ic.textContent = next==="dark" ? "☀" : "☾";
+      ic.innerHTML = next==="dark" ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     });
     toast(next==="dark" ? "מצב כהה" : "מצב בהיר");
   });
@@ -3673,6 +3728,12 @@ $("popNextLine").addEventListener("click",function(){ showLine(cur+1); lastAdvan
 $("popPlay").addEventListener("click",function(){ $("ownPlay").click(); });
 $("popFav").addEventListener("click",function(){ $("favBtn").click(); syncPopupDrive(); });
 $("popPlaylist").addEventListener("click",function(){ addToPlaylist(currentVideo); });
+$("popMore").addEventListener("click",function(){
+  var box=$("popMoreActions"), open=box.hidden;
+  box.hidden=!open;
+  this.setAttribute("aria-expanded", open?"true":"false");
+  this.textContent=open?"פחות אפשרויות":"עוד אפשרויות";
+});
 function playNextSmart(){
   var n=(typeof nextTrackIndex==="function")?nextTrackIndex():-1;
   if(n>=0){ playFromPlaylist(n); return; }
