@@ -5315,5 +5315,15 @@ b.onclick=function(){var btn=document.querySelector("[data-prev-line],#prevLine"
 bar.appendChild(b);
 })();
 </script>
+
+<script>
+/* Back to current line */
+(function(){
+var bar=document.getElementById("aiBar");if(!bar||document.getElementById("backLine"))return;
+var b=document.createElement("button");b.id="backLine";b.textContent="חזור לשורה";
+b.onclick=function(){var el=document.querySelector(".lyric-line.active,.active-line");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});};
+bar.appendChild(b);
+})();
+</script>
 </body>
 </html>
