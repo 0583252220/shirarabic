@@ -88,5 +88,60 @@ check('description lyrics extracted without links/headings',
   fromDesc.indexOf('اشترك') < 0);
 check('description without lyrics rejected',
   lyricsFromDescription('اشترك في القناة\nhttps://example.com') === '');
+
+/* --- duration mismatch: a different recording is rejected --- */
+check('lyrics from a wholly different length rejected',
+  scoreLyricsHit({trackName:'Tamally Maak', artistName:'Amr Diab', duration:1200, syncedLyrics:arabicLines}, listed, 240) < 0);
+check('lyrics from a close length accepted',
+  scoreLyricsHit({trackName:'Tamally Maak', artistName:'Amr Diab', duration:250, syncedLyrics:arabicLines}, listed, 240) > 34);
+
+/* --- search pagination: each query form keeps its own token --- */
+const variantSrc = {kind:'piped', base:'https://x.example', token:'tok123', page:0, query:'فيروز كيفك'};
+check('next page uses the source own query form',
+  nextPageUrl(variantSrc, variantSrc.query).indexOf(encodeURIComponent('فيروز كيفك')) >= 0 &&
+  nextPageUrl(variantSrc, variantSrc.query).indexOf('tok123') >= 0);
+
+/* --- pasted lyrics: LRC fractions, multi-stamp, SRT, metadata --- */
+eval(section('function parseLyrics(text){', '$("makeTranslit")'));
+const lrc = parseLyrics('[ti:Song]\n[00:10.50]تملي معاك\n[00:20][01:20]في قلبي هواك\nسطر بلا وقت');
+check('LRC metadata dropped, fraction kept',
+  lrc.length === 4 && lrc[0].t === 11 && lrc[0].ar === 'تملي معاك');
+check('LRC multi-stamp expands and sorts',
+  lrc[1].t === 20 && lrc[2].t === 80 && lrc[3].t === null);
+const srt = parseLyrics('1\n00:00:10,000 --> 00:00:12,000\nتملي معاك\n\n2\n00:00:15,000 --> 00:00:18,000\nفي قلبي هواك');
+check('SRT paste keeps timing', srt.length === 2 && srt[0].t === 10 && srt[1].t === 15);
+
+/* --- partly timed lyrics: gaps filled between anchors --- */
+global.lines = [
+  {ar:'أول سطر', he:'', t:10},
+  {ar:'سطر وسط طويل شوية', he:'', t:null},
+  {ar:'سطر آخر', he:'', t:null},
+  {ar:'آخر سطر', he:'', t:40},
+  {ar:'بعد الأخير', he:'', t:null},
+];
+estimateLineTimes(120);
+check('untimed lines interpolated between anchors',
+  global.lines[1].t > 10 && global.lines[1].t < global.lines[2].t && global.lines[2].t < 40);
+check('trailing untimed line estimated after last anchor',
+  global.lines[4].t > 40 && global.lines[4].t <= 120);
+
+/* --- Latin search becomes an Arabic query form --- */
+eval(section('var LATIN_KNOWN', '/* ============ Catalog'));
+check('latin artist + song to Arabic',
+  latinToArabicQuery('fairuz nassam alayna') === 'فيروز نسم علينا');
+check('latin known song to Arabic',
+  latinToArabicQuery('anta omri') === 'إنت عمري');
+check('latin skeleton keeps long vowels',
+  latinToArabicQuery('shams') === 'شمس');
+
+/* --- chorus detection: returning block, not adjacent emphasis --- */
+const chorusLines = ['مقدمة طويلة هنا','سطر اول من الاغنية','تملي معاك ولو حتى بعيد',
+  'في قلبي هواك يا حبيبي','كلام تاني خالص هنا','سطر مختلف تماما الان',
+  'تملي معاك ولو حتى بعيد','في قلبي هواك يا حبيبي','نهاية الاغنية هنا'].map(ar => ({ar}));
+const ch = detectChorus(chorusLines);
+check('chorus block detected', !!ch && ch.start === 2 && ch.length === 2 && ch.starts.length === 2);
+check('no chorus in through-composed lines',
+  detectChorus(chorusLines.slice(0,6)) === null);
+
 if (failures) { console.error(failures + ' failures'); process.exit(1); }
 console.log('all lyrics/search cases passed');
