@@ -660,6 +660,86 @@ section.screen{margin-top:0}
 .home-artist .ar{color:var(--teal2);line-height:1.3}
 @media (max-width:900px){.home-artists{grid-template-columns:repeat(4,1fr);gap:10px}}
 @media (max-width:420px){.home-artist b{font-size:.88rem}.home-artist .ar{display:none}}
+
+/* ===== professional player controls ===== */
+.own-controls{display:block;background:linear-gradient(160deg,color-mix(in srgb,var(--teal) 88%,#000),var(--teal));
+  border:1px solid rgba(217,180,92,.35);border-radius:20px;padding:14px 16px 12px;
+  box-shadow:0 18px 40px rgba(4,20,18,.35)}
+.own-controls .seek-row{display:flex;align-items:center;gap:12px}
+.own-controls .time{font-size:.85rem;font-weight:600;color:#e9dcba;min-width:86px;text-align:end}
+.own-controls input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radius:99px;
+  background:rgba(255,247,224,.25);outline:none;cursor:pointer;min-height:0}
+.own-controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--gold2);border:2px solid #241a05;box-shadow:0 2px 8px rgba(0,0,0,.45);transition:transform .15s}
+.own-controls input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.own-controls input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+  background:var(--gold2);border:2px solid #241a05}
+.own-controls #seekBar{flex:1}
+.transport{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px;direction:ltr}
+.tbtn{position:relative;width:48px;height:48px;min-height:48px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(255,247,224,.28);background:rgba(255,247,224,.06);color:#fff7e0;padding:0;
+  transition:background .18s,transform .12s,border-color .18s}
+.tbtn:hover{background:rgba(217,180,92,.22);border-color:rgba(217,180,92,.6)}
+.tbtn:active{transform:scale(.93)}
+.tbtn .ic{width:21px;height:21px}
+.tbtn.skip .ic{width:25px;height:25px}
+.tbtn .skip-num{position:absolute;inset:0;display:grid;place-items:center;font-size:.62rem;font-weight:800;
+  padding-top:3px;pointer-events:none}
+#ownPlay{display:inline-flex;align-items:center;gap:9px;height:58px;min-width:128px;justify-content:center;
+  border-radius:999px;border:0;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#241a05;
+  font-size:1.05rem;font-weight:900;padding:0 26px;box-shadow:0 10px 26px rgba(217,180,92,.35);
+  transition:transform .12s,box-shadow .18s,filter .18s}
+#ownPlay:hover{filter:brightness(1.06);box-shadow:0 12px 30px rgba(217,180,92,.45)}
+#ownPlay:active{transform:scale(.96)}
+.ic-play{width:22px;height:22px;flex:none}
+.ic-play .p-pause{display:none}
+.is-playing .ic-play .p-play{display:none}
+.is-playing .ic-play .p-pause{display:block}
+.player-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;
+  margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,247,224,.14)}
+.player-options .opt{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.92rem;color:#e9dcba}
+.own-controls select{background:rgba(255,247,224,.08);border:1px solid rgba(255,247,224,.28);
+  border-radius:10px;padding:7px 10px;font-weight:700;min-height:40px}
+.own-controls .vol-wrap{gap:9px;color:#e9dcba}
+.own-controls .vol-wrap .ic{width:20px;height:20px;flex:none}
+.own-controls .vol-wrap input[type=range]{width:96px}
+#volLabel{font-size:.85rem;font-weight:600;min-width:38px}
+.opt-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,247,224,.28);
+  background:transparent;color:#fff7e0;border-radius:10px;padding:8px 14px;font-weight:700;min-height:40px;
+  transition:background .18s}
+.opt-btn:hover{background:rgba(217,180,92,.2)}
+.opt-btn .ic{width:17px;height:17px}
+.own-controls button:focus-visible,.controls button:focus-visible,.controls label:focus-within{
+  outline:2px solid var(--gold2);outline-offset:2px}
+/* options under the player: one quiet, uniform panel */
+.player-shell .controls{background:var(--chip);border:1px solid var(--line);border-radius:18px;
+  padding:14px;gap:9px}
+.player-shell .controls .btn,.player-shell .controls label{border-radius:11px;min-height:42px;
+  font-weight:700;font-size:.94rem}
+.player-shell .controls .btn{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.player-shell .controls .btn:hover{border-color:var(--gold);filter:none}
+.player-shell .controls label{background:var(--card)}
+.player-shell .controls input[type=range]{accent-color:var(--gold)}
+.ab-bar{border-radius:18px}
+.ab-bar button{border-radius:11px;font-weight:700}
+/* popup + drive + mini use the same icon language */
+.mini-popup .pop-controls .tbtn{width:52px;height:52px;min-height:52px;margin-inline:auto}
+.mini-popup .pop-controls #popPlay{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:999px;font-weight:900}
+.drive #drivePlay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.drive #drivePlay .ic-play{width:44px;height:44px}
+.drive .drive-skip{display:flex;align-items:center;justify-content:center;gap:10px}
+.drive .drive-skip .ic{width:30px;height:30px;flex:none}
+#miniPlay{display:grid;place-items:center}
+#miniPlay .ic-play{width:22px;height:22px}
+.miniplayer .mini-btn .ic{width:20px;height:20px;display:block;margin-inline:auto}
+@media (max-width:560px){
+  .transport{gap:10px}
+  .tbtn{width:44px;height:44px;min-height:44px}
+  #ownPlay{min-width:116px;height:54px}
+  .own-controls .time{min-width:76px;font-size:.8rem}
+  .player-options{gap:8px 12px}
+}
 </style>
 </head>
 <body>
@@ -880,20 +960,28 @@ section.screen{margin-top:0}
         <div id="ytPlayer"></div>
       </div>
       <div class="own-controls" aria-label="בקרת הנגן">
-        <button type="button" id="prevTrackBtn" aria-label="השיר הקודם">⏮ קודם</button>
-        <button type="button" class="js-skip-back" aria-label="דלג אחורה">⏪ <span class="skip-sec">10</span></button>
-        <button type="button" id="ownPlay">▶ נגן</button>
-        <button type="button" class="js-skip-fwd" aria-label="דלג קדימה"><span class="skip-sec">10</span> ⏩</button>
-        <button type="button" id="nextTrackBtn" aria-label="השיר הבא">הבא ⏭</button>
-        <input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="מיקום בשיר">
-        <span class="time" id="timeLabel">0:00 / 0:00</span>
-        <select id="speedSel" aria-label="מהירות ניגון">
-          <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
-          <option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
-        </select>
-        <span class="vol-wrap"><span aria-hidden="true">🔊</span><input type="range" id="volRange" min="0" max="100" step="1" value="100" aria-label="עוצמת שמע"><span id="volLabel">100%</span></span>
-        <button type="button" id="muteBtn">השתק</button>
-        <button type="button" id="fsBtn">מסך מלא</button>
+        <div class="seek-row">
+          <input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="מיקום בשיר">
+          <span class="time" id="timeLabel">0:00 / 0:00</span>
+        </div>
+        <div class="transport">
+          <button type="button" class="tbtn" id="prevTrackBtn" aria-label="השיר הקודם" title="השיר הקודם"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor" stroke="none"/><line x1="5" y1="5" x2="5" y2="19"/></svg></button>
+          <button type="button" class="tbtn skip js-skip-back" aria-label="דלג אחורה"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span class="skip-num skip-sec">10</span></button>
+          <button type="button" id="ownPlay" aria-label="נגן או השהה"><svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true"><path class="p-play" d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14z" fill="currentColor"/><g class="p-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></g></svg><span class="play-label">נגן</span></button>
+          <button type="button" class="tbtn skip js-skip-fwd" aria-label="דלג קדימה"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span class="skip-num skip-sec">10</span></button>
+          <button type="button" class="tbtn" id="nextTrackBtn" aria-label="השיר הבא" title="השיר הבא"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
+        </div>
+        <div class="player-options">
+          <label class="opt"><span>מהירות</span>
+            <select id="speedSel" aria-label="מהירות ניגון">
+              <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+              <option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+            </select>
+          </label>
+          <span class="vol-wrap"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><input type="range" id="volRange" min="0" max="100" step="1" value="100" aria-label="עוצמת שמע"><span id="volLabel">100%</span></span>
+          <button type="button" class="opt-btn" id="muteBtn">השתק</button>
+          <button type="button" class="opt-btn" id="fsBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/></svg><span>מסך מלא</span></button>
+        </div>
       </div>
       <div class="ab-bar" aria-label="חזרה על קטע וסימניות">
         <span class="ab-label">חזרה על קטע A–B</span>
@@ -901,7 +989,7 @@ section.screen{margin-top:0}
         <button type="button" class="js-ab-b">סמן סוף B</button>
         <button type="button" class="js-ab-clear">נקה</button>
         <span class="ab-state" id="abState">סמן התחלה וסוף, והקטע יחזור על עצמו — טוב לתרגל בית או סלסול</span>
-        <button type="button" id="bookmarkBtn">🔖 סימנייה כאן</button>
+        <button type="button" id="bookmarkBtn">סימנייה כאן</button>
       </div>
       <div class="bookmarks" id="bookmarkList" aria-label="סימניות בשיר"></div>
       <p class="gesture-hint">מחוות על כרטיס התעתיק: החלקה הצידה מחליפה שיר, לחיצה כפולה בצד מדלגת קדימה או אחורה.</p>
@@ -1150,7 +1238,7 @@ section.screen{margin-top:0}
             <button class="fontbtn" id="fontUp" type="button" aria-label="הגדל גופן">A+</button>
           </div>
           <div class="setting-row">
-            <span class="grow"><b>דילוג קדימה ואחורה</b><small>כמה שניות קופצים בכל לחיצה על ⏪ או ⏩ בנגן, בנגן הקופץ ובמצב נהיגה</small></span>
+            <span class="grow"><b>דילוג קדימה ואחורה</b><small>כמה שניות קופצים בכל לחיצה על כפתורי הדילוג בנגן, בנגן הקופץ ובמצב נהיגה</small></span>
             <button class="btn teal small js-skip-setting" type="button"><span class="skip-sec">10</span> שניות</button>
           </div>
           <div class="setting-row">
@@ -1193,11 +1281,11 @@ section.screen{margin-top:0}
   <div class="pop-line" id="popLine">התעתיק יופיע כאן</div>
   <div class="pop-ar ar" id="popAr"></div>
   <div class="pop-controls">
-    <button type="button" class="js-skip-back">⏪ <span class="skip-sec">10</span></button>
+    <button type="button" class="tbtn skip js-skip-back" aria-label="דלג אחורה"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span class="skip-num skip-sec">10</span></button>
     <button type="button" id="popPrevLine">שורה קודמת</button>
-    <button type="button" id="popPlay">▶ נגן</button>
+    <button type="button" id="popPlay"><svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true"><path class="p-play" d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14z" fill="currentColor"/><g class="p-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></g></svg><span class="play-label">נגן</span></button>
     <button type="button" id="popNextLine">שורה הבאה</button>
-    <button type="button" class="js-skip-fwd"><span class="skip-sec">10</span> ⏩</button>
+    <button type="button" class="tbtn skip js-skip-fwd" aria-label="דלג קדימה"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span class="skip-num skip-sec">10</span></button>
   </div>
   <div class="pop-actions">
     <button type="button" id="popOpen">פתח את הנגן</button>
@@ -1213,7 +1301,7 @@ section.screen{margin-top:0}
     <button type="button" class="js-ab-a">סמן A</button>
     <button type="button" class="js-ab-b">סמן B</button>
     <button type="button" class="js-ab-clear">נקה A–B</button>
-    <button type="button" id="popBookmark">🔖 סימנייה כאן</button>
+    <button type="button" id="popBookmark">סימנייה כאן</button>
   </div>
 </div>
 <div class="drive" id="driveMode" aria-label="מצב נהיגה" hidden>
@@ -1224,7 +1312,7 @@ section.screen{margin-top:0}
   <div class="drive-line"><div><div class="he" id="driveLine">בחר שיר, והתעתיק יופיע כאן בגדול</div><div class="ar" id="driveAr"></div></div></div>
   <div class="drive-main">
     <button type="button" id="drivePrevLine">השורה<br>הקודמת</button>
-    <button type="button" id="drivePlay">▶<br>נגן</button>
+    <button type="button" id="drivePlay"><svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true"><path class="p-play" d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14z" fill="currentColor"/><g class="p-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></g></svg><span class="play-label">נגן</span></button>
     <button type="button" id="driveNextLine">השורה<br>הבאה</button>
   </div>
   <div class="drive-row">
@@ -1233,9 +1321,9 @@ section.screen{margin-top:0}
     <button type="button" id="driveFav">מועדפים</button>
   </div>
   <div class="drive-row">
-    <button type="button" class="js-skip-back">⏪ <span class="skip-sec">10</span> שניות</button>
+    <button type="button" class="js-skip-back drive-skip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span><span class="skip-sec">10</span> שניות אחורה</span></button>
     <button type="button" class="js-skip-setting">דילוג: <span class="skip-sec">10</span> שנ׳</button>
-    <button type="button" class="js-skip-fwd"><span class="skip-sec">10</span> שניות ⏩</button>
+    <button type="button" class="js-skip-fwd drive-skip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span><span class="skip-sec">10</span> שניות קדימה</span></button>
   </div>
   <div class="drive-row">
     <button type="button" id="driveArtists">כל הגדולים</button>
@@ -1249,9 +1337,9 @@ section.screen{margin-top:0}
     <div class="t" id="miniTitle">עוד לא נבחר שיר</div>
     <div class="line" id="miniLine">התעתיק יופיע כאן</div>
   </button>
-  <button type="button" class="mini-btn" id="miniNext" aria-label="השיר הבא">⏭</button>
+  <button type="button" class="mini-btn" id="miniNext" aria-label="השיר הבא"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
   <button type="button" class="mini-btn" id="miniExpand" aria-label="הרחב נגן">⌃</button>
-  <button type="button" id="miniPlay" aria-label="נגן או השהה">▶</button>
+  <button type="button" id="miniPlay" aria-label="נגן או השהה"><svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true"><path class="p-play" d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14z" fill="currentColor"/><g class="p-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></g></svg></button>
   <div class="mini-progress"><i id="miniProgress"></i></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -2864,6 +2952,13 @@ $("favBtn").addEventListener("click",function(){
 });
 renderDrawerLists();
 /* ============ Own player controls ============ */
+function setPlayState(btn, playing){
+  if(!btn) return;
+  btn.classList.toggle("is-playing", !!playing);
+  var lab = btn.querySelector(".play-label");
+  if(lab) lab.textContent = playing ? "השהה" : "נגן";
+  btn.setAttribute("aria-label", playing ? "השהה" : "נגן");
+}
 function fmtTime(sec){
   if(!isFinite(sec)||sec==null) return "0:00";
   sec=Math.max(0,Math.floor(sec));
@@ -2905,7 +3000,7 @@ setInterval(function(){
     var d=player.getDuration(), t=player.getCurrentTime(), st=player.getPlayerState();
     if(d){ $("seekBar").value=Math.round(t/d*1000); }
     $("timeLabel").textContent=fmtTime(t)+" / "+fmtTime(d);
-    $("ownPlay").textContent = st===1 ? "❚❚ השהה" : "▶ נגן";
+    setPlayState($("ownPlay"), st===1);
   }catch(e){}
 },500);
 
@@ -2928,7 +3023,7 @@ setInterval(function(){
   var playing=false;
   try{ playing = playerReady && player && player.getPlayerState()===1; }catch(e){}
   $("miniPlayer").classList.toggle("playing", !!playing);
-  $("miniPlay").textContent = playing ? "❚❚" : "▶";
+  setPlayState($("miniPlay"), !!playing);
   refreshMini();
 },700);
 document.addEventListener("click",function(e){
@@ -3474,8 +3569,8 @@ function syncPopupDrive(){
   $("driveFav").textContent=favOn?"במועדפים ♥":"מועדפים";
   var playing=false,t=0,d=0;
   try{ if(playerReady&&player){ playing=player.getPlayerState()===1; t=player.getCurrentTime()||0; d=player.getDuration()||0; } }catch(e){}
-  $("popPlay").textContent=playing?"❚❚ השהה":"▶ נגן";
-  $("drivePlay").innerHTML=playing?"❚❚<br>השהה":"▶<br>נגן";
+  setPlayState($("popPlay"), playing);
+  setPlayState($("drivePlay"), playing);
   $("miniProgress").style.width=(d?Math.min(100,t/d*100):0)+"%";
 }
 setInterval(syncPopupDrive,700);
@@ -3805,7 +3900,7 @@ function renderBookmarks(){
   list.forEach(function(sec,i){
     var chip=document.createElement("span"); chip.className="bookmark";
     var jump=document.createElement("button"); jump.type="button";
-    jump.textContent="🔖 "+fmtTime(sec);
+    jump.textContent=fmtTime(sec);
     jump.setAttribute("aria-label","קפוץ לסימנייה "+fmtTime(sec));
     jump.addEventListener("click",function(){
       try{ player.seekTo(sec,true); player.playVideo(); }catch(e){}
