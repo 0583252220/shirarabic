@@ -958,6 +958,16 @@ h1,h2{letter-spacing:-.4px}
   .screen.active,.skeleton{animation:none}
   *{transition-duration:.01ms!important}
 }
+
+.mood-row{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.mood-row::-webkit-scrollbar{display:none}
+.mood-row button{flex:none;border:1px solid var(--glass-line);border-radius:99px;
+  background:rgba(255,251,238,.1);color:#fff7e0;font-weight:800;padding:10px 18px;min-height:44px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:transform .15s var(--ease),background .15s}
+.mood-row button:hover{background:rgba(217,180,92,.28)}
+.mood-row button:active{transform:scale(.95)}
+body.searching .mood-row{display:none}
 </style>
 </head>
 <body>
@@ -1043,6 +1053,14 @@ h1,h2{letter-spacing:-.4px}
     </form><div class="suggest" id="suggest" hidden role="listbox" aria-label="הצעות חיפוש"></div></div>
     <div class="didyoumean" id="didyoumean"></div>
     <div class="chips" id="chips"></div>
+    <div class="mood-row" role="group" aria-label="חיפוש לפי מצב רוח">
+      <button type="button" data-mood="אום כולתום">טרב קלאסי</button>
+      <button type="button" data-mood="חכים">חפלה ושמח</button>
+      <button type="button" data-mood="פיירוז">בוקר רגוע</button>
+      <button type="button" data-mood="עבד אלחלים חאפז">לילה ורומנטי</button>
+      <button type="button" data-mood="כאטם אלסאהר">שירה ופיוט</button>
+      <button type="button" data-mood="ג׳ורג׳ וסוף">סולטאן הטרב</button>
+    </div>
 
     <div class="convert" aria-live="polite">
       <div class="box">
@@ -1234,7 +1252,8 @@ h1,h2{letter-spacing:-.4px}
           <button class="btn ghost small js-sleep" type="button">טיימר שינה</button>
           <button class="btn ghost small js-bg" type="button" aria-pressed="false">נסה ניגון ברקע</button>
           <button class="btn ghost small" id="dlSrt" type="button">הורד כתוביות SRT</button>
-          <button class="btn ghost small ctl-wide" id="dlTxt" type="button">הורד תעתיק TXT</button>
+          <button class="btn ghost small" id="dlTxt" type="button">הורד תעתיק TXT</button>
+          <button class="btn small ctl-wide" id="radioBtn" type="button">רדיו מהשיר הזה — עוד כמו זה</button>
         </div>
       </div>
 
@@ -4517,6 +4536,23 @@ $("installBtn").addEventListener("click",async function(){
     ? "באייפון: לחץ על כפתור השיתוף בספארי, ואז ״הוסף למסך הבית״."
     : "בדפדפן: פתח את תפריט ⋮ ובחר ״התקן אפליקציה״ או ״הוסף למסך הבית״. אם לא מופיע — רענן את הדף ונסה שוב.";
   toast("ראה את ההוראות ליד הכפתור");
+});
+
+/* YouTube Music lessons: mood chips + radio from song */
+document.querySelectorAll("[data-mood]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("q").value=b.getAttribute("data-mood");
+    gotoId("homeSec");
+    doSearch();
+  });
+});
+$("radioBtn").addEventListener("click",function(){
+  if(!currentVideo){ toast("נגן קודם שיר, ואז אבנה ממנו רדיו"); return; }
+  var artist=(currentVideo.title||"").split("—").pop().trim() || currentVideo.title;
+  $("q").value=artist;
+  gotoId("homeSec");
+  doSearch();
+  toast("רדיו: עוד שירים כמו "+artist);
 });
 </script>
 </body>
