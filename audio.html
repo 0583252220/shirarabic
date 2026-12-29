@@ -5225,22 +5225,22 @@ d.style.cssText="text-align:center;opacity:.75;font-size:.85rem;margin-top:8px";
 /* AI + subtitle controls */
 (function(){
 var bar=document.createElement("div");bar.id="aiBar";
-bar.innerHTML='<button id="subMinus">תעתיק −</button><button id="subPlus">תעתיק +</button><button id="syncMinus">סנכרון −0.5</button><button id="syncPlus">סנכרון +0.5</button><button id="fsBtn">מסך מלא</button><button id="aiMeaning">משמעות AI</button>';
+bar.innerHTML='<button id="subMinus">תעתיק −</button><button id="subPlus">תעתיק +</button><button id="syncMinus">סנכרון −0.5</button><button id="syncPlus">סנכרון +0.5</button><button id="fsBtnBar" type="button">מסך מלא</button><button id="aiMeaning">משמעות AI</button>';
 var out=document.createElement("div");out.id="aiOut";
 var anchor=document.getElementById("videoBox")||document.body;
 anchor.insertAdjacentElement("afterend",out);anchor.insertAdjacentElement("afterend",bar);
 var size=parseFloat(localStorage.getItem("subSize")||"1.25");
-function apply(){document.querySelectorAll(".subtitle").forEach(function(e){e.style.fontSize=size+"rem";});localStorage.setItem("subSize",size);}
+function apply(){document.querySelectorAll("#subHe").forEach(function(e){e.style.fontSize=size+"rem";});localStorage.setItem("subSize",size);}
 document.getElementById("subPlus").onclick=function(){size=Math.min(2.4,size+.15);apply();};
 document.getElementById("subMinus").onclick=function(){size=Math.max(.8,size-.15);apply();};
 var off=parseFloat(localStorage.getItem("syncOff")||"0");
 function showOff(){out.textContent="היסט סנכרון: "+off.toFixed(1)+" שניות";}
 document.getElementById("syncPlus").onclick=function(){off+=.5;localStorage.setItem("syncOff",off);showOff();};
 document.getElementById("syncMinus").onclick=function(){off-=.5;localStorage.setItem("syncOff",off);showOff();};
-document.getElementById("fsBtn").onclick=function(){var el=document.getElementById("videoBox");if(el&&el.requestFullscreen)el.requestFullscreen();};
+document.getElementById("fsBtnBar").onclick=function(){var el=document.getElementById("playerShell")||document.getElementById("videoBox");if(document.fullscreenElement){document.exitFullscreen();}else if(el&&el.requestFullscreen){var fp=el.requestFullscreen();if(fp&&fp.catch)fp.catch(function(){});}};
 document.getElementById("aiMeaning").onclick=async function(){
- var line=(document.querySelector(".subtitle")||{}).textContent||"";
- if(!line.trim()){out.textContent="נגנו שיר קודם, ואז לחצו משמעות AI";return;}
+ var line=((document.getElementById("subAr")||{}).textContent||"").trim();
+ if(!line){out.textContent="נגנו שיר קודם, ואז לחצו משמעות AI";return;}
  out.textContent="AI מתרגם על המכשיר…";
  try{
   var m=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1");
@@ -5258,7 +5258,7 @@ apply();
 var bar=document.getElementById("aiBar");if(!bar||document.getElementById("shareLine"))return;
 var b=document.createElement("button");b.id="shareLine";b.textContent="שתף שורה";
 b.onclick=async function(){
- var line=(document.querySelector(".subtitle")||{}).textContent||document.title;
+ var he=((document.getElementById("subHe")||{}).textContent||"").trim();var ar=((document.getElementById("subAr")||{}).textContent||"").trim();var line=(he&&ar?he+"\n"+ar:(he||ar))||document.title;
  var text=line+"\n"+location.href;
  if(navigator.share){try{await navigator.share({title:document.title,text:text,url:location.href});return;}catch(e){}}
  try{await navigator.clipboard.writeText(text);b.textContent="הועתק ✓";setTimeout(function(){b.textContent="שתף שורה";},2000);}catch(e){}
@@ -5277,7 +5277,7 @@ var a=artists[new Date().getDate()%artists.length];
 var q=document.getElementById("q");if(q){q.value=a;q.dispatchEvent(new Event("input",{bubbles:true}));q.scrollIntoView({behavior:"smooth"});}};
 bar.appendChild(b);
 var w=document.createElement("button");w.textContent="שמור מילה";
-w.onclick=function(){var line=(document.querySelector(".subtitle")||{}).textContent||"";
+w.onclick=function(){var he=((document.getElementById("subHe")||{}).textContent||"").trim();var ar=((document.getElementById("subAr")||{}).textContent||"").trim();var line=he&&ar?he+" — "+ar:(he||ar);
 if(!line.trim())return;var saved=JSON.parse(localStorage.getItem("myWords")||"[]");
 saved.push(line.trim());localStorage.setItem("myWords",JSON.stringify(saved.slice(-200)));
 w.textContent="נשמר ✓";setTimeout(function(){w.textContent="שמור מילה";},2000);};
@@ -5290,7 +5290,7 @@ bar.appendChild(w);
 (function(){
 var bar=document.getElementById("aiBar");if(!bar||document.getElementById("reportLine"))return;
 var b=document.createElement("button");b.id="reportLine";b.textContent="דווח טעות";
-b.onclick=function(){var line=(document.querySelector(".subtitle")||{}).textContent||"";
+b.onclick=function(){var he=((document.getElementById("subHe")||{}).textContent||"").trim();var ar=((document.getElementById("subAr")||{}).textContent||"").trim();var line=he&&ar?he+" ("+ar+")":(he||ar);
 var text=encodeURIComponent("שלום, יש טעות בתעתיק: "+line+" "+location.href);
 window.open("https://wa.me/972583252220?text="+text,"_blank");};
 bar.appendChild(b);
