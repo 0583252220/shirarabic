@@ -5106,5 +5106,15 @@ document.addEventListener("keydown",function(e){
   }
 });
 </script>
+
+<script>
+/* phases 61-70: keyboard by physical code (works on Hebrew layout) */
+document.addEventListener("keydown",function(e){
+  if(/input|textarea|select/i.test(document.activeElement.tagName))return;
+  if(e.code==="KeyK"||e.code==="Space"){
+    var b=document.getElementById("ownPlay"); if(b){e.preventDefault();b.click();}
+  }
+});
+</script>
 </body>
 </html>
