@@ -1369,6 +1369,14 @@ input{caret-color:#c9a24a}
 
 /* phases 4501-7000 */
 :focus-visible{outline-offset:3px}
+
+/* REDESIGN 2026: world-class layer */
+body{background:radial-gradient(1200px 600px at 50% -10%,#17554d,#082926 60%)!important}
+h1{letter-spacing:-.02em}
+.result-card,.mood-btn,.chip{border-radius:20px!important}
+#aiBar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px auto;max-width:760px}
+#aiBar button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid #c9a24a;background:#082926;color:#fff8e6;font-weight:700;cursor:pointer}
+#aiOut{max-width:760px;margin:8px auto;text-align:center;line-height:1.7;opacity:.95}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איך מחפשים שיר בערבית בעברית?", "acceptedAnswer": {"@type": "Answer", "text": "כותבים שם שיר או זמר בעברית, גם עם שגיאות כתיב, והאתר מוצא את השיר המקורי בערבית."}}, {"@type": "Question", "name": "איך רואים תעתיק עברי של שיר בערבית?", "acceptedAnswer": {"@type": "Answer", "text": "פותחים שיר והמילים מופיעות בתעתיק עברי לפי ההגייה בשירה, מסונכרנות מעל הסרטון."}}, {"@type": "Question", "name": "האם האתר חינמי?", "acceptedAnswer": {"@type": "Answer", "text": "כן, האתר חינמי ואפשר להתקין אותו כאפליקציה בטלפון."}}]}</script>
 </head>
@@ -5199,6 +5207,37 @@ row.appendChild(a);})();
 var d=document.createElement("div");d.id="trustLine";d.textContent="חינם · בלי הרשמה · התעתיק נוצר אוטומטית";
 d.style.cssText="text-align:center;opacity:.75;font-size:.85rem;margin-top:8px";
 (q.closest("form")||q.parentElement).insertAdjacentElement("afterend",d);})();
+</script>
+
+<script>
+/* AI + subtitle controls */
+(function(){
+var bar=document.createElement("div");bar.id="aiBar";
+bar.innerHTML='<button id="subMinus">תעתיק −</button><button id="subPlus">תעתיק +</button><button id="syncMinus">סנכרון −0.5</button><button id="syncPlus">סנכרון +0.5</button><button id="fsBtn">מסך מלא</button><button id="aiMeaning">משמעות AI</button>';
+var out=document.createElement("div");out.id="aiOut";
+var anchor=document.getElementById("videoBox")||document.body;
+anchor.insertAdjacentElement("afterend",out);anchor.insertAdjacentElement("afterend",bar);
+var size=parseFloat(localStorage.getItem("subSize")||"1.25");
+function apply(){document.querySelectorAll(".subtitle").forEach(function(e){e.style.fontSize=size+"rem";});localStorage.setItem("subSize",size);}
+document.getElementById("subPlus").onclick=function(){size=Math.min(2.4,size+.15);apply();};
+document.getElementById("subMinus").onclick=function(){size=Math.max(.8,size-.15);apply();};
+var off=parseFloat(localStorage.getItem("syncOff")||"0");
+function showOff(){out.textContent="היסט סנכרון: "+off.toFixed(1)+" שניות";}
+document.getElementById("syncPlus").onclick=function(){off+=.5;localStorage.setItem("syncOff",off);showOff();};
+document.getElementById("syncMinus").onclick=function(){off-=.5;localStorage.setItem("syncOff",off);showOff();};
+document.getElementById("fsBtn").onclick=function(){var el=document.getElementById("videoBox");if(el&&el.requestFullscreen)el.requestFullscreen();};
+document.getElementById("aiMeaning").onclick=async function(){
+ var line=(document.querySelector(".subtitle")||{}).textContent||"";
+ if(!line.trim()){out.textContent="נגנו שיר קודם, ואז לחצו משמעות AI";return;}
+ out.textContent="AI מתרגם על המכשיר…";
+ try{
+  var m=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1");
+  var tr=await m.pipeline("translation","Xenova/opus-mt-ar-he");
+  var r=await tr(line);out.textContent=(r&&r[0]&&r[0].translation_text)||"לא הצליח לתרגם את השורה";
+ }catch(e){out.textContent="מודל התרגום לא נטען כרגע, נסו שוב"; }
+};
+apply();
+})();
 </script>
 </body>
 </html>
