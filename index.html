@@ -856,6 +856,32 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
 .ai-model{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--muted)}
 .ai-model select{border:1px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:12px;padding:10px;min-height:44px;font-weight:700}
+
+/* tidy player controls */
+.player-shell .controls{display:grid;gap:10px;padding:14px}
+.ctl-row{display:grid;gap:8px}
+.ctl-lines{grid-template-columns:1fr 1fr auto}
+.ctl-lines .btn{width:100%;justify-content:center}
+.ctl-check{display:inline-flex;align-items:center;gap:7px;background:var(--card);
+  border:1px solid var(--line);border-radius:11px;padding:0 12px;min-height:42px;
+  font-weight:700;font-size:.92rem;white-space:nowrap;cursor:pointer}
+.ctl-sliders{grid-template-columns:1fr 1fr}
+.ctl-slider{display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--line);border-radius:11px;padding:8px 12px;min-height:42px;
+  font-weight:700;font-size:.92rem}
+.ctl-slider span{white-space:nowrap}
+.ctl-slider input[type=range]{flex:1;min-width:0;width:auto}
+.ctl-slider b{min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.ctl-grid{grid-template-columns:repeat(3,1fr)}
+.ctl-grid .btn{width:100%;justify-content:center;text-align:center}
+.ctl-grid .ctl-wide{grid-column:1/-1}
+@media (max-width:640px){
+  .ctl-lines{grid-template-columns:1fr 1fr}
+  .ctl-check{grid-column:1/-1;justify-content:center}
+  .ctl-sliders{grid-template-columns:1fr}
+  .ctl-grid{grid-template-columns:1fr 1fr}
+  .ctl-grid .ctl-wide{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -1116,18 +1142,24 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
       <p class="gesture-hint">מחוות על כרטיס התעתיק: החלקה הצידה מחליפה שיר, לחיצה כפולה בצד מדלגת קדימה או אחורה.</p>
 
       <div class="controls">
-        <button class="btn teal small" id="prevLine" type="button">השורה הקודמת</button>
-        <button class="btn small" id="nextLine" type="button">השורה הבאה</button>
-        <label><input type="checkbox" id="autoAdvance"> קידום אוטומטי</label>
-        <label>שניות לשורה <input type="range" id="secPerLine" min="3" max="20" step="1" value="8"><span id="secVal">8</span></label>
-        <label>גודל תעתיק <input type="range" id="subSize" min="80" max="150" step="10" value="100"><span id="sizeVal">100%</span></label>
-        <button class="btn ghost small" id="restartLines" type="button">מההתחלה</button>
-        <button class="btn wine small js-drive" type="button">מצב נהיגה</button>
-        <button class="btn ghost small js-skip-setting" type="button" style="color:var(--ink)">דילוג: <span class="skip-sec">10</span> שניות</button>
-        <button class="btn ghost small js-sleep" type="button" style="color:var(--ink)">טיימר שינה</button>
-        <button class="btn ghost small js-bg" type="button" aria-pressed="false" style="color:var(--ink)">נסה ניגון ברקע</button>
-        <button class="btn ghost small" id="dlSrt" type="button" style="color:var(--ink)">הורד כתוביות תעתיק SRT</button>
-        <button class="btn ghost small" id="dlTxt" type="button" style="color:var(--ink)">הורד תעתיק TXT</button>
+        <div class="ctl-row ctl-lines">
+          <button class="btn teal small" id="prevLine" type="button">השורה הקודמת</button>
+          <button class="btn small" id="nextLine" type="button">השורה הבאה</button>
+          <label class="ctl-check"><input type="checkbox" id="autoAdvance"> קידום אוטומטי</label>
+        </div>
+        <div class="ctl-row ctl-sliders">
+          <label class="ctl-slider"><span>שניות לשורה</span><input type="range" id="secPerLine" min="3" max="20" step="1" value="8"><b id="secVal">8</b></label>
+          <label class="ctl-slider"><span>גודל תעתיק</span><input type="range" id="subSize" min="80" max="150" step="10" value="100"><b id="sizeVal">100%</b></label>
+        </div>
+        <div class="ctl-row ctl-grid">
+          <button class="btn ghost small" id="restartLines" type="button">מההתחלה</button>
+          <button class="btn wine small js-drive" type="button">מצב נהיגה</button>
+          <button class="btn ghost small js-skip-setting" type="button">דילוג: <span class="skip-sec">10</span> שניות</button>
+          <button class="btn ghost small js-sleep" type="button">טיימר שינה</button>
+          <button class="btn ghost small js-bg" type="button" aria-pressed="false">נסה ניגון ברקע</button>
+          <button class="btn ghost small" id="dlSrt" type="button">הורד כתוביות SRT</button>
+          <button class="btn ghost small ctl-wide" id="dlTxt" type="button">הורד תעתיק TXT</button>
+        </div>
       </div>
 
       <div class="lyrics" id="lyrics"></div>
