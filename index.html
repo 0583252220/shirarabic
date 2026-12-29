@@ -1375,6 +1375,10 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#17554d,#082926 60%)!im
 h1{letter-spacing:-.02em}
 .result-card,.mood-btn,.chip{border-radius:20px!important}
 #aiBar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px auto;max-width:760px}
+.kw{transition:color .15s,text-shadow .15s}.kw.on{color:var(--gold2);text-shadow:0 0 18px rgba(217,180,92,.65)}
+body.practice-hide #subHe,body.practice-hide .lyrics .line .he{filter:blur(9px);user-select:none}
+#convCov{margin-top:10px;font-weight:700}#convUnknown{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#convUnknown button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #c9a24a;background:transparent;color:inherit;font-weight:700;cursor:pointer}
 #aiBar button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid #c9a24a;background:#082926;color:#fff8e6;font-weight:700;cursor:pointer}
 #aiOut{max-width:760px;margin:8px auto;text-align:center;line-height:1.7;opacity:.95}
 
@@ -1793,8 +1797,10 @@ h2{font-weight:700}
       </div>
     </div>
     <div class="panel">
-      <input type="text" id="convIn" class="ar" dir="rtl" value="الأردن" aria-label="טקסט בערבית לתעתיק" style="font-size:1.4rem">
-      <div class="output" id="convOut" style="font-size:1.6rem;font-weight:700"></div>
+      <textarea id="convIn" class="ar" dir="rtl" rows="3" aria-label="טקסט בערבית לתעתיק" style="font-size:1.4rem;width:100%">الأردن</textarea>
+      <div class="output" id="convOut" style="font-size:1.6rem;font-weight:700;white-space:pre-line"></div>
+      <div id="convCov" role="status"></div><div id="convUnknown"></div>
+      <div class="actions" style="margin-top:10px"><button class="btn small" id="convCopy" type="button">העתק תעתיק</button><button class="btn small" id="convSpeak" type="button">השמע בערבית</button></div>
       <p>שים לב: <b>الأردن</b> נכתב <b>אלארדן</b> — עם נו״ן סופית ן בסוף המילה.</p>
     </div>
   </section>
@@ -2203,7 +2209,63 @@ var WORDS = {
   "بحبك اوي":"בחיבך אווי","بحبك كتير":"בחיבך כתיר","انت حياتي":"אינתה חייאתי","انتي حياتي":"אינתי חייאתי",
   "عيونك":"עיונך","عيوني":"עיוני","قلبك":"קלבך","روحك":"רוחך","صوتك":"צוותך","ضحكتك":"דיחכתך",
   "اسمك":"אסמך","عمرك":"עומרך","حبك":"חובך","هواك":"הוואך","معاك":"מעאך","معايا":"מעאיא",
-  "وياك":"וייאך","ويايا":"וייאיא","عليك":"עליך","عليا":"עליא","اليك":"איליך","ليك":"ליכ","ليا":"ליא"
+  "وياك":"וייאך","ويايا":"וייאיא","عليك":"עליך","عليا":"עליא","اليك":"איליך","ليك":"ליכ","ليا":"ליא",
+  "وايد":"וואיד","يلا":"יאללה","مطرب":"מוטרב","شخبارك":"שיח׳בארך","وين":"וין","وينك":"וינך","مبارك":"מובארכ",
+  "قصرت":"קסרת","تسلم":"תיסלם","حياك":"חייאך","هذا":"האדא","كلش":"כליש","احد":"אחאד","أحد":"אחאד","واخا":"וואח׳א",
+  "نفسي":"נפسي","يمكن":"יומכן","لازم":"לאזם","شوكت":"שוקת","تجي":"תיג׳י","باجر":"באצ׳ר","بشوية":"בישווייה",
+  "روق":"ראווק","تعبنا":"תעיבנא","البعد":"אלבועד","بلدي":"בלאדי","وحدك":"וחאדך","ربيع":"ראביע","الجو":"אלג׳או",
+  "بديع":"באדיע","قفل":"אפיל","المواضيع":"אלמוואדיע","استاهل":"אסתאהיל","يجرالي":"יגראלי","بتاع":"ביתה",
+  "منعنع":"מינענע","الصبر":"אסבר","حلبية":"חאלביה","موشح":"מוושח","اندلسي":"אנדלוסי","أندلسي":"אנדלוסי",
+  "كمنجة":"כמנג׳ה","متى":"מאתא","غده":"ע׳אדוהו","سكن":"סאכאן","ثوب":"ת׳אוב","السكون":"אסוכון","اعطني":"אעטיני",
+  "أعطني":"אעטיני","فالغنا":"פאלע׳ינא","سر":"סיר","الوجود":"אלווג׳וד","انين":"אנין","أنين":"אנין",
+  "شلونك":"שלונך","هسه":"הסה","شنو":"שנו","ماكو":"מאכו","اكو":"אכו","أكو":"אכו","خوش":"ח׳וש","يابه":"יאבה",
+  "ابغى":"אבע׳א","أبغى":"אבע׳א","ابي":"אבי","أبي":"אבי","الحين":"אלחין","عيل":"עיל","يا هلا":"יא הלא",
+  "هلا والله":"הלא ואללה","حياك الله":"חייאך אללה","ما قصرت":"מא קסרת","عساك بخير":"עסאך בח׳יר",
+  "بزاف":"בזאף","دابا":"דאבא","كيفاش":"כיפאש","علاش":"עלאש","بغيت":"בע׳ית","كنبغي":"כנבע׳י","مزيان":"מזיאן",
+  "صافي":"צאפי","شحالك":"שחאלך","لاباس":"לאבאס","غادي":"ע׳אדי","نسمعك":"נסמעך","كنسمعك":"כנסמעך",
+  "ازيك":"איזייך","إزيك":"איזייך","عامل ايه":"עאמל איה","اخبارك":"אח׳בארך","أخبارك":"אח׳בארך","ايه":"איה",
+  "ليه":"ליה","امتى":"אימתא","إمتى":"אימתא","فين":"פין","كده":"כידה","كدا":"כידה","امبارح":"אימבארח",
+  "عاوز":"עאווז","عاوزة":"עאוזה","عايزة":"עאיזה","مش عايز":"מש עאיז","النهارده":"אינהארדה","النهاردة":"אינהארדה",
+  "شو":"שו","منيح":"מניח","هلأ":"הלא","عنجد":"ענג׳ד","عن جد":"ען ג׳ד","خلص":"ח׳לץ","خلاص":"ח׳לאץ",
+  "طيب":"טייב","تمام":"תמאם","أكيد":"אכיד","اكيد":"אכיד","طبعا":"טבען","ضروري":"דרורי","مهم":"מוהם",
+  "صعب":"צעב","سهل":"סהל","بسرعة":"בסורעה","على مهلك":"עלא מהלך","شوي شوي":"שווי שווי","اهدى":"אהדא",
+  "السلام عليكم":"אסלאם עליכום","وعليكم السلام":"ועליכום אסלאם","صباح النور":"צבאח אנור","مساء النور":"מסאא אנור",
+  "تصبح على خير":"תיסבח עלא ח׳יר","كل عام وانت بخير":"כול עאם ואינתה בח׳יר","رمضان كريم":"רמדאן כרים",
+  "عيد مبارك":"עיד מובארכ","تقسيم":"תקסים","ارتجال":"אירתג׳אל","قصيدة":"קצידה","قدود":"קדוד","سماعي":"סמאעי",
+  "لازمة":"לאזמה","كوبليه":"כובליה","عازف":"עאזף","قانون":"קאנון","ناي":"נאי","الناي":"אנאי","رق":"ריק",
+  "طبلة":"טבלה","دربكة":"דרבכה","بزق":"בוזוק","جيتار":"ג׳יתאר","بيانو":"ביאנו","ربابة":"רבאבה","الربابة":"ארבאבה",
+  "وحشتوني":"וחשתוני","مسافر":"מסאפר","فايتني":"פאיתני","سافر":"סאפר","الدنيا ربيع":"אדוניא ראביע",
+  "زين":"זין","اشوفك":"אשופך","أشوفك":"אשופך","الصب":"אסב","عصافير":"עסאפיר","العصافير":"אלעסאפיר","زقزقة":"זקזקה"
+,
+  /* maqamat and musician terms, as sung */
+  "حجاز":"חג׳אז","الحجاز":"אלחג׳אז","نهاوند":"נהאוונד","راست":"ראסת","بياتي":"ביאתי","صبا":"צבא",
+  "كرد":"כורד","عجم":"עג׳ם","سيكاه":"סיכאה","جهاركاه":"ג׳הארקאה","نكريز":"נכריז","هزام":"הוזאם",
+  "ماهور":"מאהור","شهناز":"שהנאז","سوزناك":"סוזנאכ","فرحفزا":"פארחפזא","نوا":"נווא","اثر":"אטר",
+  "مقام حجاز":"מקאם חג׳אז","مقام نهاوند":"מקאם נהאוונד","مقام راست":"מקאם ראסת","مقام بياتي":"מקאם ביאתי",
+  "مقام صبا":"מקאם צבא","مقام كرد":"מקאם כורד","مقام عجم":"מקאם עג׳ם","مقام سيكاه":"מקאם סיכאה",
+  "مقام هزام":"מקאם הוזאם","اوتار":"אוותאר","أوتار":"אוותאר","وتر":"וותר","ريشة":"רישה","مضراب":"מדראב",
+  "ايقاع":"איקאע","إيقاع":"איקאע","وزن":"ווזן","وحدة":"ווחדה","لونجا":"לונגה","بشرف":"בשרף",
+  "تحميلة":"תחמילה","دولاب":"דולאב","خانة":"ח׳אנה","تسليم":"תסלים","قفلة":"קפלה","جواب":"ג׳וואב",
+  "قرار":"קראר","طبقة":"טבקה","كمان":"כמאן","تشيلو":"צ׳לו","كونترباص":"כונטרבאס","هارموني":"הרמוני",
+  /* Iraqi da- present, Egyptian past negation, Maghrebi and Gulf forms */
+  "دا":"דא","يغني":"יע׳ני","تغني":"תע׳ני","نغني":"נע׳ני","يغنون":"יע׳נון","غنوا":"ע׳נו","غنينا":"ע׳נינא",
+  "دا يغني":"דא יע׳ני","اقول":"אקול","أقول":"אקול","عرفتش":"עריפתש","ما عرفتش":"מא עריפתש",
+  "شفتش":"שופתש","ما شفتش":"מא שופתש","ما قلتش":"מא קולתש","ما سمعتش":"מא סמעתש",
+  "ما نسيتش":"מא נסיתש","ما قدرتش":"מא קדרתש","كنبغيش":"כנבע׳יש","ما كنبغيش":"מא כנבע׳יש",
+  "نشوفك":"נשופך","بغيت نشوفك":"בע׳ית נשופך","نجي":"נג׳י","غادي نجي":"ע׳אדי נג׳י","ننساك":"ננסאך",
+  "ودي":"ודי","ودي اشوفك":"ודי אשופך","ابي اشوفك":"אבי אשופך","ابغى اشوفك":"אבע׳א אשופך",
+  "ياليت":"יא לית","يا ليت":"יא לית","عسى":"עסא","تكفى":"תכפא","يعطيك":"יעטיך","العافية":"אלעאפיה",
+  "الله يعطيك العافية":"אללה יעטיך אלעאפיה","بدي اياك":"בדי איאך","بدي ياك":"בדי יאך",
+  "شو بدك":"שו בדך","ما بدي":"מא בדי","ما بدك":"מא בדך","عم بغني":"עאם בע׳ני","عم يغني":"עאם יע׳ני",
+  "تسمعني":"תסמעני","عم تسمعني":"עאם תסמעני","عايز اشوفك":"עאיז אשופך","لازم اشوفك":"לאזם אשופך",
+  "يمكن اشوفك":"יומכן אשופך","يرجع":"ירג׳ע","ترجع":"תרג׳ע","تروح":"תרוח","يروح":"ירוח",
+  /* sung verbs and everyday song nouns */
+  "يضحك":"ידחכ","تضحك":"תדחכ","يبكي":"יבכי","تبكي":"תבכי","ينام":"ינאם","يصحى":"יצחא",
+  "يمشي":"ימשי","يجري":"יג׳רי","يطير":"יטיר","يرقص":"ירקץ","ترقص":"תרקץ","يعزف":"יעזף",
+  "تعزف":"תעזף","يسمع":"יסמע","يكتب":"יכתב","يقرا":"יקרא","يقرأ":"יקרא","شتاء":"שיתא",
+  "صيف":"ציף","خريف":"ח׳ריף","ثلج":"ת׳לג׳","نجمة":"נג׳מה","نجوم":"נג׳ום","سما":"סמא",
+  "موج":"מוג׳","شط":"שט","ضفة":"דפה","جزيرة":"ג׳זירה","مدينة":"מדינה","قرية":"קריה",
+  "الزمان":"אזמאן","النهر":"אנהר","حارة":"חארה","زقاق":"זוקאק","سوق":"סוק","قهوة":"קהוה","شاي":"שאי","مهله":"מהלו","على مهله":"עלא מהלו"
 
 };
 /* personal corrections: a word the user fixed stays fixed everywhere */
@@ -2446,6 +2508,37 @@ function arabicToHebrew(text){
     return out.join("");
   }).join("\n");
 }
+
+/* How much of a text the sung dictionary/morphology already knows.
+   Words only converted by letter rules are listed, so the user can
+   fix exactly those and the fix then applies everywhere. */
+function translitWordKnown(clean){
+  if(!clean) return true;
+  if(TRANSLIT_OVERRIDES[clean]) return true;
+  if(dictLookup(clean)) return true;
+  if(decompose(clean)) return true;
+  return false;
+}
+function transliterationCoverage(text){
+  var words=String(text||"").match(/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u0652\u0670]*/g)||[];
+  var known=0, unknown=[], seen={};
+  /* phrases sung as one unit count as known */
+  var cores=words.map(function(w){ return stripMarks(w); });
+  var covered={};
+  for(var n=4;n>=2;n--){
+    for(var i=0;i+n<=cores.length;i++){
+      var key=cores.slice(i,i+n).join(" ");
+      if(dictLookup(key)){ for(var k=0;k<n;k++) covered[i+k]=1; }
+    }
+  }
+  cores.forEach(function(clean,i){
+    if(covered[i] || translitWordKnown(clean)) known++;
+    else if(!seen[clean]){ seen[clean]=1; unknown.push(clean); }
+  });
+  return {total:cores.length, known:known,
+    percent:cores.length?Math.round(known/cores.length*100):100,
+    unknown:unknown};
+}
 /* ============ Hebrew -> Arabic search query ============ */
 var HE2AR_WORDS = {
   "אום":"أم","אמ":"أم","כולתום":"كلثوم","כולת׳ום":"كلثوم","כלתום":"كلثوم","כולסום":"كلثوم","פיירוז":"فيروز","פירוז":"فيروز",
@@ -2631,7 +2724,7 @@ function showLine(i){
   if(!lines.length){ $("subtitle").hidden = true; return; }
   cur = Math.max(0, Math.min(lines.length-1, i));
   $("subtitle").hidden = false;
-  $("subHe").textContent = lines[cur].he;
+  $("subHe").innerHTML = lines[cur].he.split(/(\s+)/).map(function(w){return /^\s+$/.test(w)?w:'<span class="kw">'+w.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</span>";}).join("");
   $("subAr").textContent = lines[cur].ar;
   $("subNext").textContent = lines[cur+1] ? "הבא: " + lines[cur+1].he : "";
   $("lineCount").textContent = "שורה " + (cur+1) + " מתוך " + lines.length;
@@ -2893,6 +2986,23 @@ function parseSearchItems(data){
   });
   return parsed;
 }
+/* Every spelling a title might use becomes its own query form, so no
+   result is lost: Arabic, the original words, without the article,
+   without hamza, ة written as ه (common in titles), ى written as ي,
+   Latin converted to Arabic, and the Hebrew transliteration itself. */
+function searchQueryVariants(ar, raw){
+  var out=[];
+  function add(v){ v=String(v||"").trim(); if(v && out.indexOf(v)<0) out.push(v); }
+  add(ar); add(raw);
+  if(typeof hebrewToArabic==="function") add(hebrewToArabic(raw||""));
+  add(String(ar||"").split(/\s+/).map(function(w){ return w.indexOf("ال")===0 && w.length>3 ? w.slice(2) : w; }).join(" "));
+  if(typeof latinToArabicQuery==="function") add(latinToArabicQuery(raw||""));
+  add(String(ar||"").replace(/[أإآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي"));
+  add(String(ar||"").replace(/ة/g,"ه"));
+  add(String(ar||"").replace(/ى/g,"ي"));
+  if(typeof arabicToHebrew==="function") add(arabicToHebrew(ar||""));
+  return out;
+}
 function mergeResults(state, parsed){
   var added = 0;
   parsed.forEach(function(p){
@@ -3048,11 +3158,7 @@ function tryLiveResults(arOverride, rawOriginal){
   $("searchStatus").textContent = "מחפש ביוטיוב בערבית: " + ar + " ...";
   /* every source, every query form: Arabic, the original words, and
      the Hebrew-to-Arabic conversion of them */
-  var variants = [ar];
-  var arBare = ar.split(/\s+/).map(function(w){ return w.indexOf("ال")===0 && w.length>3 ? w.slice(2) : w; }).join(" ");
-  [raw, hebrewToArabic(raw || ""), arBare, latinToArabicQuery(raw || "")].forEach(function(v){
-    if(v && variants.indexOf(v) < 0) variants.push(v);
-  });
+  var variants = searchQueryVariants(ar, raw);
   /* each query form is its own source, so its next-page token can
      never overwrite the main query's pagination (or the reverse) */
   variants.slice(1).forEach(function(v){
@@ -3835,8 +3941,42 @@ $("makeTranslit").addEventListener("click", function(){
   gotoId("playerSec");
 });
 $("copyTranslit").addEventListener("click", function(){ copyText($("translitOut").textContent, this); });
-$("convIn").addEventListener("input", function(){ $("convOut").textContent = arabicToHebrew(this.value); });
-$("convOut").textContent = arabicToHebrew($("convIn").value);
+function renderConverter(){
+  var v=$("convIn").value;
+  $("convOut").textContent=arabicToHebrew(v);
+  var cov=(typeof transliterationCoverage==="function")?transliterationCoverage(v):null;
+  var covEl=$("convCov"), unkEl=$("convUnknown");
+  if(covEl&&cov) covEl.textContent=cov.total?("תעתיק מוכר: "+cov.percent+"% ("+cov.known+" מתוך "+cov.total+" מילים מהמילון ומכללי ההגייה)"):"";
+  if(unkEl){
+    unkEl.innerHTML="";
+    if(cov&&cov.unknown.length){
+      var lab=document.createElement("span"); lab.textContent="מילים מכללי אותיות בלבד — לחיצה מתקנת לתמיד:";
+      unkEl.appendChild(lab);
+      cov.unknown.slice(0,12).forEach(function(w){
+        var b=document.createElement("button"); b.type="button"; b.textContent=w+" ← "+arabicToHebrew(w);
+        b.addEventListener("click",function(){
+          var fix=prompt("איך שרים את "+w+"?",arabicToHebrew(w));
+          if(fix===null)return;
+          setTranslitOverride(w,fix.trim());
+          if(typeof lines!=="undefined"&&lines.length){ lines.forEach(function(L){L.he=arabicToHebrew(L.ar);}); renderLines(); showLine(cur); }
+          renderConverter();
+        });
+        unkEl.appendChild(b);
+      });
+    }
+  }
+}
+$("convIn").addEventListener("input", renderConverter);
+renderConverter();
+if($("convCopy")) $("convCopy").addEventListener("click",function(){ copyText($("convOut").textContent,this); });
+if($("convSpeak")) $("convSpeak").addEventListener("click",function(){
+  try{
+    var u=new SpeechSynthesisUtterance($("convIn").value); u.lang="ar";
+    var vs=speechSynthesis.getVoices().filter(function(v){return /^ar/i.test(v.lang);});
+    if(vs.length)u.voice=vs[0];
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){ toast("הקול בערבית לא זמין במכשיר הזה"); }
+});
 $("downloadHtml").addEventListener("click", function(){
   var html = "<!doctype html>\n" + document.documentElement.outerHTML;
   var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -5779,7 +5919,7 @@ b.onclick=function(){window.print();};bar.appendChild(b);
 (function(){
 var bar=document.getElementById("aiBar");if(!bar||document.getElementById("loopLine"))return;
 var b=document.createElement("button");b.id="loopLine";b.textContent="חזור על שורה";
-b.onclick=function(){var btn=document.querySelector("[data-prev-line],#prevLine");if(btn)btn.click();};
+b.onclick=function(){window.__loopLine=!window.__loopLine;b.textContent=window.__loopLine?"עצור חזרה על שורה":"חזור על שורה";if(window.__loopLine&&typeof lines!=="undefined"&&lines[cur]&&lines[cur].t!=null&&typeof player!=="undefined"&&playerReady&&player&&player.seekTo){try{player.seekTo(Math.max(0,lines[cur].t-syncOffsetFor(currentVideo&&currentVideo.id)),true);}catch(e){}}};
 bar.appendChild(b);
 })();
 </script>
@@ -5789,9 +5929,138 @@ bar.appendChild(b);
 (function(){
 var bar=document.getElementById("aiBar");if(!bar||document.getElementById("backLine"))return;
 var b=document.createElement("button");b.id="backLine";b.textContent="חזור לשורה";
-b.onclick=function(){var el=document.querySelector(".lyric-line.active,.active-line");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});};
+b.onclick=function(){var el=document.querySelector(".lyrics .line.active");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});};
 bar.appendChild(b);
 })();
 </script>
+<script>
+/* Practice: word karaoke, hide transliteration, search inside lyrics, real line loop */
+(function(){
+var bar=document.getElementById("aiBar");if(!bar||document.getElementById("practiceBtn"))return;
+var pb=document.createElement("button");pb.id="practiceBtn";pb.textContent="תרגול: הסתר תעתיק";
+pb.onclick=function(){
+  var on=document.body.classList.toggle("practice-hide");
+  pb.textContent=on?"תרגול: הצג תעתיק":"תרגול: הסתר תעתיק";
+};
+bar.appendChild(pb);
+var sb=document.createElement("button");sb.id="lyricsSearchBtn";sb.textContent="חפש במילים";
+var lastQ="",lastHits=[],lastPos=-1;
+sb.onclick=function(){
+  if(typeof lines==="undefined"||!lines.length){sb.textContent="אין מילים עדיין";setTimeout(function(){sb.textContent="חפש במילים";},1800);return;}
+  var q=prompt("מילה או שורה בעברית או בערבית:",lastQ);
+  if(q===null)return; q=q.trim(); if(!q)return;
+  if(q!==lastQ){
+    lastQ=q;lastPos=-1;
+    var ar=(typeof hebrewToArabic==="function"&&/[\u0590-\u05FF]/.test(q))?hebrewToArabic(q):q;
+    lastHits=[];
+    lines.forEach(function(L,i){
+      if(L.he.indexOf(q)>=0||L.ar.indexOf(q)>=0||(ar&&L.ar.indexOf(ar)>=0))lastHits.push(i);
+    });
+  }
+  if(!lastHits.length){sb.textContent="לא נמצא במילים";setTimeout(function(){sb.textContent="חפש במילים";},1800);return;}
+  lastPos=(lastPos+1)%lastHits.length;
+  var target=lastHits[lastPos];
+  showLine(target);window.__manualUntil=Date.now()+2500;
+  if(lines[target]&&lines[target].t!=null&&typeof player!=="undefined"&&playerReady&&player&&player.seekTo){
+    try{player.seekTo(Math.max(0,lines[target].t-syncOffsetFor(currentVideo&&currentVideo.id)),true);}catch(e){}
+  }
+  sb.textContent="נמצא "+(lastPos+1)+" מתוך "+lastHits.length;
+  setTimeout(function(){sb.textContent="חפש במילים";},2200);
+};
+bar.appendChild(sb);
+setInterval(function(){
+  try{
+    if(typeof lines==="undefined"||!lines.length||typeof player==="undefined"||!playerReady||!player||!player.getCurrentTime)return;
+    var t=player.getCurrentTime()+syncOffsetFor(currentVideo&&currentVideo.id);
+    var L=lines[cur]; if(!L||L.t==null)return;
+    var next=(lines[cur+1]&&lines[cur+1].t!=null)?lines[cur+1].t:L.t+4;
+    if(window.__loopLine&&t>=next-0.15){
+      player.seekTo(Math.max(0,L.t-syncOffsetFor(currentVideo&&currentVideo.id)),true);
+      window.__manualUntil=Date.now()+400;
+      return;
+    }
+    var spans=document.querySelectorAll("#subHe .kw");
+    if(!spans.length||next<=L.t)return;
+    var frac=Math.max(0,Math.min(1,(t-L.t)/(next-L.t)));
+    var total=0; spans.forEach(function(sp){total+=sp.textContent.length+1;});
+    var upto=frac*total, acc=0, active=-1;
+    spans.forEach(function(sp,i){ acc+=sp.textContent.length+1; if(upto>=acc-sp.textContent.length-1)active=i; });
+    spans.forEach(function(sp,i){ sp.classList.toggle("on",i===active); });
+  }catch(e){}
+},250);
+})();
+</script>
+<script>
+/* Backup: export and restore the whole library in one file.
+   Only this site's own keys are collected or restored. */
+function backupKeyAllowed(k){
+  return k.indexOf("shirarabic:")===0 || k==="myWords" || k==="subSize" || k==="syncOff";
+}
+function backupCollect(storage){
+  var data={};
+  for(var i=0;i<storage.length;i++){
+    var k=storage.key(i);
+    if(k && backupKeyAllowed(k)) data[k]=storage.getItem(k);
+  }
+  return {app:"shirarabic",version:1,exported:new Date().toISOString(),data:data};
+}
+function backupValidate(obj){
+  if(!obj || obj.app!=="shirarabic" || obj.version!==1 || !obj.data || typeof obj.data!=="object") return null;
+  var keys=Object.keys(obj.data), total=0;
+  for(var i=0;i<keys.length;i++){
+    if(!backupKeyAllowed(keys[i])) return null;
+    if(typeof obj.data[keys[i]]!=="string") return null;
+    total+=keys[i].length+obj.data[keys[i]].length;
+    if(total>5000000) return null;
+  }
+  return keys.length;
+}
+function backupApply(storage,obj){
+  var n=backupValidate(obj);
+  if(n===null) return -1;
+  var old=[];
+  for(var i=0;i<storage.length;i++){ var k=storage.key(i); if(k && backupKeyAllowed(k)) old.push(k); }
+  old.forEach(function(k){ storage.removeItem(k); });
+  Object.keys(obj.data).forEach(function(k){ storage.setItem(k,obj.data[k]); });
+  return n;
+}
+(function(){
+  var anchor=document.getElementById("downloadHtml");
+  if(!anchor || document.getElementById("backupExportBtn")) return;
+  var panel=document.createElement("div");
+  panel.className="panel"; panel.style.marginTop="16px";
+  panel.innerHTML="<h3>גיבוי הספרייה שלי</h3>"+
+    "<p>מועדפים, פלייליסטים, היסטוריה, מילים שמורות, תיקוני תעתיק, היסטי סנכרון והגדרות — בקובץ אחד. שחזור מחליף את מה שיש במכשיר הזה.</p>"+
+    '<div class="actions"><button class="btn ghost small" id="backupExportBtn" type="button" style="color:var(--ink)">הורד גיבוי</button> '+
+    '<button class="btn ghost small" id="backupImportBtn" type="button" style="color:var(--ink)">שחזר גיבוי</button>'+
+    '<input type="file" id="backupFile" accept="application/json,.json" hidden></div>';
+  var host=anchor.closest(".panel")||anchor.parentNode;
+  host.parentNode.insertBefore(panel,host.nextSibling);
+  document.getElementById("backupExportBtn").onclick=function(){
+    var blob=new Blob([JSON.stringify(backupCollect(localStorage),null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download="shirarabic-backup.json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+  };
+  var file=document.getElementById("backupFile");
+  document.getElementById("backupImportBtn").onclick=function(){ file.click(); };
+  file.onchange=function(){
+    var f=file.files&&file.files[0]; if(!f) return;
+    f.text().then(function(text){
+      var obj=null;
+      try{ obj=JSON.parse(text); }catch(e){}
+      if(backupValidate(obj)===null){ alert("זה לא קובץ גיבוי של שירים בערבית."); return; }
+      if(!confirm("לשחזר את הגיבוי? הספרייה במכשיר הזה תוחלף.")) return;
+      var n=backupApply(localStorage,obj);
+      if(n<0){ alert("השחזור נכשל."); return; }
+      alert("הגיבוי שוחזר. האתר נטען מחדש.");
+      location.reload();
+    });
+    file.value="";
+  };
+})();
+</script>
 </body>
+
 </html>
