@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d3b38">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="שירים בערבית">
+<meta property="og:image" content="https://0583252220.github.io/shirarabic/icon-512.png">
 <link rel="preload" as="image" href="images/artists/umm-kulthum.webp">
 <script>try{var _t=localStorage.getItem("shirarabic:theme");if(_t==="dark"||_t==="light"){document.documentElement.setAttribute("data-theme",_t);document.documentElement.style.colorScheme=_t;}}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b3a'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23d9b45c' font-family='serif'%3E%D8%B7%3C/text%3E%3C/svg%3E">
@@ -1319,7 +1327,12 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
       </div>
       <div>
         <div class="panel">
-          <h3>הגדרות נגן</h3>
+          <h3>התקנה כאפליקציה</h3>
+          <div class="setting-row">
+            <span class="grow"><b>אייקון במסך הבית</b><small id="installHint">מתקינים פעם אחת — נפתח במסך מלא כמו אפליקציה, ועובד גם בלי רשת לחלקים שכבר נטענו.</small></span>
+            <button class="btn small" id="installBtn" type="button">התקן את האפליקציה</button>
+          </div>
+          <h3 style="margin-top:18px">הגדרות נגן</h3>
           <div class="setting-row">
             <span class="grow"><b>חזרה</b><small>כבוי, חזרה על כל הפלייליסט, או חזרה על שיר אחד שוב ושוב</small></span>
             <button class="btn teal small js-repeat-mode" type="button">חזרה: <span class="repeat-label">כבוי</span></button>
@@ -4363,6 +4376,38 @@ $("aiRecord").addEventListener("click",async function(){
     this.textContent="עצור הקלטה";
     aiSay("מקליט… שיר או דבר בערבית, ולחץ עצור.");
   }catch(e){ aiSay("אין גישה למיקרופון בדפדפן הזה."); }
+});
+
+/* ============ Installable app (PWA) ============ */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault(); deferredInstall=e;
+});
+window.addEventListener("appinstalled",function(){
+  deferredInstall=null;
+  var b=$("installBtn"); if(b) b.textContent="מותקן ✓";
+  toast("האפליקציה הותקנה במסך הבית");
+});
+$("installBtn").addEventListener("click",async function(){
+  if(window.matchMedia("(display-mode: standalone)").matches || navigator.standalone){
+    toast("אתה כבר בתוך האפליקציה המותקנת"); return;
+  }
+  if(deferredInstall){
+    deferredInstall.prompt();
+    var choice=await deferredInstall.userChoice.catch(function(){return null;});
+    if(choice && choice.outcome==="accepted") deferredInstall=null;
+    return;
+  }
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  $("installHint").textContent=isIOS
+    ? "באייפון: לחץ על כפתור השיתוף בספארי, ואז ״הוסף למסך הבית״."
+    : "בדפדפן: פתח את תפריט ⋮ ובחר ״התקן אפליקציה״ או ״הוסף למסך הבית״. אם לא מופיע — רענן את הדף ונסה שוב.";
+  toast("ראה את ההוראות ליד הכפתור");
 });
 </script>
 </body>
