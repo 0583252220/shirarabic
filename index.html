@@ -842,6 +842,12 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
 .sec-head p,.reco-head p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .artist-card .meta,.reco-card .meta{padding:12px 14px}
 [data-theme-icon]{display:inline-grid;place-items:center}
+
+.ai-panel{border-color:var(--gold)}
+.ai-file{cursor:pointer}
+.ai-model{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--muted)}
+.ai-model select{border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:12px;padding:10px;min-height:44px;font-weight:700}
 </style>
 </head>
 <body>
@@ -1188,6 +1194,22 @@ body.searching .searchbar{position:sticky;top:calc(64px + env(safe-area-inset-to
         </div>
         <div class="output" id="translitOut">התעתיק יופיע כאן.</div>
       </div>
+    </div>
+    <div class="panel ai-panel" style="margin-top:16px">
+      <h3>תעתיק AI מהשמע עצמו</h3>
+      <p>אין כתוביות ואין מילים? העלה קובץ שמע של השיר, או הקלט את עצמך שר — מודל Whisper של OpenAI יתמלל את הערבית עם תזמון, והאתר יהפוך אותה לתעתיק עברי. המודל רץ על המכשיר שלך: הקובץ לא נשלח לשום שרת. בהפעלה הראשונה המודל יורד פעם אחת ונשמר בדפדפן.</p>
+      <div class="actions">
+        <label class="btn teal ai-file">בחר קובץ שמע<input type="file" id="aiAudioFile" accept="audio/*,video/mp4,video/webm" hidden></label>
+        <button class="btn ghost" id="aiRecord" type="button">הקלט מהמיקרופון</button>
+        <label class="ai-model">דיוק
+          <select id="aiModel" aria-label="גודל מודל AI">
+            <option value="Xenova/whisper-tiny">מהיר · הורדה קטנה</option>
+            <option value="Xenova/whisper-base" selected>מאוזן · מומלץ</option>
+            <option value="Xenova/whisper-small">מדויק · הורדה גדולה</option>
+          </select>
+        </label>
+      </div>
+      <div class="status" id="aiStatus" role="status"></div>
     </div>
   </section>
 
@@ -4253,6 +4275,95 @@ document.addEventListener("keydown",function(e){
 });
 
 updateConversion();
+
+/* ============ AI transcription (Whisper on-device) ============ */
+var aiTranscriber=null, aiModelName="", aiBusy=false, aiRecorder=null, aiChunks=[];
+function aiSay(msg){ var el=$("aiStatus"); if(el) el.textContent=msg; }
+async function aiLoadModel(){
+  var name=$("aiModel").value;
+  if(aiTranscriber && aiModelName===name) return aiTranscriber;
+  aiSay("טוען מודל AI… בהפעלה הראשונה זה לוקח זמן, אחר כך הוא נשמר בדפדפן.");
+  var mod=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1");
+  aiTranscriber=await mod.pipeline("automatic-speech-recognition", name, {
+    progress_callback:function(pr){
+      if(pr && pr.status==="progress" && pr.file)
+        aiSay("מוריד מודל AI: "+Math.round(pr.progress||0)+"%");
+    }
+  });
+  aiModelName=name;
+  return aiTranscriber;
+}
+async function aiDecodeAudio(file){
+  var buf=await file.arrayBuffer();
+  var AC=window.AudioContext||window.webkitAudioContext;
+  var ctx=new AC({sampleRate:16000});
+  var decoded=await ctx.decodeAudioData(buf);
+  if(decoded.duration>20*60) throw new Error("הקובץ ארוך מדי — עד 20 דקות.");
+  var ch0=decoded.getChannelData(0), out=new Float32Array(ch0.length);
+  out.set(ch0);
+  if(decoded.numberOfChannels>1){
+    var ch1=decoded.getChannelData(1);
+    for(var i=0;i<out.length;i++) out[i]=(out[i]+ch1[i])/2;
+  }
+  try{ ctx.close(); }catch(e){}
+  return out;
+}
+function aiStamp(sec){
+  sec=Math.max(0,Math.floor(sec||0));
+  var m=Math.floor(sec/60), s2=sec%60;
+  return "["+(m<10?"0":"")+m+":"+(s2<10?"0":"")+s2+"]";
+}
+async function aiTranscribeFile(file){
+  if(aiBusy){ toast("ה־AI כבר עובד — חכה שיסיים"); return; }
+  if(!file) return;
+  aiBusy=true;
+  try{
+    var audio=await aiDecodeAudio(file);
+    var transcriber=await aiLoadModel();
+    aiSay("ה־AI מאזין ומתמלל בערבית… שיר שלם יכול לקחת כמה דקות על הטלפון.");
+    var out=await transcriber(audio, {
+      language:"arabic", task:"transcribe",
+      return_timestamps:true, chunk_length_s:30, stride_length_s:5
+    });
+    var lines=[];
+    if(out && out.chunks && out.chunks.length){
+      out.chunks.forEach(function(c){
+        var t=(c.text||"").trim();
+        if(t) lines.push(aiStamp(c.timestamp && c.timestamp[0])+" "+t);
+      });
+    }
+    if(!lines.length && out && out.text) lines=[out.text.trim()];
+    if(!lines.length) throw new Error("ה־AI לא זיהה מילים בשמע הזה.");
+    $("arabicLyrics").value=lines.join("\n");
+    aiSay("ה־AI סיים: "+lines.length+" שורות עם תזמון. בונה תעתיק עברי…");
+    $("makeTranslit").click();
+    aiSay("מוכן — המילים מה־AI בתיבה למעלה, והתעתיק בנגן. אפשר לתקן שורות ידנית.");
+  }catch(e){
+    aiSay("התמלול לא הצליח: "+(e && e.message ? e.message : e));
+  }finally{ aiBusy=false; }
+}
+$("aiAudioFile").addEventListener("change",function(){
+  var f=this.files && this.files[0];
+  this.value="";
+  aiTranscribeFile(f);
+});
+$("aiRecord").addEventListener("click",async function(){
+  if(aiRecorder && aiRecorder.state==="recording"){ aiRecorder.stop(); return; }
+  try{
+    var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    aiChunks=[];
+    aiRecorder=new MediaRecorder(stream);
+    aiRecorder.ondataavailable=function(e){ if(e.data.size) aiChunks.push(e.data); };
+    aiRecorder.onstop=function(){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      $("aiRecord").textContent="הקלט מהמיקרופון";
+      aiTranscribeFile(new Blob(aiChunks,{type:aiRecorder.mimeType||"audio/webm"}));
+    };
+    aiRecorder.start();
+    this.textContent="עצור הקלטה";
+    aiSay("מקליט… שיר או דבר בערבית, ולחץ עצור.");
+  }catch(e){ aiSay("אין גישה למיקרופון בדפדפן הזה."); }
+});
 </script>
 </body>
 </html>
