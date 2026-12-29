@@ -143,5 +143,43 @@ check('chorus block detected', !!ch && ch.start === 2 && ch.length === 2 && ch.s
 check('no chorus in through-composed lines',
   detectChorus(chorusLines.slice(0,6)) === null);
 
+/* --- search: every spelling form is its own query, none lost --- */
+const variants = searchQueryVariants('فيروز نسم علينا', 'fairuz nassam alayna');
+check('variants keep Arabic, original and Hebrew transliteration',
+  variants.includes('فيروز نسم علينا') && variants.includes('fairuz nassam alayna') &&
+  variants.includes('פיירוז נסם עלינא'));
+check('variants have no duplicates', new Set(variants).size === variants.length);
+check('variants include ة written as ه',
+  searchQueryVariants('مدرسة المدينة', 'מדרסת אלמדינה').includes('مدرسه المدينه'));
+check('variants include hamza-less spelling',
+  searchQueryVariants('إنت عمري', 'אינתה עומרי').includes('انت عمري'));
+
+/* --- backup: only this site keys, restore replaces --- */
+eval(section('function backupKeyAllowed', '\n(function(){'));
+function fakeStorage(init) {
+  const m = Object.assign({}, init);
+  return {
+    get length() { return Object.keys(m).length; },
+    key: i => Object.keys(m)[i],
+    getItem: k => (k in m ? m[k] : null),
+    setItem: (k, v) => { m[k] = String(v); },
+    removeItem: k => { delete m[k]; },
+    dump: () => m,
+  };
+}
+const srcStore = fakeStorage({'shirarabic:favorites': '[]', 'myWords': '["x"]', 'other-app': 'secret'});
+const backup = backupCollect(srcStore);
+check('backup collects only site keys',
+  backup.app === 'shirarabic' && backup.data['shirarabic:favorites'] === '[]' &&
+  !('other-app' in backup.data));
+check('backup with foreign key rejected',
+  backupValidate({app: 'shirarabic', version: 1, data: {'evil': 'x'}}) === null);
+const dstStore = fakeStorage({'shirarabic:favorites': '["old"]', 'shirarabic:stale': '1', 'other-app': 'keep'});
+check('backup restore replaces site keys, keeps foreign',
+  backupApply(dstStore, backup) === 2 &&
+  dstStore.dump()['myWords'] === '["x"]' &&
+  !('shirarabic:stale' in dstStore.dump()) &&
+  dstStore.dump()['other-app'] === 'keep');
+
 if (failures) { console.error(failures + ' failures'); process.exit(1); }
 console.log('all lyrics/search cases passed');
