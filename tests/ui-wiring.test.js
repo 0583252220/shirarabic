@@ -36,6 +36,22 @@ for(const f of ['index.html','audio.html']){
   assert(s.includes('dialectSel')&&s.includes('מצרי — גמאל'),f+': dialect select');
   assert(s.includes('createElement("details")')&&s.includes('sheet-body')&&s.includes('sec("חזרות וערבוב",true)'),f+': menu sections are dropdowns');
   assert(s.includes('if(nav)nav.remove()')&&s.includes('"infoBtn"'),f+': duplicate menu nav removed');
+  assert(s.includes('accordion: opening one group closes the others'),f+': menu accordion');
+  assert(s.includes('close.focus()')&&s.includes('btn.focus()'),f+': sheet focus management');
+  assert(s.includes('if(!sheet.classList.contains("open"))return'),f+': escape only closes open sheet');
+  // clean dark lists/settings search, icon row, sheet swipe/toggle
+  assert(s.includes('musicoletStyle')&&s.includes('list-search'),f+': clean list style');
+  assert(s.includes('libSearch')&&s.includes('חיפוש בספרייה'),f+': library search');
+  assert(s.includes('settingsSearch')&&s.includes('חיפוש בהגדרות'),f+': settings search');
+  assert(s.includes('iconRow')&&s.includes('iconQueue')&&s.includes('iconRepeat'),f+': player icon row');
+  assert(s.includes('swipe the sheet head down'),f+': sheet swipe close');
+  assert(s.includes('menu button toggles'),f+': menu toggle');
+  assert(s.includes('tidyAccessStyle')&&s.includes(':focus-visible'),f+': accessibility layer');
+  assert(s.includes('prefers-reduced-motion')&&s.includes('min-height:44px'),f+': touch and motion');
+  // library all-songs + recently added tabs, settings category icons
+  assert(s.includes('libraryAllStyle')&&s.includes('allList')&&s.includes('כל השירים'),f+': library all songs');
+  assert(s.includes('recentList')&&s.includes('נוספו לאחרונה'),f+': library recently added');
+  assert(s.includes('cat-ico')&&s.includes('category icons in settings'),f+': settings category icons');
   assert(s.includes('function searchQueryVariants')&&s.includes('searchQueryVariants(ar, raw)'),f+': search variants');
 }
 const audio=fs.readFileSync('audio.html','utf8');
