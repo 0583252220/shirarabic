@@ -5174,5 +5174,13 @@ var a=document.createElement("a");a.href="audio.html";a.textContent="שמע בל
 a.className="mood-btn";a.style.textDecoration="none";a.style.display="inline-flex";a.style.alignItems="center";
 row.appendChild(a);})();
 </script>
+
+<script>
+/* phases 301-400: trust line near search */
+(function(){var q=document.getElementById("q");if(!q||document.getElementById("trustLine"))return;
+var d=document.createElement("div");d.id="trustLine";d.textContent="חינם · בלי הרשמה · התעתיק נוצר אוטומטית";
+d.style.cssText="text-align:center;opacity:.75;font-size:.85rem;margin-top:8px";
+(q.closest("form")||q.parentElement).insertAdjacentElement("afterend",d);})();
+</script>
 </body>
 </html>
