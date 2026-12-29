@@ -1245,6 +1245,7 @@ img{-webkit-user-drag:none;user-select:none}
 .sheet-row,.player-sheet button{min-height:52px}
 .mini-player{border-radius:20px}
 .mini-player img{border-radius:12px}
+.share-app{border-radius:99px;font-weight:800;min-height:44px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איך מחפשים שיר בערבית בעברית?", "acceptedAnswer": {"@type": "Answer", "text": "כותבים שם שיר או זמר בעברית, גם עם שגיאות כתיב, והאתר מוצא את השיר המקורי בערבית."}}, {"@type": "Question", "name": "איך רואים תעתיק עברי של שיר בערבית?", "acceptedAnswer": {"@type": "Answer", "text": "פותחים שיר והמילים מופיעות בתעתיק עברי לפי ההגייה בשירה, מסונכרנות מעל הסרטון."}}, {"@type": "Question", "name": "האם האתר חינמי?", "acceptedAnswer": {"@type": "Answer", "text": "כן, האתר חינמי ואפשר להתקין אותו כאפליקציה בטלפון."}}]}</script>
 </head>
@@ -4969,6 +4970,25 @@ q.addEventListener("input",t);t();})();</script>
     document.body.classList.remove("searching","typing");
     q.focus();
   });
+})();
+</script>
+
+<script>
+/* share-the-app button for global spread */
+(function(){
+  var host=document.querySelector(".mood-row")||document.querySelector(".hero");
+  if(!host) return;
+  var b=document.createElement("button");
+  b.type="button"; b.className="btn gold small share-app"; b.textContent="שתף את האתר";
+  b.addEventListener("click",function(){
+    var data={title:"שירים בערבית — תעתיק בעברית",
+      text:"כותבים שם שיר בעברית ושרים בערבית עם תעתיק מעל הסרטון",
+      url:"https://0583252220.github.io/shirarabic/"};
+    if(navigator.share){ navigator.share(data).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(data.url).then(function(){
+      b.textContent="הקישור הועתק"; setTimeout(function(){b.textContent="שתף את האתר";},1800); }); }
+  });
+  host.appendChild(b);
 })();
 </script>
 </body>
