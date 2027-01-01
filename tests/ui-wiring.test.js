@@ -678,3 +678,54 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(desktopApplies(360),false,'360px Android phone untouched');
   assert(1366-176>=1080,'PC content fits beside 176px sidebar');
 }
+
+// renovation 15: desktop-only thin sticky search + denser rows
+// (Android widths untouched), search-results jump by artist,
+// / and Ctrl+K focus search
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation15Script')&&s.includes('renovation15Style'),f+': renovation15 present');
+  const style=s.slice(s.indexOf('renovation15Style'),s.indexOf('renovation15Script'));
+  const desktop=style.slice(style.indexOf('@media(min-width:901px)'));
+  assert(desktop.includes('.hero{overflow:visible!important}'),f+': desktop hero does not clip sticky search');
+  assert(desktop.includes('.searchwrap{position:sticky!important;top:54px!important'),f+': thin sticky desktop search');
+  assert(desktop.includes('.result-card .tile{width:112px!important;height:63px!important'),f+': denser desktop result cards');
+  assert(desktop.includes('.lib-item{padding:6px 8px!important;min-height:44px!important}'),f+': thin accessible desktop library rows');
+  const beforeDesktop=style.slice(0,style.indexOf('@media(min-width:901px)'));
+  for(const w of ['.hero{','.searchwrap{','.result-card{','.lib-item{'])
+    assert(!beforeDesktop.includes(w),f+': phone widths untouched by '+w);
+  assert(!style.includes('@media(max-width:'),f+': no phone-width overrides in round 15');
+  assert(s.includes('searchArtistJump')&&s.includes('מעבר מהיר בין זמרים בתוצאות החיפוש')&&s.includes('__searchArtistGroups'),f+': search results jump by artist');
+  assert(s.includes('search-artist-chip')&&s.includes('עבור בתוצאות החיפוש לתוצאות של '),f+': search artist chips scroll to group');
+  assert(s.includes('__searchFocusDue')&&s.includes('aria-keyshortcuts')&&s.includes('קיצור מקלדת: / או Ctrl+K'),f+': keyboard search shortcut');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  eval(section('function searchArtistGroups','window.__searchArtistLabel'));
+  const groups=searchArtistGroups([
+    {artist:'פיירוז'},{artist:'אום כולתום'},{artist:'פיירוז'},{artist:''},
+  ]);
+  assert.strictEqual(groups.length,2,'search groups by artist');
+  assert.strictEqual(groups[0].count,2,'search artist count');
+  assert.strictEqual(groups[0].firstPos,0,'search artist first position');
+  assert.strictEqual(groups[1].firstPos,1,'search second artist position');
+  assert.strictEqual(searchArtistLabel(groups[0]),'פיירוז · 2 תוצאות','search artist label plural');
+  assert.strictEqual(searchArtistLabel(groups[1]),'אום כולתום · תוצאה אחת','search artist label singular');
+  eval(section('function searchFocusDue','window.__searchFocusDue'));
+  assert.strictEqual(searchFocusDue('/','BODY',false,false,false),true,'slash focuses search');
+  assert.strictEqual(searchFocusDue('/','INPUT',false,false,false),false,'slash inside input types');
+  assert.strictEqual(searchFocusDue('k','INPUT',true,false,false),true,'Ctrl+K focuses search even from input');
+  assert.strictEqual(searchFocusDue('K','BODY',true,false,false),true,'Ctrl+Shift+K focuses search');
+  assert.strictEqual(searchFocusDue('k','BODY',false,false,false),false,'plain k does not focus search');
+  assert.strictEqual(searchFocusDue('/','BODY',false,true,false),false,'Alt+slash does not focus search');
+  assert.strictEqual(searchFocusDue('/','DIV',false,false,true),false,'slash in editable does not focus search');
+  const desktopApplies=w=>w>=901;
+  assert.strictEqual(desktopApplies(1366),true,'1366px PC gets sticky thin search');
+  assert.strictEqual(desktopApplies(390),false,'390px Android phone untouched');
+  assert.strictEqual(desktopApplies(360),false,'360px Android phone untouched');
+}

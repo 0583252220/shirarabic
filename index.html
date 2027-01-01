@@ -10412,6 +10412,159 @@ html,body{overflow-x:clip}
   },800);
 })();
 </script>
+<style id="renovation15Style">
+/* round 15: search artist jump chips, small wrapping accessible */
+.search-artist-jump{margin:10px 0;max-width:100%}
+.search-artist-jump[hidden]{display:none}
+.search-artist-jump-label{margin:0 0 6px;font-size:.85rem;color:var(--reno-muted,#a9b8b1)}
+.search-artist-jump-row{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.search-artist-chip{flex:0 1 auto;min-height:44px;padding:7px 12px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.16));background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-artist-chip:focus-visible{outline:3px solid var(--reno-gold,#c9a24b);outline-offset:2px}
+/* DESKTOP ONLY (min-width:901px): thin sticky search that actually
+   sticks (hero must not clip it), denser results and library rows.
+   Android / phone widths (max-width:900px) are untouched. */
+@media(min-width:901px){
+  .hero{overflow:visible!important}
+  .searchwrap{position:sticky!important;top:54px!important;z-index:45!important;background:rgba(11,16,15,.96)!important;padding:6px 0!important;border-radius:14px!important}
+  .results-grid{gap:8px!important}
+  .result-card{padding:8px!important;gap:10px!important;border-radius:14px!important;min-width:0!important}
+  .result-card .tile{width:112px!important;height:63px!important;flex:none!important}
+  .result-card .meta{min-width:0!important}
+  .result-card .t{font-size:.94rem!important}
+  .result-card .s{font-size:.84rem!important}
+  .lib-item{padding:6px 8px!important;min-height:44px!important}
+  .drawer nav button,.drawer .listbtn,.drawer summary{min-height:44px!important;padding:6px 9px!important}
+}
+</style>
+<script id="renovation15Script">
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+
+  /* ===== quick jump between artists inside search results ===== */
+  function searchArtistGroups(items){
+    var groups=[],byArtist={};
+    (items||[]).forEach(function(item,pos){
+      var artist=typeof item==="string"?item:(item&&item.artist)||"";
+      artist=String(artist||"").trim();
+      if(!artist)return;
+      if(!byArtist[artist]){
+        byArtist[artist]={artist:artist,count:0,firstPos:pos};
+        groups.push(byArtist[artist]);
+      }
+      byArtist[artist].count++;
+    });
+    return groups;
+  }
+  window.__searchArtistGroups=searchArtistGroups;
+  function searchArtistLabel(g){
+    return g.artist+" · "+(g.count===1?"תוצאה אחת":g.count+" תוצאות");
+  }
+  window.__searchArtistLabel=searchArtistLabel;
+  function cardArtist(card){
+    var btn=card.querySelector(".result-artist");
+    if(btn){
+      var name=btn.textContent.replace(/^דף זמר מהערוץ:\s*/,"").trim();
+      if(name)return name;
+    }
+    var meta=card.querySelector(".meta .m");
+    if(meta&&meta.textContent.trim())
+      return meta.textContent.split("·")[0].trim();
+    var title=card.querySelector(".meta .t");
+    if(title&&typeof window.__marksArtistName==="function")
+      return window.__marksArtistName(title.textContent,"");
+    return "";
+  }
+  function ensureSearchArtistJump(){
+    var box=el("liveResults")||el("results");
+    if(!box||!box.parentNode)return;
+    var cards=Array.prototype.slice.call(
+      box.querySelectorAll(".result-card"));
+    var groups=searchArtistGroups(cards.map(function(card){
+      return {artist:cardArtist(card)};
+    }));
+    var bar=el("searchArtistJump");
+    if(groups.length<2){
+      if(bar)bar.hidden=true;
+      return;
+    }
+    var sig=groups.map(function(g){
+      return g.artist+"|"+g.firstPos+"|"+g.count;
+    }).join("\n");
+    if(bar&&bar.getAttribute("data-sig")===sig){bar.hidden=false;return;}
+    if(!bar){
+      bar=document.createElement("div");
+      bar.className="search-artist-jump"; bar.id="searchArtistJump";
+      bar.innerHTML='<p class="search-artist-jump-label">מעבר מהיר בין זמרים בתוצאות החיפוש</p>'+
+        '<div class="search-artist-jump-row" role="group" aria-label="מעבר מהיר בין קבוצות תוצאות החיפוש לפי זמר"></div>';
+      box.parentNode.insertBefore(bar,box);
+    }
+    bar.setAttribute("data-sig",sig);
+    bar.hidden=false;
+    var row=bar.querySelector(".search-artist-jump-row");
+    row.innerHTML="";
+    groups.forEach(function(g){
+      var b=document.createElement("button");
+      b.type="button"; b.className="search-artist-chip";
+      b.textContent=searchArtistLabel(g);
+      b.setAttribute("aria-label","עבור בתוצאות החיפוש לתוצאות של "+g.artist);
+      b.title=b.textContent;
+      b.addEventListener("click",function(){
+        var target=cards[g.firstPos];
+        if(!target)return;
+        target.scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(function(){
+          var main=target.querySelector(".result-main");
+          if(main)main.focus({preventScroll:true});
+        },350);
+      });
+      row.appendChild(b);
+    });
+  }
+  window.__ensureSearchArtistJump=ensureSearchArtistJump;
+
+  /* ===== keyboard: / or Ctrl+K jumps straight to search ===== */
+  function searchFocusDue(key,tag,ctrlOrMeta,alt,editable){
+    if(editable||alt)return false;
+    if(ctrlOrMeta)return key==="k"||key==="K";
+    if(/INPUT|TEXTAREA|SELECT/.test(tag||""))return false;
+    return key==="/";
+  }
+  window.__searchFocusDue=searchFocusDue;
+  function ensureSearchShortcut(){
+    var q=el("q");
+    if(q){
+      q.setAttribute("aria-keyshortcuts","/ Control+K");
+      if(!q.title)q.title="חיפוש שיר או זמר — קיצור מקלדת: / או Ctrl+K";
+    }
+    var top=el("topSearch");
+    if(top)top.setAttribute("aria-keyshortcuts","/ Control+K");
+  }
+  window.__ensureSearchShortcut=ensureSearchShortcut;
+  document.addEventListener("keydown",function(e){
+    var a=document.activeElement;
+    var tag=(a&&a.tagName)||"";
+    if(!searchFocusDue(e.key,tag,e.ctrlKey||e.metaKey,e.altKey,
+        !!(a&&a.isContentEditable)))return;
+    e.preventDefault();
+    var q=el("q");
+    if(!q)return;
+    if(!q.getClientRects().length){
+      var top=el("topSearch");
+      if(top)top.click();
+    }
+    setTimeout(function(){
+      q.focus({preventScroll:false});
+      if(q.select)q.select();
+    },80);
+  });
+
+  ensureSearchArtistJump(); ensureSearchShortcut();
+  setInterval(function(){
+    ensureSearchArtistJump(); ensureSearchShortcut();
+  },800);
+})();
+</script>
 </body>
 
 </html>
