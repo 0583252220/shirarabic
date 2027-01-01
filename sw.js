@@ -1,4 +1,4 @@
-const CACHE="shirarabic-v6";
+const CACHE="shirarabic-v7";
 const CORE=["./","./index.html","./audio.html","./manifest.webmanifest"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));

@@ -10727,6 +10727,87 @@ html,body{overflow-x:clip}
   setInterval(polishLoadMore,800);
 })();
 </script>
+
+<style id="renovation18Style">
+/* round 18: visible remaining time + seek target preview (app parity) */
+.remain-chip{min-height:44px;min-width:44px;padding:4px 12px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.remain-chip:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.remain-chip[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.remain-chip{transition:none!important}}
+/* DESKTOP ONLY (min-width:901px): chip stays thin beside the seek row.
+   Android / phone widths (max-width:900px) are untouched. */
+@media(min-width:901px){
+  .remain-chip{min-height:36px;padding-block:2px;font-size:.92rem}
+}
+</style>
+<script id="renovation18Script">
+(function(){
+  "use strict";
+  function parseClock(t){
+    var p=String(t||"").trim().split(":").map(Number);
+    if(p.some(isNaN)||!p.length)return 0;
+    return p.reduce(function(a,n){return a*60+n;},0);
+  }
+  window.__parseClock=parseClock;
+  function fmtClock(sec){
+    sec=Math.max(0,Math.round(Number(sec||0)));
+    var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+    var mm=h?String(m).padStart(2,"0"):String(m);
+    return (h?h+":":"")+mm+":"+String(s).padStart(2,"0");
+  }
+  window.__fmtClock=fmtClock;
+  function remainingClockLabel(cur,dur,showTotal){
+    cur=Number(cur||0); dur=Number(dur||0);
+    if(!dur)return "";
+    if(showTotal)return "סך הכול "+fmtClock(dur);
+    return "נשארו -"+fmtClock(Math.max(0,dur-cur));
+  }
+  window.__remainingClockLabel=remainingClockLabel;
+  function seekTargetLabel(frac,dur){
+    dur=Number(dur||0); if(!dur)return "";
+    frac=Math.min(1,Math.max(0,Number(frac||0)));
+    return "יעד "+fmtClock(frac*dur);
+  }
+  window.__seekTargetLabel=seekTargetLabel;
+  var showTotal=false,previewUntil=0;
+  function times(){
+    var t=document.getElementById("timeLabel");
+    var m=String(t?t.textContent:"").match(/([\d:]+)\s*\/\s*([\d:]+)/);
+    return m?[parseClock(m[1]),parseClock(m[2])]:[0,0];
+  }
+  function ensureChip(){
+    var t=document.getElementById("timeLabel");
+    if(!t||!t.parentNode)return null;
+    var chip=document.getElementById("remainChip");
+    if(chip)return chip;
+    chip=document.createElement("button");
+    chip.type="button"; chip.id="remainChip"; chip.className="remain-chip";
+    chip.setAttribute("aria-label","זמן שנותר בשיר — לחיצה מחליפה בין זמן שנותר לאורך הכולל");
+    chip.addEventListener("click",function(){showTotal=!showTotal;paint();});
+    t.parentNode.insertBefore(chip,t.nextSibling);
+    var seek=document.getElementById("seekBar");
+    if(seek){
+      seek.addEventListener("input",function(){
+        var dur=times()[1];
+        var label=seekTargetLabel(Number(seek.value||0)/1000,dur);
+        if(label){chip.textContent=label;chip.hidden=false;previewUntil=Date.now()+1600;}
+      });
+    }
+    return chip;
+  }
+  function paint(){
+    var chip=ensureChip(); if(!chip)return;
+    if(Date.now()<previewUntil)return;
+    var tm=times();
+    var label=remainingClockLabel(tm[0],tm[1],showTotal);
+    chip.hidden=!label;
+    if(label&&chip.textContent!==label)chip.textContent=label;
+  }
+  window.__paintRemainChip=paint;
+  paint();
+  setInterval(paint,700);
+})();
+</script>
 </body>
 
 </html>
