@@ -7224,9 +7224,6 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
 .star-row button.on{color:var(--reno-gold,#c9a24b);border-color:var(--reno-gold,#c9a24b)}
 .metro-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .metro-row input{flex:1 1 110px}
-#updateBar{position:fixed;inset-inline:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:90;display:none;gap:10px;align-items:center;justify-content:space-between;background:#17332d;color:#eef3ef;border:1px solid var(--reno-gold,#c9a24b);border-radius:16px;padding:12px 14px;box-shadow:0 16px 44px rgba(0,0,0,.5)}
-#updateBar.show{display:flex}
-#updateBar button{min-height:48px;border-radius:999px;padding:9px 16px;border:0;background:var(--reno-gold,#c9a24b);color:#17130a;font-weight:800;cursor:pointer}
 @media (max-width:520px){.artist-head .circle{width:60px;height:60px;font-size:1.6rem}.sync-steps{grid-template-columns:1fr}}
 </style>
 
@@ -7284,8 +7281,6 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
   </div>
   <div class="close-row"><button type="button" class="btn ghost small" id="metroClose">סגור</button></div>
 </dialog>
-
-<div id="updateBar" role="status"><span>גרסה חדשה של האתר מוכנה.</span><button type="button" id="updateReload">עדכן עכשיו</button></div>
 
 <script id="renovation2Script">
 (function(){
@@ -7860,13 +7855,10 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
   };
   window.searchArtist=function(name){window.openArtistPage(name);};
 
-  /* ===== PWA update notice + connection honesty ===== */
-  if("serviceWorker" in navigator&&navigator.serviceWorker.controller){
-    navigator.serviceWorker.addEventListener("controllerchange",function(){
-      var bar=el("updateBar"); if(bar)bar.classList.add("show");
-    });
-  }
-  el("updateReload").addEventListener("click",function(){location.reload();});
+  /* ===== PWA silent update + connection honesty ===== */
+  /* No update banner: the service worker activates silently (skipWaiting +
+     clients.claim) and navigation is network-first, so the next visit or
+     refresh already serves the new version without interrupting the user. */
   window.addEventListener("offline",function(){
     if(window.toast)toast("אין חיבור כרגע — הספרייה והמילים השמורות עדיין כאן");
   });
