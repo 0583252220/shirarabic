@@ -10567,6 +10567,76 @@ html,body{overflow-x:clip}
   },800);
 })();
 </script>
+<style id="renovation16Style">
+/* round 16: thin accessible back-to-top + visible search count */
+.quick-top{position:fixed;inset-inline-end:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:60;min-height:44px;min-width:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.94);color:var(--reno-ink,#eef3ef);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.quick-top[hidden]{display:none!important}
+.quick-top:focus-visible{outline:3px solid var(--reno-gold,#c9a24b);outline-offset:2px}
+.results-count{margin:8px 2px 2px;font-size:.9rem;font-weight:700;color:var(--reno-muted,#b9c6c0)}
+.results-count[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.quick-top{transition:none!important}}
+/* DESKTOP ONLY (min-width:901px): thinner section heads.
+   Android / phone widths (max-width:900px) are untouched. */
+@media(min-width:901px){
+  .sec-head{margin-block:10px 8px!important}
+  .sec-head h2{font-size:clamp(1.25rem,1.8vw,1.6rem)!important;line-height:1.2!important;overflow-wrap:anywhere}
+  .quick-top{bottom:24px}
+}
+</style>
+<script id="renovation16Script">
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+  function quickTopDue(y){return Number(y||0)>600;}
+  window.__quickTopDue=quickTopDue;
+  function resultsCountLabel(n){
+    n=Number(n||0);
+    if(n<=0)return "";
+    return n===1?"נמצאה תוצאה אחת":"נמצאו "+n+" תוצאות";
+  }
+  window.__resultsCountLabel=resultsCountLabel;
+  function ensureQuickTop(){
+    var b=el("quickTop");
+    if(!b){
+      b=document.createElement("button");
+      b.type="button"; b.id="quickTop"; b.className="quick-top";
+      b.textContent="\u2191 למעלה";
+      b.setAttribute("aria-label","חזרה לראש העמוד");
+      b.title="חזרה לראש העמוד";
+      b.addEventListener("click",function(){
+        var reduce=window.matchMedia&&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+        var q=el("q");
+        if(q&&q.getClientRects().length)
+          setTimeout(function(){q.focus({preventScroll:true});},reduce?0:350);
+      });
+      document.body.appendChild(b);
+    }
+    b.hidden=!quickTopDue(window.scrollY||window.pageYOffset||0);
+  }
+  window.__ensureQuickTop=ensureQuickTop;
+  function ensureResultsCount(){
+    var box=el("liveResults")||el("results");
+    if(!box||!box.parentNode)return;
+    var n=box.querySelectorAll(".result-card").length;
+    var p=el("resultsCount");
+    if(!p){
+      p=document.createElement("p");
+      p.id="resultsCount"; p.className="results-count";
+      p.setAttribute("role","status");
+      box.parentNode.insertBefore(p,box);
+    }
+    var label=resultsCountLabel(n);
+    if(p.textContent!==label)p.textContent=label;
+    p.hidden=!label;
+  }
+  window.__ensureResultsCount=ensureResultsCount;
+  window.addEventListener("scroll",ensureQuickTop,{passive:true});
+  ensureQuickTop(); ensureResultsCount();
+  setInterval(function(){ensureQuickTop();ensureResultsCount();},800);
+})();
+</script>
 </body>
 
 </html>
