@@ -355,6 +355,49 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(miniArtistName('שיר בלי זמר',''),'', 'mini player without artist hides button');
 }
 
+
+// renovation 9: mic peak reset from the keyboard, quick jump between
+// groups in the regular search results, artist page from drawer history
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation9Script')&&s.includes('renovation9Style'),f+': renovation9 present');
+  assert(s.includes('__peakResetKey')&&s.includes('aria-keyshortcuts')&&s.includes('אפס שיא (R)'),f+': peak reset keyboard shortcut');
+  assert(s.includes('peakResetKeyHint')&&s.includes('איפוס שיא מד העוצמה בסנכרון'),f+': peak reset key listed in settings');
+  assert(s.includes('searchGroupJump')&&s.includes('מעבר מהיר בין קבוצות בתוצאות החיפוש')&&s.includes('__searchGroups'),f+': search results group jump');
+  assert(s.includes('search-group-chip')&&s.includes('בתוצאות החיפוש, '),f+': search group chips scroll to group');
+  assert(s.includes('drawerRecent')&&s.includes('drawer-history-artist')&&s.includes('מההיסטוריה'),f+': artist page from drawer history');
+  assert(s.includes('__historyArtistName')&&s.includes('__ensureDrawerHistoryArtist'),f+': drawer history artist logic');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  eval(section('function peakResetKey','window.__peakResetKey'));
+  assert.strictEqual(peakResetKey({code:'KeyR',key:'ר',target:{tagName:'BUTTON'}}),true,'R resets peak on Hebrew layout');
+  assert.strictEqual(peakResetKey({code:'KeyR',key:'r',target:{tagName:'BODY'}}),true,'R resets peak on Latin layout');
+  assert.strictEqual(peakResetKey({code:'KeyR',key:'ר',target:{tagName:'INPUT'}}),false,'typing in a field never resets peak');
+  assert.strictEqual(peakResetKey({code:'KeyR',key:'ר',ctrlKey:true,target:{tagName:'BODY'}}),false,'modified R is left alone');
+  assert.strictEqual(peakResetKey({code:'KeyN',key:'מ',target:{tagName:'BODY'}}),false,'other keys do not reset peak');
+  eval(section('function searchGroupKey','window.__searchGroups'));
+  const groups=searchGroups(['אינתה עומרי','אול המיסה','בנאדי עליך','אלבום / רשימה · חכאית גרמי','חכאית גרמי','נסם עלינא אלהווא']);
+  assert.strictEqual(groups.length,4,'search results grouped by first letter');
+  assert.strictEqual(groups[0].key,'א','first search group key');
+  assert.strictEqual(groups[0].count,2,'first search group count');
+  assert.strictEqual(groups[2].key,'ח','album prefix stripped before search grouping');
+  assert.strictEqual(groups[2].firstPos,3,'search group first position');
+  global.window.__artistFromQuery=function(q){
+    return q.includes('פיירוז')?{name:'פיירוז',known:true}:{name:q,known:false};
+  };
+  eval(section('function historyArtistName','window.__historyArtistName'));
+  assert.strictEqual(historyArtistName('פיירוז נסם עלינא אלהווא ⌕'),'פיירוז','drawer history known artist');
+  assert.strictEqual(historyArtistName('נסם עלינא אלהווא — פיירוז'),'פיירוז','drawer history artist after dash');
+  assert.strictEqual(historyArtistName('שיר לא מוכר בכלל'),'', 'drawer history without known artist gets no button');
+  assert.strictEqual(historyArtistName(''),'', 'empty drawer history gets no button');
+}
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
