@@ -73,11 +73,26 @@ for(const f of ['index.html','audio.html']){
   assert(s.includes('openPlaylist')&&s.includes('אלבומים ורשימות'),f+': albums and playlists');
   assert(s.includes('isArabicSongResult'),f+': arabic-only search gate');
   assert(!s.includes('רומנטי'),f+': still clean framing');
+  // renovation 2: artist page, sync calibration, line notes, metronome, rating, PWA
+  assert(s.includes('renovation2Script')&&s.includes('openArtistPage'),f+': artist page');
+  assert(s.includes('data-atab="live"')&&s.includes('data-atab="playlist"')&&s.includes('הופעות'),f+': artist tabs');
+  assert(s.includes('/channel/')&&s.includes('כולל מהערוץ עצמו'),f+': artist channel fetch');
+  assert(s.includes('syncDialog')&&s.includes('סנכרון וכיול')&&s.includes('syncCalCurrent'),f+': sync calibration dialog');
+  assert(s.includes('data-sync-step="-0.5"')&&s.includes('אחרי ההקשה ההיסט יהיה'),f+': sync target before tap');
+  assert(s.includes('lineDialog')&&s.includes('lineNoteText')&&s.includes('shirarabic:lineNotes:'),f+': line notes');
+  assert(s.includes('notesDialog')&&s.includes('סימניות והערות'),f+': bookmarks list');
+  assert(s.includes('line-tools')&&s.includes('data-idx'),f+': per-line tools keep exact index');
+  assert(s.includes('metroDialog')&&s.includes('מטרונום')&&s.includes('metroTap'),f+': metronome');
+  assert(s.includes('starRow')&&s.includes('shirarabic:rating:'),f+': star rating');
+  assert(s.includes('updateBar')&&s.includes('גרסה חדשה של האתר מוכנה'),f+': pwa update notice');
+  assert(s.includes('preconnect')&&s.includes('lrclib.net'),f+': speed preconnect');
 }
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
 const sw=fs.readFileSync('sw.js','utf8');
-assert(sw.includes('shirarabic-v3')&&sw.includes('./audio.html'),'sw caches audio separately');
+assert(sw.includes('shirarabic-v4')&&sw.includes('./audio.html'),'sw caches audio separately');
+assert(!sw.includes('icon-192')&&!sw.includes('icon-512'),'sw core loads no images');
+assert(sw.includes('skipWaiting')&&sw.includes('controllerchange')===false,'sw updates without reinstall');
 
 console.log('all ui-wiring cases passed');

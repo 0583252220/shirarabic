@@ -1449,6 +1449,9 @@ body{background:var(--reno-bg)!important;color:var(--reno-ink)}
 @media(max-width:560px){.searchbar{flex-wrap:wrap}.searchbar #q{flex-basis:100%}.hero .lead{display:none}.wrap{padding-inline:10px!important}.video{border-radius:10px!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
+<link rel="preconnect" href="https://pipedapi.kavin.rocks">
+<link rel="preconnect" href="https://yt.lemnoslife.com">
+<link rel="preconnect" href="https://lrclib.net">
 </head>
 <body>
 <div class="topbar">
@@ -7163,6 +7166,658 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",buildBar);
   else buildBar();
   setInterval(refreshBar,4000);
+})();
+</script>
+<style id="renovation2Style">
+.artist-head{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
+.artist-head .circle{width:72px;height:72px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:linear-gradient(145deg,#1d4a43,#0d2b27);border:2px solid var(--reno-gold,#c9a24b);font-size:2rem;font-weight:800;overflow:hidden;color:#f3e9cf}
+.artist-head .circle img{width:100%;height:100%;object-fit:cover}
+.artist-head h2{margin:0;font-size:1.55rem;line-height:1.25}
+.artist-head .ar-name{color:var(--reno-muted,#a9b8b1);font-size:1.05rem}
+.artist-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.artist-tabs button{min-height:48px;border-radius:999px;padding:9px 16px;border:1px solid var(--reno-line,#33514a);background:var(--reno-panel,#14201c);color:var(--reno-ink,#eef3ef);font-weight:750;cursor:pointer}
+.artist-tabs button[aria-pressed="true"]{background:var(--reno-gold,#c9a24b);color:#17130a;border-color:var(--reno-gold,#c9a24b)}
+#artistStatus{color:var(--reno-muted,#a9b8b1);line-height:1.55}
+#artistMore{width:100%;min-height:52px;margin-top:12px}
+.line-row{display:flex;gap:6px;align-items:stretch}
+.line-row .line{flex:1 1 auto;min-width:0}
+.line-row.active .line{background:#1c2a25!important;border-color:var(--reno-gold,#c9a24b)!important}
+.line-tools{flex:0 0 auto;width:48px;min-height:48px;border-radius:14px;border:1px solid var(--reno-line,#33514a);background:var(--reno-panel,#14201c);color:var(--reno-ink,#eef3ef);font-size:1.05rem;cursor:pointer}
+.line-tools.has{color:var(--reno-gold,#c9a24b);border-color:var(--reno-gold,#c9a24b)}
+.line-note{display:block;color:var(--reno-gold,#c9a24b);font-size:.92rem;margin-top:4px;overflow-wrap:anywhere}
+.sync-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sync-steps button{min-height:52px}
+.reno-dialog textarea,.reno-dialog input[type="number"]{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--reno-line,#33514a);background:#0b120f;color:var(--reno-ink,#eef3ef);padding:11px;font:inherit}
+.reno-dialog label{display:block;margin:12px 0 6px;font-weight:750}
+.star-row{display:flex;gap:6px;flex-wrap:wrap}
+.star-row button{width:52px;height:52px;font-size:1.5rem;border-radius:14px;border:1px solid var(--reno-line,#33514a);background:var(--reno-panel,#14201c);color:#8fa39a;cursor:pointer}
+.star-row button.on{color:var(--reno-gold,#c9a24b);border-color:var(--reno-gold,#c9a24b)}
+.metro-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.metro-row input{flex:1 1 110px}
+#updateBar{position:fixed;inset-inline:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:90;display:none;gap:10px;align-items:center;justify-content:space-between;background:#17332d;color:#eef3ef;border:1px solid var(--reno-gold,#c9a24b);border-radius:16px;padding:12px 14px;box-shadow:0 16px 44px rgba(0,0,0,.5)}
+#updateBar.show{display:flex}
+#updateBar button{min-height:48px;border-radius:999px;padding:9px 16px;border:0;background:var(--reno-gold,#c9a24b);color:#17130a;font-weight:800;cursor:pointer}
+@media (max-width:520px){.artist-head .circle{width:60px;height:60px;font-size:1.6rem}.sync-steps{grid-template-columns:1fr}}
+</style>
+
+<dialog class="reno-dialog" id="syncDialog" aria-labelledby="syncTitle">
+  <h3 id="syncTitle">סנכרון וכיול לשיר הזה</h3>
+  <p class="live" id="syncLive" role="status"></p>
+  <div class="ways">
+    <div class="sync-steps">
+      <button type="button" data-sync-step="-1"></button>
+      <button type="button" data-sync-step="-0.5"></button>
+      <button type="button" data-sync-step="0.5"></button>
+      <button type="button" data-sync-step="1"></button>
+    </div>
+    <button type="button" id="syncCalCurrent"></button>
+    <label for="syncLineNum">כיול לפי שורה אחרת — מספר שורה</label>
+    <input type="number" id="syncLineNum" min="1" inputmode="numeric">
+    <button type="button" id="syncCalLine"></button>
+    <button type="button" id="syncReset">אפס היסט<small>חוזר לאפס לשיר הזה בלבד. שירים אחרים לא משתנים.</small></button>
+  </div>
+  <div class="close-row"><button type="button" class="btn ghost small" id="syncClose">סגור</button></div>
+</dialog>
+
+<dialog class="reno-dialog" id="lineDialog" aria-labelledby="lineTitle">
+  <h3 id="lineTitle">שורה</h3>
+  <p class="live" id="lineLive" role="status"></p>
+  <div class="ways">
+    <button type="button" id="lineJump"></button>
+    <button type="button" id="lineBookmark"></button>
+    <button type="button" id="lineRepeat"></button>
+    <label for="lineNoteText">הערה שלי לשורה</label>
+    <textarea id="lineNoteText" rows="3" placeholder="למשל: כאן המילה נאמרת אחרת"></textarea>
+    <button type="button" id="lineNoteSave">שמור הערה<small>נשמר במכשיר הזה, לשיר הזה ולשורה הזו.</small></button>
+    <button type="button" id="lineNoteDelete">מחק הערה וסימנייה<small>מוחק רק את הסימון של השורה הזו.</small></button>
+  </div>
+  <div class="close-row"><button type="button" class="btn ghost small" id="lineClose">סגור</button></div>
+</dialog>
+
+<dialog class="reno-dialog" id="notesDialog" aria-labelledby="notesTitle">
+  <h3 id="notesTitle">סימניות והערות בשיר</h3>
+  <p class="live" id="notesLive" role="status"></p>
+  <div class="ways" id="notesList"></div>
+  <div class="close-row"><button type="button" class="btn ghost small" id="notesClose">סגור</button></div>
+</dialog>
+
+<dialog class="reno-dialog" id="metroDialog" aria-labelledby="metroTitle">
+  <h3 id="metroTitle">מטרונום</h3>
+  <p class="live" id="metroLive" role="status"></p>
+  <label for="metroBpm">פעימות לדקה</label>
+  <div class="metro-row">
+    <input type="number" id="metroBpm" min="40" max="208" inputmode="numeric">
+    <button type="button" id="metroTap">הקש לפי הקצב</button>
+  </div>
+  <div class="ways">
+    <button type="button" id="metroToggle"></button>
+  </div>
+  <div class="close-row"><button type="button" class="btn ghost small" id="metroClose">סגור</button></div>
+</dialog>
+
+<div id="updateBar" role="status"><span>גרסה חדשה של האתר מוכנה.</span><button type="button" id="updateReload">עדכן עכשיו</button></div>
+
+<script id="renovation2Script">
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+  function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function openDlg(d){if(!d)return;if(d.showModal&&!d.open)d.showModal();else d.setAttribute("open","");}
+  function closeDlg(d){if(d&&d.close)d.close();else if(d)d.removeAttribute("open");}
+  function songId(){return (window.currentVideo&&window.currentVideo.id)||"";}
+  function fmtOff(v){var n=Math.round(v*10)/10;return (n>0?"+":"")+n+" שנ׳";}
+
+  /* ===== per-line bookmarks and notes ===== */
+  function notesKey(){return "shirarabic:lineNotes:"+(songId()||"none");}
+  function loadNotes(){try{return JSON.parse(localStorage.getItem(notesKey())||"{}");}catch(e){return{};}}
+  function saveNotes(n){try{localStorage.setItem(notesKey(),JSON.stringify(n));}catch(e){}}
+  window.__lineNotesCount=function(){return Object.keys(loadNotes()).length;};
+
+  var origRenderLines=window.renderLines;
+  window.renderLines=function(){
+    var box=el("lyrics"); if(!box){if(origRenderLines)origRenderLines();return;}
+    var notes=loadNotes();
+    box.innerHTML="";
+    (window.lines||[]).forEach(function(L,i){
+      var row=document.createElement("div");
+      row.className="line-row"+(i===(window.cur||0)?" active":"");
+      var b=document.createElement("button");
+      b.type="button"; b.className="line"+(i===(window.cur||0)?" active":"");
+      b.setAttribute("data-idx",String(i));
+      b.innerHTML='<span class="he"></span><span class="ar"></span>';
+      b.querySelector(".he").textContent=window.displayHe?displayHe(L.he):L.he;
+      b.querySelector(".ar").textContent=L.ar;
+      var note=notes[i];
+      if(note&&(note.note||note.bookmark)){
+        var ns=document.createElement("span"); ns.className="line-note";
+        ns.textContent=(note.bookmark?"📌 ":"✎ ")+(note.note||"סימנייה");
+        b.appendChild(ns);
+      }
+      b.addEventListener("click",function(){
+        if(window.showLine)showLine(i);
+        window.__manualLine=i; window.__manualUntil=Date.now()+12000;
+        if(L.t!=null&&window.playerReady&&window.player&&player.seekTo){
+          try{player.seekTo(Math.max(0,L.t-syncOffsetFor(songId())),true);}catch(e){}
+        }
+        row.scrollIntoView({block:"center",behavior:"smooth"});
+      });
+      var tools=document.createElement("button");
+      tools.type="button"; tools.className="line-tools"+(note&&(note.note||note.bookmark)?" has":"");
+      tools.textContent=note&&note.bookmark?"📌":"✎";
+      tools.setAttribute("aria-label","סימנייה והערה לשורה "+(i+1));
+      tools.addEventListener("click",function(){openLineDialog(i);});
+      row.appendChild(b); row.appendChild(tools);
+      box.appendChild(row);
+    });
+  };
+  var origShowLine=window.showLine;
+  if(origShowLine){
+    window.showLine=function(i){
+      origShowLine(i);
+      var box=el("lyrics"); if(!box)return;
+      Array.prototype.forEach.call(box.children,function(row,j){
+        row.classList.toggle("active",j===(window.cur||0));
+        var line=row.querySelector(".line");
+        if(line)line.classList.toggle("active",j===(window.cur||0));
+      });
+    };
+  }
+  document.addEventListener("click",function(e){
+    var line=e.target.closest&&e.target.closest("#lyrics .line");
+    if(!line)return;
+    var idx=parseInt(line.getAttribute("data-idx"),10);
+    if(!isNaN(idx)){window.__manualLine=idx;window.__manualUntil=Date.now()+12000;}
+  },true);
+
+  var lineAt=0;
+  function refreshLineDialog(){
+    var L=(window.lines||[])[lineAt]; if(!L)return;
+    var notes=loadNotes(), note=notes[lineAt]||{};
+    el("lineTitle").textContent="שורה "+(lineAt+1)+" מתוך "+(window.lines||[]).length;
+    el("lineLive").textContent=(window.displayHe?displayHe(L.he):L.he)+" · "+L.ar+
+      (L.t!=null?" · זמן "+fmtTime(L.t):" · עוד אין זמן מדויק לשורה")+
+      (note.bookmark?" · יש סימנייה":"")+(note.note?" · יש הערה":"")+".";
+    el("lineJump").innerHTML="קפוץ לשורה הזו<small>הנגינה תעבור לזמן השורה והמעקב ימשיך ממנה בדיוק.</small>";
+    el("lineBookmark").innerHTML=(note.bookmark?"הסר סימנייה מהשורה":"סמן סימנייה בשורה")+
+      "<small>"+(note.bookmark?"הסימנייה תימחק, ההערה תישאר.":"אפשר לחזור לכאן מרשימת הסימניות וההערות.")+"</small>";
+    el("lineRepeat").innerHTML=(window.__loopLine?"עצור חזרה על שורה":"חזור על השורה הזו")+
+      "<small>השורה תתנגן שוב ושוב לתרגול, עד שתעצור.</small>";
+  }
+  function openLineDialog(i){
+    lineAt=i;
+    var notes=loadNotes();
+    el("lineNoteText").value=(notes[i]&&notes[i].note)||"";
+    refreshLineDialog(); openDlg(el("lineDialog"));
+  }
+  window.__openLineDialog=openLineDialog;
+  el("lineClose").addEventListener("click",function(){closeDlg(el("lineDialog"));});
+  el("lineJump").addEventListener("click",function(){
+    closeDlg(el("lineDialog"));
+    var row=el("lyrics")&&el("lyrics").children[lineAt];
+    var line=row&&row.querySelector(".line");
+    if(line)line.click();
+  });
+  el("lineBookmark").addEventListener("click",function(){
+    var notes=loadNotes(), note=notes[lineAt]||{};
+    note.bookmark=!note.bookmark;
+    var L=(window.lines||[])[lineAt]||{};
+    note.ar=L.ar||""; note.he=L.he||""; note.t=(L.t!=null?L.t:null);
+    if(!note.bookmark&&!note.note)delete notes[lineAt]; else notes[lineAt]=note;
+    saveNotes(notes); window.renderLines(); refreshLineDialog();
+    if(window.toast)toast(note.bookmark?"סימנייה נוספה לשורה "+(lineAt+1):"הסימנייה הוסרה");
+  });
+  el("lineRepeat").addEventListener("click",function(){
+    if(window.showLine)showLine(lineAt);
+    window.__loopLine=!window.__loopLine;
+    refreshLineDialog();
+    if(window.toast)toast(window.__loopLine?"חוזר על שורה "+(lineAt+1):"החזרה על השורה נעצרה");
+  });
+  el("lineNoteSave").addEventListener("click",function(){
+    var notes=loadNotes(), note=notes[lineAt]||{};
+    note.note=el("lineNoteText").value.trim();
+    var L=(window.lines||[])[lineAt]||{};
+    note.ar=L.ar||""; note.he=L.he||""; note.t=(L.t!=null?L.t:null);
+    if(!note.note&&!note.bookmark)delete notes[lineAt]; else notes[lineAt]=note;
+    saveNotes(notes); window.renderLines(); refreshLineDialog();
+    if(window.toast)toast(note.note?"ההערה נשמרה לשורה "+(lineAt+1):"ההערה נמחקה");
+  });
+  el("lineNoteDelete").addEventListener("click",function(){
+    var notes=loadNotes(); delete notes[lineAt]; saveNotes(notes);
+    el("lineNoteText").value=""; window.renderLines(); refreshLineDialog();
+    if(window.toast)toast("הסימון של השורה נמחק");
+  });
+  function openNotesDialog(){
+    var notes=loadNotes(), keys=Object.keys(notes).sort(function(a,b){return a-b;});
+    el("notesLive").textContent=keys.length?
+      keys.length+" שורות מסומנות בשיר הזה. הקשה קופצת לשורה ופותחת את הסימון שלה.":
+      "עוד אין סימניות או הערות בשיר הזה. ליד כל שורה יש כפתור ✎ לסימון.";
+    var list=el("notesList"); list.innerHTML="";
+    keys.forEach(function(k){
+      var i=parseInt(k,10), note=notes[k];
+      var b=document.createElement("button"); b.type="button";
+      b.innerHTML=esc((note.bookmark?"📌 ":"✎ ")+"שורה "+(i+1)+" · "+(window.displayHe?displayHe(note.he||""):(note.he||"")))+
+        "<small>"+esc(note.note||"סימנייה")+(note.t!=null?" · "+fmtTime(note.t):"")+"</small>";
+      b.addEventListener("click",function(){
+        closeDlg(el("notesDialog"));
+        var row=el("lyrics")&&el("lyrics").children[i];
+        var line=row&&row.querySelector(".line");
+        if(line)line.click();
+        openLineDialog(i);
+      });
+      list.appendChild(b);
+    });
+    openDlg(el("notesDialog"));
+  }
+  el("notesClose").addEventListener("click",function(){closeDlg(el("notesDialog"));});
+
+  /* ===== sync calibration dialog ===== */
+  function curOff(){return (typeof syncOffsetFor==="function")?syncOffsetFor(songId()):0;}
+  function setOff(v){
+    v=Math.max(-30,Math.min(30,Math.round(v*10)/10));
+    if(typeof setSyncOffsetFor==="function")setSyncOffsetFor(songId(),v);
+    refreshSync();
+    if(window.toast)toast("היסט הסנכרון לשיר הזה: "+fmtOff(v));
+  }
+  function refreshSync(){
+    var off=curOff(), ls=window.lines||[], cur=window.cur||0;
+    el("syncLive").textContent="היסט עכשיו "+fmtOff(off)+" · שורה "+(ls.length?(cur+1)+" מתוך "+ls.length:"עוד אין שורות")+
+      ". ההיסט נשמר לשיר הזה בלבד וחל בכל מקום שבו השיר מופיע.";
+    document.querySelectorAll("[data-sync-step]").forEach(function(b){
+      var step=parseFloat(b.getAttribute("data-sync-step"));
+      b.innerHTML=(step<0?"מוקדם יותר ":"מאוחר יותר ")+fmtOff(step)+
+        "<small>אחרי ההקשה ההיסט יהיה "+fmtOff(off+step)+".</small>";
+    });
+    var L=ls[cur];
+    el("syncCalCurrent").innerHTML="כוון לשורה הנוכחית ("+(cur+1)+")"+
+      "<small>"+(L&&L.t!=null?"אם השורה הזו נשמעת עכשיו, ההקשה תקבע את ההיסט לפי הרגע הזה.":"עוד אין זמן מדויק לשורה הנוכחית.")+"</small>";
+    var num=parseInt(el("syncLineNum").value,10);
+    el("syncCalLine").innerHTML="כוון לפי שורה "+(num||"—")+
+      "<small>כשהשורה שנבחרה נשמעת, הקש כאן וההיסט ייקבע לפיה.</small>";
+  }
+  function calibrateTo(i){
+    var L=(window.lines||[])[i];
+    var t=null; try{t=window.player&&player.getCurrentTime?player.getCurrentTime():null;}catch(e){}
+    if(!L||L.t==null){if(window.toast)toast("לשורה הזו עוד אין זמן מדויק");return;}
+    if(t==null){if(window.toast)toast("השיר עוד לא מתנגן — נגן אותו קודם");return;}
+    setOff(L.t-t);
+    if(window.showLine)showLine(i);
+  }
+  document.querySelectorAll("[data-sync-step]").forEach(function(b){
+    b.addEventListener("click",function(){setOff(curOff()+parseFloat(b.getAttribute("data-sync-step")));});
+  });
+  el("syncCalCurrent").addEventListener("click",function(){calibrateTo(window.cur||0);});
+  el("syncCalLine").addEventListener("click",function(){
+    var num=parseInt(el("syncLineNum").value,10);
+    if(!num||num<1||num>(window.lines||[]).length){if(window.toast)toast("בחר מספר שורה בין 1 ל־"+(window.lines||[]).length);return;}
+    calibrateTo(num-1);
+  });
+  el("syncLineNum").addEventListener("input",refreshSync);
+  el("syncReset").addEventListener("click",function(){setOff(0);});
+  el("syncClose").addEventListener("click",function(){closeDlg(el("syncDialog"));});
+  function openSync(){refreshSync();openDlg(el("syncDialog"));}
+  window.__openSync=openSync;
+  setInterval(function(){var d=el("syncDialog");if(d&&d.open)refreshSync();},1500);
+
+  /* ===== metronome ===== */
+  var metro={on:false,bpm:90,timer:null,ctx:null,taps:[]};
+  try{metro.bpm=parseInt(localStorage.getItem("shirarabic:metroBpm")||"90",10)||90;}catch(e){}
+  function metroClick(accent){
+    try{
+      metro.ctx=metro.ctx||new (window.AudioContext||window.webkitAudioContext)();
+      var o=metro.ctx.createOscillator(), g=metro.ctx.createGain();
+      o.frequency.value=accent?1560:1040; g.gain.value=0.12;
+      o.connect(g); g.connect(metro.ctx.destination);
+      o.start(); g.gain.exponentialRampToValueAtTime(0.001,metro.ctx.currentTime+0.07);
+      o.stop(metro.ctx.currentTime+0.08);
+    }catch(e){}
+  }
+  function refreshMetro(){
+    el("metroBpm").value=metro.bpm;
+    el("metroLive").textContent="מטרונום "+(metro.on?"פועל":"כבוי")+" · "+metro.bpm+" פעימות לדקה. אפשר להקיש לפי קצב השיר ולקבל את המהירות.";
+    el("metroToggle").innerHTML=(metro.on?"עצור מטרונום":"הפעל מטרונום")+
+      "<small>"+(metro.on?"הנקישות ייפסקו מיד.":"נקישה בכל פעימה, הראשונה חזקה יותר.")+"</small>";
+  }
+  function setMetro(on){
+    metro.on=on;
+    if(metro.timer){clearInterval(metro.timer);metro.timer=null;}
+    if(on){
+      var beat=0; metroClick(true);
+      metro.timer=setInterval(function(){beat++;metroClick(beat%4===0);},60000/metro.bpm);
+    }
+    refreshMetro();
+  }
+  el("metroToggle").addEventListener("click",function(){setMetro(!metro.on);});
+  el("metroBpm").addEventListener("change",function(){
+    metro.bpm=Math.max(40,Math.min(208,parseInt(el("metroBpm").value,10)||90));
+    try{localStorage.setItem("shirarabic:metroBpm",String(metro.bpm));}catch(e){}
+    if(metro.on)setMetro(true); else refreshMetro();
+  });
+  el("metroTap").addEventListener("click",function(){
+    var now=Date.now();
+    metro.taps=metro.taps.filter(function(t){return now-t<3000;});
+    metro.taps.push(now);
+    if(metro.taps.length>=3){
+      var span=metro.taps[metro.taps.length-1]-metro.taps[0];
+      metro.bpm=Math.max(40,Math.min(208,Math.round(60000*(metro.taps.length-1)/span)));
+      try{localStorage.setItem("shirarabic:metroBpm",String(metro.bpm));}catch(e){}
+      if(metro.on)setMetro(true);
+    }
+    refreshMetro();
+  });
+  el("metroClose").addEventListener("click",function(){closeDlg(el("metroDialog"));});
+
+  /* ===== star rating for the current song ===== */
+  function rating(){try{return parseInt(localStorage.getItem("shirarabic:rating:"+songId())||"0",10)||0;}catch(e){return 0;}}
+  function paintStars(row){
+    var r=rating();
+    Array.prototype.forEach.call(row.children,function(b,i){
+      b.classList.toggle("on",i<r);
+      b.setAttribute("aria-pressed",i<r?"true":"false");
+    });
+  }
+
+  /* ===== extra ways in the sources dialog + bar buttons ===== */
+  function addWays(){
+    var bar=el("renoBar");
+    if(bar&&!el("syncBtn")){
+      var sb=document.createElement("button"); sb.type="button"; sb.id="syncBtn";
+      sb.textContent="סנכרון וכיול";
+      sb.addEventListener("click",openSync);
+      bar.appendChild(sb);
+      var nb=document.createElement("button"); nb.type="button"; nb.id="notesBtn";
+      nb.textContent="סימניות והערות";
+      nb.addEventListener("click",openNotesDialog);
+      bar.appendChild(nb);
+    }
+    var ways=document.querySelector("#sourcesDialog .ways");
+    if(ways&&!el("dlgSync")){
+      function way(id,html,fn){
+        var b=document.createElement("button"); b.type="button"; b.id=id; b.innerHTML=html;
+        b.addEventListener("click",fn); ways.appendChild(b); return b;
+      }
+      way("dlgSync","סנכרון וכיול<small>היסט לשיר הזה, כיול לשורה הנוכחית או לשורה שתבחר.</small>",function(){
+        closeDlg(el("sourcesDialog")); openSync();
+      });
+      way("dlgNotes","סימניות והערות שורה<small>כל השורות שסימנת בשיר הזה, עם קפיצה ישירה אליהן.</small>",function(){
+        closeDlg(el("sourcesDialog")); openNotesDialog();
+      });
+      way("dlgMetro","מטרונום<small>נקישות לפי פעימות לדקה, או הקשה לפי קצב השיר.</small>",function(){
+        closeDlg(el("sourcesDialog")); refreshMetro(); openDlg(el("metroDialog"));
+      });
+      var label=document.createElement("p"); label.className="live";
+      label.textContent="הדירוג שלי לשיר הזה:";
+      ways.appendChild(label);
+      var row=document.createElement("div"); row.className="star-row"; row.id="starRow";
+      for(var i=1;i<=5;i++)(function(n){
+        var b=document.createElement("button"); b.type="button"; b.textContent="★";
+        b.setAttribute("aria-label","דירוג "+n+" כוכבים");
+        b.addEventListener("click",function(){
+          try{localStorage.setItem("shirarabic:rating:"+songId(),String(n));}catch(e){}
+          paintStars(row);
+          if(window.toast)toast("השיר דורג "+n+" כוכבים");
+        });
+        row.appendChild(b);
+      })(i);
+      ways.appendChild(row);
+      paintStars(row);
+      var src=el("sourcesBtn");
+      if(src)src.addEventListener("click",function(){paintStars(row);});
+    }
+  }
+  var wayTimer=setInterval(function(){addWays();if(el("dlgSync")&&el("syncBtn"))clearInterval(wayTimer);},600);
+  setTimeout(function(){clearInterval(wayTimer);},20000);
+
+  /* ===== full artist page: performances, albums and lists ===== */
+  function parseArtistItems(data){
+    var items=(data&&data.items)?data.items:(Array.isArray(data)?data:[]);
+    if(data&&Array.isArray(data.relatedStreams))items=items.concat(data.relatedStreams);
+    var out=[];
+    items.forEach(function(it){
+      var p=null;
+      var channelId="";
+      var um=String(it.uploaderUrl||"").match(/channel\/([\w-]+)/);
+      if(um)channelId=um[1];
+      if(it.snippet&&it.snippet.channelId)channelId=it.snippet.channelId;
+      if(it.authorId)channelId=it.authorId;
+      if(it.id&&it.id.videoId&&it.snippet)
+        p={id:it.id.videoId,title:it.snippet.title,sub:it.snippet.channelTitle||"",kind:"song"};
+      else if(it.id&&it.id.playlistId&&it.snippet)
+        p={id:"pl:"+it.id.playlistId,playlistId:it.id.playlistId,title:it.snippet.title,sub:it.snippet.channelTitle||"",kind:"playlist"};
+      else if(it.url&&it.title){
+        var m=it.url.match(/v=([\w-]{6,})/), pm=it.url.match(/list=([\w-]{6,})/);
+        if(m)p={id:m[1],title:it.title,sub:it.uploaderName||"",kind:"song"};
+        else if(pm||/playlist/i.test(it.type||""))
+          p={id:"pl:"+(pm?pm[1]:it.url),playlistId:pm?pm[1]:"",title:it.title,sub:it.uploaderName||"",kind:"playlist"};
+      }
+      else if(it.videoId&&it.title)
+        p={id:it.videoId,title:it.title,sub:it.author||"",kind:"song"};
+      else if(it.playlistId&&it.title)
+        p={id:"pl:"+it.playlistId,playlistId:it.playlistId,title:it.title,sub:it.author||"",kind:"playlist"};
+      if(p&&(p.kind==="playlist"?!!p.playlistId:/^[A-Za-z0-9_-]{6,20}$/.test(p.id))){
+        p.duration=it.duration||it.lengthSeconds||0;
+        p.views=it.views||it.viewCount||0;
+        p.channelId=channelId;
+        out.push(p);
+      }
+    });
+    return out;
+  }
+  window.__parseArtistItems=parseArtistItems;
+  window.__artistKind=function(p){
+    if(p.kind==="playlist")return "playlist";
+    if(/حفلة|حفل|مباشر|مسرح|live|concert/i.test(p.title||""))return "live";
+    return "song";
+  };
+  var artistState=null;
+  function ensureArtistSection(){
+    if(el("artistSec"))return el("artistSec");
+    var sec=document.createElement("section");
+    sec.className="screen"; sec.id="artistSec"; sec.setAttribute("aria-label","דף זמר");
+    sec.innerHTML='<div class="artist-head"><span class="circle" id="artistCircle"></span>'+
+      '<span><h2 id="artistName"></h2><span class="ar-name" id="artistArName"></span></span></div>'+
+      '<div class="artist-tabs" role="group" aria-label="סינון בדף הזמר">'+
+      '<button type="button" data-atab="all">הכל</button>'+
+      '<button type="button" data-atab="live">הופעות</button>'+
+      '<button type="button" data-atab="playlist">אלבומים ורשימות</button>'+
+      '<button type="button" id="artistPlainSearch">חיפוש רגיל</button></div>'+
+      '<p id="artistStatus" role="status"></p>'+
+      '<div class="results-grid" id="artistResults"></div>'+
+      '<button type="button" class="btn teal" id="artistMore">הצג עוד מהזמר</button>';
+    var main=el("appMain");
+    if(main)main.appendChild(sec);
+    if(window.SCREEN_TITLES)SCREEN_TITLES.artistSec="דף זמר";
+    sec.querySelectorAll("[data-atab]").forEach(function(b){
+      b.addEventListener("click",function(){
+        if(!artistState)return;
+        artistState.tab=b.getAttribute("data-atab");
+        artistState.shown=18;
+        renderArtistPage();
+      });
+    });
+    el("artistPlainSearch").addEventListener("click",function(){
+      if(!artistState)return;
+      el("q").value=artistState.name;
+      if(window.updateConversion)updateConversion();
+      if(window.gotoId)gotoId("homeSec",null,{focus:false});
+      if(window.doSearch)doSearch();
+    });
+    el("artistMore").addEventListener("click",loadMoreArtist);
+    return sec;
+  }
+  function artistInfoFor(name){
+    var list=window.ARTIST_INFO||[];
+    for(var i=0;i<list.length;i++)if(list[i][0]===name)return list[i];
+    return null;
+  }
+  function renderArtistPage(){
+    var st=artistState; if(!st)return;
+    document.querySelectorAll("[data-atab]").forEach(function(b){
+      b.setAttribute("aria-pressed",b.getAttribute("data-atab")===st.tab?"true":"false");
+    });
+    var counts={all:st.results.length,live:0,playlist:0};
+    st.results.forEach(function(p){var k=window.__artistKind(p);if(counts[k]!=null)counts[k]++;});
+    document.querySelectorAll("[data-atab]").forEach(function(b){
+      var t=b.getAttribute("data-atab");
+      b.textContent=(t==="all"?"הכל":t==="live"?"הופעות":"אלבומים ורשימות")+" · "+counts[t];
+    });
+    var list=st.results.filter(function(p){return st.tab==="all"||window.__artistKind(p)===st.tab;});
+    el("artistStatus").textContent=st.loading?
+      "מביא הופעות, אלבומים ורשימות של "+st.name+" מהערוץ ומהחיפוש…":
+      st.results.length+" תוצאות של "+st.name+" · "+counts.live+" הופעות · "+counts.playlist+" אלבומים ורשימות"+
+      (st.channelId?" · כולל מהערוץ עצמו":"")+". הקשה על שיר מנגנת אותו מיד כאן.";
+    var box=el("artistResults"); box.innerHTML="";
+    if(!list.length&&!st.loading){
+      var empty=document.createElement("div"); empty.className="results-empty";
+      empty.textContent="אין תוצאות בסינון הזה כרגע — נסה ״הכל״ או ״הצג עוד מהזמר״.";
+      box.appendChild(empty);
+    }
+    list.slice(0,st.shown).forEach(function(p){
+      var heTitle=arabicToHebrew(p.title);
+      var firstAr=(p.title.match(/[؀-ۿ]/)||["♪"])[0];
+      var isPl=p.kind==="playlist";
+      box.appendChild(resultCard((isPl?"אלבום / רשימה · ":"")+heTitle,p.title,firstAr,"",function(){
+        if(isPl){openPlaylist(p);return;}
+        loadVideo(p.id,heTitle,p.title);
+        setLines([{ar:p.title,he:heTitle,t:null}]);
+        fetchLyrics(p.title,{id:p.id,duration:p.duration});
+      },{thumb:isPl?"":"https://i.ytimg.com/vi/"+p.id+"/mqdefault.jpg",duration:p.duration,channel:p.sub,views:p.views,
+        item:isPl?null:{id:p.id,title:heTitle,sub:p.title}}));
+    });
+    var more=el("artistMore");
+    var hasPages=st.sources.some(function(s){return s.token||(s.kind==="invidious"&&!s.done);});
+    more.hidden=!(st.shown<list.length||hasPages);
+    more.disabled=!!st.loadingMore;
+    more.textContent=st.loadingMore?"מביא עוד…":"הצג עוד מהזמר · "+Math.min(st.shown,list.length)+" מתוך "+list.length;
+  }
+  function mergeArtist(parsed){
+    var st=artistState, added=0;
+    parsed.forEach(function(p){
+      if(typeof isArabicSongResult==="function"&&
+         !isArabicSongResult({ar:st.ar,raw:st.name},p))return;
+      var old=st.byId[p.id];
+      if(old){
+        old.hits=(old.hits||1)+1;
+        if(!old.channelId&&p.channelId)old.channelId=p.channelId;
+        if(!old.duration&&p.duration)old.duration=p.duration;
+        if(!old.views&&p.views)old.views=p.views;
+      }else{p.hits=1;st.byId[p.id]=p;st.results.push(p);added++;}
+    });
+    st.results.sort(function(a,b){return (b.hits||1)-(a.hits||1)||(b.views||0)-(a.views||0);});
+    return added;
+  }
+  function artistFetch(src,isNext){
+    var url=null;
+    if(src.kind==="piped")
+      url=isNext?(src.token?src.base+"/nextpage/search?nextpage="+encodeURIComponent(src.token)+
+        "&q="+encodeURIComponent(src.query)+"&filter=all":null)
+        :src.base+"/search?q="+encodeURIComponent(src.query)+"&filter=all";
+    else if(src.kind==="lemnos")
+      url=isNext?(src.token?"https://yt.lemnoslife.com/noKey/search?part=snippet&q="+
+        encodeURIComponent(src.query)+"&pageToken="+encodeURIComponent(src.token):null)
+        :"https://yt.lemnoslife.com/noKey/search?part=snippet&q="+encodeURIComponent(src.query);
+    if(!url)return Promise.resolve(0);
+    return fetchJsonTimeout(url,9000).then(function(data){
+      if(!artistState||artistState.seq!==src.seq)return 0;
+      src.token=(data&&(data.nextpage||data.nextPageToken))||null;
+      return mergeArtist(parseArtistItems(data));
+    }).catch(function(){src.token=null;return 0;});
+  }
+  function fetchChannel(st){
+    var freq={};
+    st.results.forEach(function(p){if(p.channelId)freq[p.channelId]=(freq[p.channelId]||0)+1;});
+    var best="",bestN=1;
+    Object.keys(freq).forEach(function(id){if(freq[id]>bestN){best=id;bestN=freq[id];}});
+    if(!best)return Promise.resolve(0);
+    st.channelId=best;
+    var jobs=PIPED_INSTANCES.slice(0,5).map(function(base){
+      return fetchJsonTimeout(base+"/channel/"+encodeURIComponent(best),9000)
+        .then(function(data){
+          if(!artistState||artistState.seq!==st.seq||!data)return 0;
+          var added=mergeArtist(parseArtistItems(data));
+          var tabs=(data.tabs||[]).filter(function(t){return /playlist/i.test(t.name||"");});
+          var tabJobs=tabs.slice(0,1).map(function(t){
+            if(typeof t.data!=="string")return Promise.resolve(0);
+            return fetchJsonTimeout(base+"/channels/tabs?data="+encodeURIComponent(t.data),9000)
+              .then(function(td){
+                if(!artistState||artistState.seq!==st.seq)return 0;
+                return mergeArtist(parseArtistItems(td));
+              }).catch(function(){return 0;});
+          });
+          return Promise.all(tabJobs).then(function(){return added;});
+        }).catch(function(){return 0;});
+    });
+    return Promise.all(jobs);
+  }
+  function loadMoreArtist(){
+    var st=artistState; if(!st||st.loadingMore)return;
+    var list=st.results.filter(function(p){return st.tab==="all"||window.__artistKind(p)===st.tab;});
+    if(st.shown<list.length){st.shown+=18;renderArtistPage();return;}
+    st.loadingMore=true; renderArtistPage();
+    Promise.all(st.sources.map(function(src){return artistFetch(src,true);}))
+      .then(function(){
+        st.loadingMore=false; st.shown+=18; renderArtistPage();
+      });
+  }
+  var artistSeq=0;
+  window.openArtistPage=function(name){
+    ensureArtistSection();
+    if(window.closeDrawer)closeDrawer();
+    var info=artistInfoFor(name);
+    var ar=info?info[1]:(typeof hebrewToArabic==="function"?hebrewToArabic(name):name);
+    var seq=++artistSeq;
+    artistState={seq:seq,name:name,ar:ar,results:[],byId:{},shown:18,tab:"all",
+      loading:true,loadingMore:false,channelId:"",sources:[]};
+    el("artistName").textContent=name;
+    el("artistArName").textContent=ar;
+    var circle=el("artistCircle");
+    circle.innerHTML="";
+    var letter=document.createElement("span"); letter.textContent=ar.charAt(0)||"♪";
+    circle.appendChild(letter);
+    if(!window.AUDIO_ONLY&&info&&window.ARTIST_PHOTOS&&ARTIST_PHOTOS[info[2]]){
+      var img=document.createElement("img"); img.alt=""; img.loading="lazy"; img.decoding="async";
+      img.src=ARTIST_PHOTOS[info[2]];
+      img.onerror=function(){img.remove();};
+      circle.appendChild(img);
+    }
+    if(window.gotoId)gotoId("artistSec",null,{focus:false});
+    var queries=[ar,ar+" حفلة",ar+" ألبوم",name];
+    PIPED_INSTANCES.slice(0,8).forEach(function(base){
+      artistState.sources.push({kind:"piped",base:base,token:null,query:ar,seq:seq});
+    });
+    artistState.sources.push({kind:"lemnos",base:"",token:null,query:ar,seq:seq});
+    queries.slice(1).forEach(function(q){
+      PIPED_INSTANCES.slice(0,3).forEach(function(base){
+        artistState.sources.push({kind:"piped",base:base,token:null,query:q,seq:seq});
+      });
+      artistState.sources.push({kind:"lemnos",base:"",token:null,query:q,seq:seq});
+    });
+    renderArtistPage();
+    var st=artistState;
+    Promise.all(st.sources.map(function(src){return artistFetch(src,false);}))
+      .then(function(){return fetchChannel(st);})
+      .then(function(){
+        if(!artistState||artistState.seq!==seq)return;
+        st.loading=false; renderArtistPage();
+        if(!st.results.length&&window.toast)
+          toast("לא נמצאו תוצאות של "+name+" כרגע — נסה חיפוש רגיל");
+      });
+  };
+  window.searchArtist=function(name){window.openArtistPage(name);};
+
+  /* ===== PWA update notice + connection honesty ===== */
+  if("serviceWorker" in navigator&&navigator.serviceWorker.controller){
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      var bar=el("updateBar"); if(bar)bar.classList.add("show");
+    });
+  }
+  el("updateReload").addEventListener("click",function(){location.reload();});
+  window.addEventListener("offline",function(){
+    if(window.toast)toast("אין חיבור כרגע — הספרייה והמילים השמורות עדיין כאן");
+  });
+  window.addEventListener("online",function(){
+    if(window.toast)toast("החיבור חזר");
+  });
+  if((window.lines||[]).length)window.renderLines();
 })();
 </script>
 </body>
