@@ -11751,6 +11751,119 @@ html,body{overflow-x:clip}
   setInterval(tick,2000);
 })();
 </script>
+<style id="renovation28Style">
+/* round 28: song of the day (app parity), thin and clear */
+.daily-song{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;max-width:100%}
+.daily-song button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:normal;text-align:start}
+.daily-song button:disabled{opacity:.55;cursor:default}
+.daily-song button:focus-visible{outline:2px solid var(--gold2,#d9b45c);outline-offset:2px}
+.daily-song .ds-status{flex:1 1 100%;font-size:.9rem;font-weight:700;color:var(--reno-ink,#eef3ef);opacity:.92;min-height:1.2em}
+@media(min-width:901px){.daily-song button{min-height:36px;font-size:.88rem}.daily-song{max-width:760px;margin-inline:auto}}
+</style>
+<script id="renovation28Script">
+(function(){
+  "use strict";
+  function dailyClean(items){
+    var seen={},out=[];
+    (Array.isArray(items)?items:[]).forEach(function(it){
+      if(!it||typeof it!=="object")return;
+      var id=String(it.id||"");
+      if(!/^[A-Za-z0-9_-]{6,20}$/.test(id)||seen[id])return;
+      seen[id]=1;
+      out.push({id:id,title:String(it.title||"שיר").slice(0,120),sub:String(it.sub||"").slice(0,120)});
+    });
+    return out.slice(0,300);
+  }
+  function dailyHash(text){
+    var h=0,s=String(text||"");
+    for(var i=0;i<s.length;i++)h=((h*31)+s.charCodeAt(i))>>>0;
+    return h;
+  }
+  function dailyPick(items,dayKey,offset){
+    var list=dailyClean(items);
+    if(!list.length)return null;
+    var n=(dailyHash(dayKey)+Math.max(0,Math.floor(Number(offset)||0)))%list.length;
+    return list[n];
+  }
+  function dailyLabel(item,fromLibrary){
+    if(!item)return "אין עדיין שיר להיום — נגן שיר והוא יופיע כאן";
+    return "▶ השיר של היום · "+item.title+(fromLibrary?" (מהספרייה שלך)":" (מהקטלוג)");
+  }
+  window.__dailyClean=dailyClean;
+  window.__dailyHash=dailyHash;
+  window.__dailyPick=dailyPick;
+  window.__dailyLabel=dailyLabel;
+  var historyList=document.getElementById("historyList");
+  if(!historyList||document.getElementById("dailySong"))return;
+  var wrap=document.createElement("div");
+  wrap.className="daily-song";wrap.id="dailySong";
+  wrap.innerHTML='<button type="button" id="dailySongBtn">השיר של היום</button>'+
+    '<button type="button" id="dailySongSwap">החלף שיר</button>'+
+    '<span class="ds-status" id="dailySongStatus" role="status" aria-live="polite"></span>';
+  historyList.parentNode.insertBefore(wrap,historyList);
+  var btn=document.getElementById("dailySongBtn"),
+      swap=document.getElementById("dailySongSwap"),
+      status=document.getElementById("dailySongStatus");
+  function dayKey(){
+    var d=new Date(),m=d.getMonth()+1,day=d.getDate();
+    return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+  }
+  function offset(){
+    try{
+      var p=JSON.parse(localStorage.getItem("shirarabic:dailySong")||"null");
+      return (p&&p.day===dayKey())?Math.max(0,Math.floor(Number(p.n)||0)):0;
+    }catch(e){return 0;}
+  }
+  function libraryItems(){
+    var all=[];
+    if(typeof favorites!=="undefined")all=all.concat(favorites);
+    if(typeof playlist!=="undefined")all=all.concat(playlist);
+    if(typeof playedHistory!=="undefined")all=all.concat(playedHistory);
+    return dailyClean(all);
+  }
+  function catalogItems(){
+    if(typeof SONGS==="undefined")return [];
+    return dailyClean(SONGS.map(function(s){
+      return {id:s.id,title:s.he+" — "+s.artistHe,sub:s.artistAr+" - "+s.ar};
+    }));
+  }
+  function current(){
+    var lib=libraryItems();
+    if(lib.length)return {item:dailyPick(lib,dayKey(),offset()),fromLibrary:true,count:lib.length};
+    var cat=catalogItems();
+    return {item:dailyPick(cat,dayKey(),offset()),fromLibrary:false,count:cat.length};
+  }
+  function paint(){
+    var c=current();
+    btn.textContent=dailyLabel(c.item,c.fromLibrary);
+    btn.disabled=!c.item;
+    swap.disabled=c.count<2;
+    btn.setAttribute("aria-label",btn.textContent+" — לחץ כדי לנגן מיד");
+    swap.setAttribute("aria-label","החלף את השיר של היום בשיר אחר");
+  }
+  btn.addEventListener("click",function(){
+    var c=current();
+    if(!c.item){paint();return;}
+    status.textContent="מנגן את השיר של היום: "+c.item.title;
+    if(typeof toast==="function")toast(status.textContent);
+    var song=null;
+    if(typeof SONGS!=="undefined")
+      song=SONGS.filter(function(s){return s.id===c.item.id;})[0]||null;
+    if(song&&typeof playSong==="function"){playSong(song);return;}
+    if(typeof loadVideo==="function")loadVideo(c.item.id,c.item.title,c.item.sub);
+    if(typeof setLines==="function")setLines([{ar:c.item.sub,he:c.item.title,t:null}]);
+    if(typeof fetchLyrics==="function")fetchLyrics(c.item.sub||c.item.title,{id:c.item.id});
+  });
+  swap.addEventListener("click",function(){
+    try{localStorage.setItem("shirarabic:dailySong",JSON.stringify({day:dayKey(),n:offset()+1}));}catch(e){}
+    paint();
+    var c=current();
+    status.textContent=c.item?("השיר של היום הוחלף: "+c.item.title):"אין שיר אחר להחליף אליו";
+  });
+  paint();
+  setInterval(paint,5000);
+})();
+</script>
 </body>
 
 </html>
