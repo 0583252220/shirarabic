@@ -10892,6 +10892,49 @@ html,body{overflow-x:clip}
   paint(); setInterval(paint,800);
 })();
 </script>
+
+<style id="renovation21Style">
+/* round 21: live playback-speed + sleep-timer chip, only when active (app parity) */
+.tempo-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;margin-top:6px;margin-inline-start:6px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;max-width:100%;white-space:normal;text-align:start}
+.tempo-chip[hidden]{display:none!important}
+@media(min-width:901px){.tempo-chip{min-height:36px;font-size:.88rem}}
+</style>
+<script id="renovation21Script">
+(function(){
+  "use strict";
+  function tempoLabel(speed,sleepMin){
+    speed=Number(speed)||1; sleepMin=Number(sleepMin)||0;
+    var parts=[];
+    if(speed!==1)parts.push("מהירות "+speed+"×");
+    if(sleepMin>0)parts.push("שינה בעוד "+sleepMin+" דק׳");
+    return parts.join(" · ");
+  }
+  window.__tempoLabel=tempoLabel;
+  function paint(){
+    var title=document.getElementById("nowTitle");
+    if(!title||!title.parentNode)return;
+    var chip=document.getElementById("tempoChip");
+    if(!chip){
+      chip=document.createElement("div");
+      chip.id="tempoChip"; chip.className="tempo-chip";
+      chip.setAttribute("role","status"); chip.setAttribute("aria-live","polite");
+      var m=document.getElementById("modeChip");
+      if(m&&m.parentNode)m.parentNode.insertBefore(chip,m.nextSibling);
+      else title.parentNode.insertBefore(chip,title.nextSibling);
+    }
+    var sel=document.getElementById("speedSel");
+    var speed=sel?parseFloat(sel.value)||1:1;
+    var sleepMin=0;
+    if(typeof sleepEndsAt!=="undefined"&&sleepEndsAt)sleepMin=Math.max(0,Math.ceil((sleepEndsAt-Date.now())/60000));
+    var hasSong=!!String(title.textContent||"").trim();
+    var label=hasSong?tempoLabel(speed,sleepMin):"";
+    chip.hidden=!label;
+    if(label&&chip.textContent!==label)chip.textContent=label;
+  }
+  window.__paintTempoChip=paint;
+  paint(); setInterval(paint,800);
+})();
+</script>
 </body>
 
 </html>
