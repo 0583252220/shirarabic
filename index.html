@@ -3164,7 +3164,7 @@ function resultCard(title, sub, letter, badge, fn, opts){
     fav.addEventListener("click",function(){
       if(typeof favorites==="undefined") return;
       var i=favorites.findIndex(function(f){return f.id===opts.item.id;});
-      if(i>=0){ favorites.splice(i,1); toast("הוסר מהמועדפים"); }
+      if(i>=0){ var removedFav=favorites[i],removedFavAt=i; favorites.splice(i,1); toast("הוסר מהמועדפים"); if(window.__undoBar)window.__undoBar("favorite",function(){ favorites.splice(Math.min(removedFavAt,favorites.length),0,removedFav); if(typeof renderLibrary==="function")renderLibrary(); if(typeof renderDrawerLists==="function")renderDrawerLists(); if(typeof updateFavBtn==="function")updateFavBtn(); if(typeof paintFav==="function")paintFav(); toast("השיר חזר למועדפים"); }); }
       else { favorites.unshift(opts.item); toast("נוסף למועדפים"); }
       if(typeof renderLibrary==="function") renderLibrary();
       if(typeof renderDrawerLists==="function") renderDrawerLists();
@@ -3412,8 +3412,8 @@ function openPlaylist(p){
       return m?{id:m[1],title:arabicToHebrew(it.title||""),sub:it.title||""}:null;
     }).filter(Boolean);
     if(!songs.length){ toast("הרשימה ריקה כרגע"); return; }
-    try{localStorage.setItem("shirarabic:playlist",JSON.stringify(songs));}catch(e){}
-    if(window.renderLibrary)renderLibrary();
+    playlist=songs.slice(0,100); queueIndex=0;
+    if(typeof renderLibrary==="function")renderLibrary();
     loadVideo(songs[0].id,songs[0].title,songs[0].sub);
     setLines([{ar:songs[0].sub,he:songs[0].title,t:null}]);
     fetchLyrics(songs[0].sub,{id:songs[0].id});
@@ -4665,7 +4665,7 @@ function addRecent(q){
 $("favBtn").addEventListener("click",function(){
   if(!currentVideo){ toast("בחר קודם שיר, ואז אפשר להוסיף אותו למועדפים"); return; }
   var i=favorites.findIndex(function(f){return f.id===currentVideo.id;});
-  if(i>=0){ favorites.splice(i,1); toast("הוסר מהמועדפים"); }
+  if(i>=0){ var removedFav=favorites[i],removedFavAt=i; favorites.splice(i,1); toast("הוסר מהמועדפים"); if(window.__undoBar)window.__undoBar("favorite",function(){ favorites.splice(Math.min(removedFavAt,favorites.length),0,removedFav); if(typeof renderLibrary==="function")renderLibrary(); if(typeof renderDrawerLists==="function")renderDrawerLists(); if(typeof updateFavBtn==="function")updateFavBtn(); if(typeof paintFav==="function")paintFav(); toast("השיר חזר למועדפים"); }); }
   else { favorites.unshift(currentVideo); toast("נוסף למועדפים — נמצא בספרייה שלי"); }
   renderDrawerLists();
 });
@@ -4809,7 +4809,7 @@ function renderLibrary(){
       buttons:[
         ["↑","הזז למעלה",function(){ if(i>0){ var t=playlist[i-1]; playlist[i-1]=playlist[i]; playlist[i]=t; if(queueIndex===i)queueIndex--; else if(queueIndex===i-1)queueIndex++; renderLibrary(); } }],
         ["↓","הזז למטה",function(){ if(i<playlist.length-1){ var t=playlist[i+1]; playlist[i+1]=playlist[i]; playlist[i]=t; if(queueIndex===i)queueIndex++; else if(queueIndex===i+1)queueIndex--; renderLibrary(); } }],
-        ["✕","הסר מהפלייליסט",function(){ playlist.splice(i,1); if(queueIndex===i)queueIndex=-1; else if(queueIndex>i)queueIndex--; renderLibrary(); toast("הוסר מהפלייליסט"); }]
+        ["✕","הסר מהפלייליסט",function(){ var removedSong=playlist[i],removedAt=i,prevQueue=queueIndex; playlist.splice(i,1); if(queueIndex===i)queueIndex=-1; else if(queueIndex>i)queueIndex--; renderLibrary(); toast("הוסר מהפלייליסט"); if(window.__undoBar)window.__undoBar("playlist",function(){ playlist.splice(Math.min(removedAt,playlist.length),0,removedSong); queueIndex=prevQueue; renderLibrary(); toast("השיר חזר לפלייליסט"); }); }]
       ]}));
   });
   var fl=$("favList"); fl.innerHTML="";
@@ -10633,6 +10633,96 @@ html,body{overflow-x:clip}
   window.addEventListener("scroll",ensureQuickTop,{passive:true});
   ensureQuickTop(); ensureResultsCount();
   setInterval(function(){ensureQuickTop();ensureResultsCount();},800);
+})();
+</script>
+
+<style id="renovation17Style">
+/* round 17: thin undo bar for removals (app parity), visible
+   remaining-results hint on load-more */
+.undo-bar{position:fixed;inset-inline:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:12px;max-width:520px;margin-inline:auto;padding:8px 14px;border-radius:14px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.96);color:var(--reno-ink,#eef3ef);box-shadow:0 10px 28px rgba(0,0,0,.4);font-weight:700}
+.undo-bar[hidden]{display:none!important}
+.undo-bar .undo-msg{flex:1;min-width:0;overflow-wrap:anywhere}
+.undo-bar button{min-height:44px;min-width:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--reno-gold,#c9a24b);color:#141005;font:inherit;font-weight:900;cursor:pointer}
+.undo-bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.undo-bar{transition:none!important}}
+/* DESKTOP ONLY (min-width:901px): undo bar sits low and thin.
+   Android / phone widths (max-width:900px) are untouched. */
+@media(min-width:901px){
+  .undo-bar{bottom:24px;padding-block:6px}
+}
+</style>
+<script id="renovation17Script">
+(function(){
+  "use strict";
+  function undoLabel(kind){
+    if(kind==="playlist")return "הוסר מהפלייליסט";
+    if(kind==="favorite")return "הוסר מהמועדפים";
+    return "הוסר";
+  }
+  window.__undoLabel=undoLabel;
+  function undoDue(nowMs,shownMs,limitMs){
+    return Number(nowMs||0)-Number(shownMs||0)<Number(limitMs||6000);
+  }
+  window.__undoDue=undoDue;
+  var timer=0,pending=null;
+  function hide(){
+    var bar=document.getElementById("undoBar");
+    if(bar)bar.hidden=true;
+    pending=null;
+    if(timer){clearTimeout(timer);timer=0;}
+  }
+  function ensureBar(){
+    var bar=document.getElementById("undoBar");
+    if(bar)return bar;
+    bar=document.createElement("div");
+    bar.id="undoBar"; bar.className="undo-bar"; bar.hidden=true;
+    bar.setAttribute("role","status");
+    var msg=document.createElement("span");
+    msg.className="undo-msg"; msg.id="undoMsg";
+    var btn=document.createElement("button");
+    btn.type="button"; btn.id="undoBtn"; btn.textContent="בטל";
+    btn.setAttribute("aria-label","בטל את ההסרה והחזר את השיר");
+    btn.addEventListener("click",function(){
+      var fn=pending; hide();
+      if(typeof fn==="function")fn();
+    });
+    bar.appendChild(msg); bar.appendChild(btn);
+    document.body.appendChild(bar);
+    return bar;
+  }
+  window.__undoBar=function(kind,restore){
+    if(typeof restore!=="function")return;
+    var bar=ensureBar();
+    document.getElementById("undoMsg").textContent=undoLabel(kind);
+    pending=restore;
+    bar.hidden=false;
+    if(timer)clearTimeout(timer);
+    timer=setTimeout(hide,6000);
+  };
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape")hide();
+  });
+  /* load-more says how many are left, not only shown/total */
+  function remainingLabel(shown,total){
+    shown=Number(shown||0); total=Number(total||0);
+    var left=Math.max(0,total-shown);
+    if(!total)return "";
+    if(!left)return "אלה כל התוצאות · "+total;
+    return "הצג עוד תוצאות · נשארו "+left+" מתוך "+total;
+  }
+  window.__remainingLabel=remainingLabel;
+  function polishLoadMore(){
+    var b=document.getElementById("loadMoreResults");
+    if(!b||b.disabled)return;
+    var m=String(b.textContent||"").match(/(\d+)\s*מתוך\s*(\d+)/);
+    if(!m)return;
+    var label=remainingLabel(Number(m[1]),Number(m[2]));
+    if(label&&b.textContent!==label)b.textContent=label;
+    b.setAttribute("aria-label",label+" — טעינת תוצאות נוספות");
+  }
+  window.__polishLoadMore=polishLoadMore;
+  ensureBar(); polishLoadMore();
+  setInterval(polishLoadMore,800);
 })();
 </script>
 </body>
