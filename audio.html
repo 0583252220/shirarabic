@@ -1421,6 +1421,7 @@ body{background:var(--reno-bg)!important;color:var(--reno-ink)}
 .chips,.mood-row{display:flex;gap:7px;flex-wrap:wrap;overflow-x:auto;padding:6px 0;scrollbar-width:none}
 .chips button,.mood-row button,.filter-chip{min-height:40px;border-radius:999px!important;padding:7px 13px!important;font-size:.92rem!important;white-space:nowrap}
 .filter-chip.active{background:var(--reno-gold)!important;color:#17130a!important;font-weight:800}
+.sort-label{align-self:center;font-size:.88rem;font-weight:700;opacity:.85;padding-inline-start:6px;white-space:nowrap}
 .home-artists,.artists-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:14px 10px!important}
 .home-artists button,.artists-grid button{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 2px!important;color:var(--reno-ink)!important;text-align:center}
 .home-artists img,.artists-grid img,.home-artists .avatar,.artists-grid .avatar{width:72px!important;height:72px!important;border-radius:50%!important;object-fit:cover;margin-inline:auto;display:block;border:2px solid var(--reno-line)}
@@ -3345,9 +3346,28 @@ var RESULT_FILTERS = [
   {id:"lyrics", label:"עם מילים", test:function(p){ return /كلمات|lyrics|مع الكلمات/i.test(p.title); }},
   {id:"short", label:"עד 10 דק׳", test:function(p){ return p.duration && p.duration <= 600; }}
 ];
+var RESULT_SORTS = [
+  {id:"rel", label:"הכי מתאים"},
+  {id:"views", label:"הכי נשמע"},
+  {id:"short", label:"קצר קודם"},
+  {id:"long", label:"ארוך קודם"},
+  {id:"az", label:"א־ת"}
+];
+function savedResultSort(){
+  try{ var s = localStorage.getItem("shirarabic-result-sort");
+    return RESULT_SORTS.some(function(x){ return x.id === s; }) ? s : "rel";
+  }catch(e){ return "rel"; }
+}
 function filteredResults(state){
   var f = RESULT_FILTERS.filter(function(x){ return x.id === (state.filter || "all"); })[0] || RESULT_FILTERS[0];
-  return state.results.filter(f.test);
+  var list = state.results.filter(f.test);
+  var sort = state.sort || savedResultSort();
+  if(sort === "views") list = list.slice().sort(function(a,b){ return (b.views||0) - (a.views||0); });
+  else if(sort === "short") list = list.slice().sort(function(a,b){ return (a.duration||1e9) - (b.duration||1e9); });
+  else if(sort === "long") list = list.slice().sort(function(a,b){ return (b.duration||0) - (a.duration||0); });
+  else if(sort === "az") list = list.slice().sort(function(a,b){
+    return arabicToHebrew(a.title).localeCompare(arabicToHebrew(b.title), "he"); });
+  return list;
 }
 function renderResultFilters(state){
   var wrap = $("resultFilters"); if(!wrap) return;
@@ -3358,9 +3378,28 @@ function renderResultFilters(state){
     var b = document.createElement("button"); b.type="button";
     b.className = "filter-chip" + ((state.filter||"all")===f.id ? " active" : "");
     b.textContent = f.label + " · " + n;
+    b.setAttribute("aria-pressed", (state.filter||"all")===f.id ? "true" : "false");
     b.addEventListener("click", function(){ state.filter = f.id; state.shown = 15; renderLiveResults(state); });
     wrap.appendChild(b);
   });
+  if(state.results.length > 1){
+    var lab = document.createElement("span"); lab.className = "sort-label";
+    lab.textContent = "מיון:"; wrap.appendChild(lab);
+    var cur = state.sort || savedResultSort();
+    RESULT_SORTS.forEach(function(s){
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "filter-chip sort-chip" + (cur === s.id ? " active" : "");
+      b.textContent = (cur === s.id ? "✓ " : "") + s.label;
+      b.setAttribute("aria-pressed", cur === s.id ? "true" : "false");
+      b.setAttribute("aria-label", "מיון תוצאות: " + s.label);
+      b.addEventListener("click", function(){
+        state.sort = s.id; state.shown = 15;
+        try{ localStorage.setItem("shirarabic-result-sort", s.id); }catch(e){}
+        renderLiveResults(state);
+      });
+      wrap.appendChild(b);
+    });
+  }
 }
 function renderLiveResults(state){
   if(state.seq !== liveSeq) return;
