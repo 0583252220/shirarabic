@@ -1420,6 +1420,12 @@ body{background:var(--reno-bg)!important;color:var(--reno-ink)}
 .chips button,.mood-row button,.filter-chip{min-height:40px;border-radius:999px!important;padding:7px 13px!important;font-size:.92rem!important;white-space:nowrap}
 .filter-chip.active{background:var(--reno-gold)!important;color:#17130a!important;font-weight:800}
 .sort-label{align-self:center;font-size:.88rem;font-weight:700;opacity:.85;padding-inline-start:6px;white-space:nowrap}
+.result-filters{flex-wrap:wrap!important;overflow-x:visible!important;align-items:center}
+.result-text-filter{flex:1 1 150px;max-width:230px;min-height:40px;border-radius:999px;border:1px solid var(--reno-line);background:var(--reno-panel);color:var(--reno-ink);padding:7px 13px;font-size:.92rem}
+.result-text-filter::placeholder{color:var(--reno-muted)}
+.result-text-filter:focus-visible{outline:2px solid var(--reno-gold);outline-offset:2px}
+.filter-chip.play-all-chip{background:var(--reno-teal,#1d7a6e)!important;color:#fff!important;border-color:transparent!important;font-weight:800}
+.filter-chip:disabled{opacity:.45}
 .home-artists,.artists-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:14px 10px!important}
 .home-artists button,.artists-grid button{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 2px!important;color:var(--reno-ink)!important;text-align:center}
 .home-artists img,.artists-grid img,.home-artists .avatar,.artists-grid .avatar{width:72px!important;height:72px!important;border-radius:50%!important;object-fit:cover;margin-inline:auto;display:block;border:2px solid var(--reno-line)}
@@ -3356,9 +3362,39 @@ function savedResultSort(){
     return RESULT_SORTS.some(function(x){ return x.id === s; }) ? s : "rel";
   }catch(e){ return "rel"; }
 }
+function resultTextNorm(t){
+  return String(t||"").toLowerCase()
+    .replace(/[\u0591-\u05C7\u064B-\u0652\u0640]/g,"")
+    .replace(/[׳'’]/g,"").replace(/\s+/g," ").trim();
+}
+function resultMatchesText(p, q){
+  if(!q) return true;
+  var hay = resultTextNorm(p.title + " " + arabicToHebrew(p.title) + " " + (p.sub||""));
+  return q.split(" ").every(function(w){ return !w || hay.indexOf(w) >= 0; });
+}
+function playAllResults(state, shuffle){
+  var seen = {}, songs = [];
+  filteredResults(state).forEach(function(p){
+    if(p.kind === "playlist" || !p.id || seen[p.id]) return;
+    seen[p.id] = 1;
+    songs.push({id:p.id, title:arabicToHebrew(p.title), sub:p.title});
+  });
+  if(!songs.length){ toast("אין שירים לנגן בסינון הזה — נקה את החיפוש בתוצאות"); return; }
+  if(shuffle){
+    for(var i=songs.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=songs[i]; songs[i]=songs[j]; songs[j]=t; }
+  }
+  playlist = songs.slice(0,100); queueIndex = 0;
+  if(typeof renderLibrary === "function") renderLibrary();
+  window.__fromPlaylist = true;
+  loadVideo(playlist[0].id, playlist[0].title, playlist[0].sub);
+  setLines([{ar:playlist[0].sub, he:playlist[0].title, t:null}]);
+  fetchLyrics(playlist[0].sub, {id:playlist[0].id});
+  toast((shuffle ? "ערבוב ונגינה" : "מנגן את כל התוצאות") + " · " + playlist.length + " שירים בתור, הראשון מתנגן");
+}
 function filteredResults(state){
   var f = RESULT_FILTERS.filter(function(x){ return x.id === (state.filter || "all"); })[0] || RESULT_FILTERS[0];
-  var list = state.results.filter(f.test);
+  var q = resultTextNorm(state.text || "");
+  var list = state.results.filter(f.test).filter(function(p){ return resultMatchesText(p, q); });
   var sort = state.sort || savedResultSort();
   if(sort === "views") list = list.slice().sort(function(a,b){ return (b.views||0) - (a.views||0); });
   else if(sort === "short") list = list.slice().sort(function(a,b){ return (a.duration||1e9) - (b.duration||1e9); });
@@ -3397,6 +3433,36 @@ function renderResultFilters(state){
       });
       wrap.appendChild(b);
     });
+    var inp = document.createElement("input");
+    inp.type = "search"; inp.className = "result-text-filter"; inp.id = "resultTextFilter";
+    inp.placeholder = "חפש בתוצאות…";
+    inp.setAttribute("aria-label", "חיפוש בתוך התוצאות, בעברית או בערבית");
+    inp.value = state.text || "";
+    inp.addEventListener("input", function(){
+      state.text = inp.value; state.shown = 15;
+      var pos = inp.selectionStart;
+      renderLiveResults(state);
+      var again = $("resultTextFilter");
+      if(again){ again.focus(); try{ again.setSelectionRange(pos, pos); }catch(e){} }
+    });
+    wrap.appendChild(inp);
+    if(state.text){
+      var clr = document.createElement("button"); clr.type = "button";
+      clr.className = "filter-chip"; clr.textContent = "✕ נקה";
+      clr.setAttribute("aria-label", "נקה את החיפוש בתוך התוצאות");
+      clr.addEventListener("click", function(){ state.text = ""; state.shown = 15; renderLiveResults(state); });
+      wrap.appendChild(clr);
+    }
+    var songCount = filteredResults(state).filter(function(p){ return p.kind !== "playlist"; }).length;
+    [["▶ נגן הכל · " + songCount, false, "נגן את כל השירים שבתוצאות לפי הסדר"],
+     ["ערבב ונגן", true, "ערבב את שירי התוצאות ונגן"]].forEach(function(cfg){
+      var pb = document.createElement("button"); pb.type = "button";
+      pb.className = "filter-chip play-all-chip"; pb.textContent = cfg[0];
+      pb.disabled = !songCount;
+      pb.setAttribute("aria-label", cfg[2] + " (" + songCount + " שירים)");
+      pb.addEventListener("click", function(){ playAllResults(state, cfg[1]); });
+      wrap.appendChild(pb);
+    });
   }
 }
 function renderLiveResults(state){
@@ -3409,7 +3475,7 @@ function renderLiveResults(state){
   box.innerHTML = "";
   if(state.results.length && !list.length){
     var empty = document.createElement("div"); empty.className="results-empty";
-    empty.textContent = "אין תוצאות בסינון הזה — נסה ״הכל״ או ״הצג עוד״.";
+    empty.textContent = state.text ? "אין תוצאות ל״" + state.text + "״ בתוך התוצאות — נקה את החיפוש בתוצאות כדי לראות את כולן." : "אין תוצאות בסינון הזה — נסה ״הכל״ או ״הצג עוד״.";
     box.appendChild(empty);
   }
   list.slice(0, state.shown).forEach(function(p){
@@ -11025,6 +11091,130 @@ html,body{overflow-x:clip}
   }
   window.__paintLoopChip=paint;
   paint(); setInterval(paint,800);
+})();
+</script>
+
+<style id="renovation23Style">
+/* round 23: search inside the song + tap a word (app parity), thin and clear */
+.song-search{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px;max-width:100%}
+.song-search input{flex:1 1 170px;min-width:0;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:var(--reno-panel,rgba(11,16,15,.92));color:var(--reno-ink,#eef3ef);font:inherit;font-size:.95rem}
+.song-search input::placeholder{color:var(--reno-ink,#eef3ef);opacity:.65}
+.song-search button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:normal}
+.song-search button:disabled{opacity:.45;cursor:default}
+.song-search .ss-status{flex:1 1 100%;font-size:.9rem;font-weight:700;color:var(--reno-ink,#eef3ef);opacity:.9;min-height:1.2em}
+.lyrics .line.line-match{outline:2px solid var(--gold2,#d9b45c);outline-offset:-2px}
+.word-chip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px auto 0;max-width:100%}
+.word-chip[hidden]{display:none!important}
+.word-chip .wc-word{font-weight:800;font-size:1rem;padding:4px 10px}
+.word-chip button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:normal}
+#subHe .kw{cursor:pointer}
+@media(min-width:901px){.song-search input,.song-search button,.word-chip button{min-height:36px;font-size:.88rem}.song-search{max-width:760px;margin-inline:auto}}
+</style>
+<script id="renovation23Script">
+(function(){
+  "use strict";
+  function songSearchNorm(t){
+    return String(t||"").toLowerCase()
+      .replace(/[\u0591-\u05C7\u064B-\u0652\u0670\u0640]/g,"")
+      .replace(/[׳'’]/g,"").replace(/\s+/g," ").trim();
+  }
+  function songSearchHits(arr,q,arQ){
+    var nq=songSearchNorm(q), na=songSearchNorm(arQ);
+    if(!nq&&!na)return [];
+    var hits=[];
+    (arr||[]).forEach(function(L,i){
+      var he=songSearchNorm(L&&L.he), ar=songSearchNorm(L&&L.ar);
+      if((nq&&(he.indexOf(nq)>=0||ar.indexOf(nq)>=0))||(na&&ar.indexOf(na)>=0))hits.push(i);
+    });
+    return hits;
+  }
+  function songSearchLabel(count,pos,lineNo){
+    if(!count)return "לא נמצאה שורה כזו בשיר — נסה מילה אחרת, בעברית או בערבית";
+    return "נמצאו "+count+" שורות · עכשיו בשורה "+lineNo+" ("+(pos+1)+" מתוך "+count+") · לחץ שוב לקפוץ לבאה";
+  }
+  window.__songSearchNorm=songSearchNorm;
+  window.__songSearchHits=songSearchHits;
+  window.__songSearchLabel=songSearchLabel;
+  var lyrics=document.getElementById("lyrics");
+  if(!lyrics||document.getElementById("songSearch"))return;
+  var bar=document.createElement("div");
+  bar.className="song-search"; bar.id="songSearch";
+  bar.innerHTML='<input type="search" id="songSearchInput" placeholder="חפש בתוך השיר…" aria-label="חיפוש בתוך השיר, בעברית או בערבית">'+
+    '<button type="button" id="songSearchNext" disabled>קפוץ לשורה הבאה</button>'+
+    '<button type="button" id="songSearchClear" aria-label="נקה את החיפוש בתוך השיר">✕ נקה</button>'+
+    '<span class="ss-status" id="songSearchStatus" role="status" aria-live="polite"></span>';
+  lyrics.parentNode.insertBefore(bar,lyrics);
+  var inp=document.getElementById("songSearchInput"),
+      next=document.getElementById("songSearchNext"),
+      clear=document.getElementById("songSearchClear"),
+      status=document.getElementById("songSearchStatus");
+  var hits=[],pos=-1;
+  function paint(){
+    var kids=lyrics.children;
+    for(var i=0;i<kids.length;i++)kids[i].classList.toggle("line-match",hits.indexOf(i)>=0);
+    next.disabled=!hits.length;
+    if(!inp.value.trim()){status.textContent="";return;}
+    if(!hits.length){status.textContent=songSearchLabel(0,-1,0);return;}
+    status.textContent=pos>=0?songSearchLabel(hits.length,pos,hits[pos]+1)
+      :"נמצאו "+hits.length+" שורות · לחץ ״קפוץ לשורה הבאה״";
+  }
+  function recompute(){
+    var q=inp.value.trim();
+    var arQ="";
+    try{ if(q&&typeof hebrewToArabic==="function"&&/[\u0590-\u05FF]/.test(q))arQ=hebrewToArabic(q); }catch(e){}
+    hits=songSearchHits(window.lines||[],q,arQ); pos=-1; paint();
+  }
+  function jump(){
+    if(!hits.length)return;
+    pos=(pos+1)%hits.length;
+    var target=hits[pos], kid=lyrics.children[target];
+    if(kid)kid.click();
+    paint();
+  }
+  inp.addEventListener("input",recompute);
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){e.preventDefault();jump();} });
+  next.addEventListener("click",jump);
+  clear.addEventListener("click",function(){ inp.value=""; hits=[]; pos=-1; paint(); inp.focus(); });
+  /* lines change when a new song loads: keep the search honest */
+  var lastLen=-1,lastFirst="";
+  setInterval(function(){
+    var arr=window.lines||[];
+    var first=arr.length?String(arr[0].ar||arr[0].he||""):"";
+    if(arr.length!==lastLen||first!==lastFirst){ lastLen=arr.length; lastFirst=first; if(inp.value.trim())recompute(); else paint(); }
+  },900);
+  /* tap a word in the running transliteration: search it / save it */
+  var sub=document.getElementById("subtitle"), subHe=document.getElementById("subHe");
+  if(sub&&subHe&&!document.getElementById("wordChip")){
+    var chip=document.createElement("div");
+    chip.className="word-chip"; chip.id="wordChip"; chip.hidden=true;
+    chip.innerHTML='<span class="wc-word" id="wordChipWord"></span>'+
+      '<button type="button" id="wordChipSearch">חפש מילה זו בשיר</button>'+
+      '<button type="button" id="wordChipSave">שמור מילה</button>'+
+      '<button type="button" id="wordChipClose" aria-label="סגור">✕</button>';
+    sub.appendChild(chip);
+    var word="";
+    subHe.addEventListener("click",function(e){
+      var kw=e.target&&e.target.closest?e.target.closest(".kw"):null;
+      if(!kw)return;
+      word=kw.textContent.trim(); if(!word)return;
+      document.getElementById("wordChipWord").textContent=word;
+      chip.hidden=false;
+    });
+    document.getElementById("wordChipClose").addEventListener("click",function(){ chip.hidden=true; });
+    document.getElementById("wordChipSearch").addEventListener("click",function(){
+      inp.value=word.replace(/[\u0591-\u05C7]/g,""); recompute(); jump();
+      bar.scrollIntoView({block:"center",behavior:"smooth"});
+    });
+    document.getElementById("wordChipSave").addEventListener("click",function(){
+      try{
+        var saved=JSON.parse(localStorage.getItem("myWords")||"[]");
+        if(saved.indexOf(word)<0)saved.push(word);
+        localStorage.setItem("myWords",JSON.stringify(saved.slice(-200)));
+      }catch(e){}
+      if(typeof toast==="function")toast("המילה נשמרה: "+word);
+      chip.hidden=true;
+    });
+  }
 })();
 </script>
 </body>
