@@ -171,6 +171,41 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(filterMarks(marks,'','').length,3,'marks no filter keeps all');
 }
 
+
+// renovation 5: mic calibration from device sound, bookmarks grouped
+// by song, artist page from catalog results
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation5Script')&&s.includes('renovation5Style'),f+': renovation5 present');
+  assert(s.includes('echoCancellation:false')&&s.includes('noiseSuppression:false')&&s.includes('autoGainControl:false'),f+': raw mic capture hears device sound');
+  assert(s.includes('לא צריך לשיר יחד')&&s.includes('הקול שיוצא מהמכשיר'),f+': mic calibration without singing along');
+  assert(!s.includes('שר יחד'),f+': no sing-along instruction left');
+  assert(s.includes('__groupMarks')&&s.includes('marks-group')&&s.includes('שורות מסומנות'),f+': bookmarks grouped by song');
+  assert(s.includes('__ensureCatalogArtist')&&s.includes('catalog-artist')&&s.includes('דף זמר: '),f+': artist page from catalog');
+  assert(s.includes('#catResults .result-card')&&s.includes('#catalog .card'),f+': catalog grid and catalog search results covered');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  eval(section('function groupMarks','window.__groupMarks'));
+  const marks=[
+    {songId:'a',idx:1,title:'אינתה עומרי',sub:'אום כולתום'},
+    {songId:'b',idx:0,title:'נסם עלינא',sub:'פיירוז'},
+    {songId:'a',idx:4,title:'אינתה עומרי',sub:'אום כולתום'},
+  ];
+  const groups=groupMarks(marks);
+  assert.strictEqual(groups.length,2,'marks grouped into two songs');
+  assert.strictEqual(groups[0].marks.length,2,'first song keeps both marks');
+  assert.strictEqual(groups[1].title,'נסם עלינא','second group title');
+  eval(section('function artistFromCatalogTitle','window.__artistFromCatalogTitle'));
+  assert.strictEqual(artistFromCatalogTitle('חכאית גרמי — פריד אלאטרש'),'פריד אלאטרש','catalog title gives artist');
+  assert.strictEqual(artistFromCatalogTitle('אינתה עומרי'),'','no artist separator gives empty');
+}
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
