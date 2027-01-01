@@ -565,3 +565,45 @@ assert(!sw.includes('icon-192')&&!sw.includes('icon-512'),'sw core loads no imag
 assert(sw.includes('skipWaiting')&&sw.includes('controllerchange')===false,'sw updates without reinstall');
 
 console.log('all ui-wiring cases passed');
+
+// renovation 13: all-songs jump by artist, artist page with full name
+// from the playlist, peak reset from the peak text
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation13Script')&&s.includes('renovation13Style'),f+': renovation13 present');
+  assert(s.includes('allArtistJump')&&s.includes('מעבר מהיר בין זמרים בכל השירים')&&s.includes('__allArtistGroups'),f+': all songs jump by artist');
+  assert(s.includes('playlist-artist')&&s.includes('מהפלייליסט')&&s.includes('__playlistArtistName'),f+': artist page with full name from playlist');
+  assert(s.includes('__peakTextResetDue')&&s.includes('data-peak-text')&&s.includes('לחיצה על טקסט השיא גם מאפסת את השיא'),f+': peak reset from peak text');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  global.window.__marksArtistName=(title,sub)=>{
+    if(sub)return sub;
+    const parts=String(title||'').split(' — ');
+    return parts.length>1?parts[parts.length-1].trim():'';
+  };
+  eval(section('function allArtistGroups','window.__allArtistLabel'));
+  const groups=allArtistGroups([
+    {artist:'פיירוז'},{artist:'אום כולתום'},{artist:'פיירוז'},{artist:''},
+  ]);
+  assert.strictEqual(groups.length,2,'all songs groups by artist');
+  assert.strictEqual(groups[0].count,2,'all songs artist count');
+  assert.strictEqual(groups[1].firstPos,1,'all songs artist first position');
+  assert.strictEqual(allArtistLabel(groups[0]),'פיירוז · 2 שירים','all songs artist label plural');
+  assert.strictEqual(allArtistLabel(groups[1]),'אום כולתום · שיר אחד','all songs artist label singular');
+  eval(section('function playlistArtistName','window.__playlistArtistName'));
+  assert.strictEqual(playlistArtistName('נסם עלינא אלהווא','פיירוז'),'פיירוז','playlist full artist name');
+  assert.strictEqual(playlistArtistName('חכאית גרמי — פריד אלאטרש',''),'פריד אלאטרש','playlist artist after dash');
+  assert.strictEqual(playlistArtistName('שיר בלי זמר',''),'', 'playlist without artist gets no button');
+  eval(section('function peakTextResetDue','window.__peakTextResetDue'));
+  assert.strictEqual(peakTextResetDue('click'),true,'clicking peak text resets');
+  assert.strictEqual(peakTextResetDue('keydown','Enter'),true,'Enter on peak text resets');
+  assert.strictEqual(peakTextResetDue('keydown',' '),true,'Space on peak text resets');
+  assert.strictEqual(peakTextResetDue('keydown','a'),false,'other keys do not reset peak from text');
+  assert.strictEqual(peakTextResetDue('pointerdown'),false,'pointerdown alone does not reset peak from text');
+}
