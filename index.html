@@ -1400,6 +1400,10 @@ h2{font-weight:700}
 <style id="renovationStyle">
 /* שיפוץ: קטן, דק, נקי, נגיש — למוזיקאים */
 :root{--reno-bg:#0b100f;--reno-panel:#121a18;--reno-line:#26332f;--reno-ink:#f2efe6;--reno-muted:#b8beb4;--reno-gold:#d9b45c}
+:root,html[data-theme="light"],html[data-theme="dark"]{--bg:#0b100f;--bg2:#0e2725;--card:#121a18;--ink:#f2efe6;--muted:#b8beb4;--line:#26332f}
+.btn.ghost.small{min-height:44px;padding:6px 12px;border-radius:999px;background:var(--reno-panel)!important;border:1px solid var(--reno-line)!important;color:var(--reno-ink)!important;font-size:.9rem;box-shadow:none}
+.reco-card,.continue-card{background:var(--reno-panel)!important;border:1px solid var(--reno-line)!important;color:var(--reno-ink)!important;border-radius:14px!important;padding:8px!important;box-shadow:none!important}
+.reco-card .cover{border-radius:10px!important}
 html{scroll-behavior:smooth}
 body{background:var(--reno-bg)!important;color:var(--reno-ink)}
 .topbar{min-height:52px!important;padding:6px 12px!important;background:rgba(11,16,15,.96)!important;border-bottom:1px solid var(--reno-line);backdrop-filter:blur(10px)}
