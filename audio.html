@@ -9824,6 +9824,212 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
   },800);
 })();
 </script>
+
+<style id="renovation12Style">
+/* desktop: slim sidebar, content never clipped under it */
+html,body{overflow-x:clip}
+.fav-artist-jump{margin:10px 0}
+.fav-artist-jump[hidden]{display:none}
+.fav-artist-jump-label{font-weight:800;margin:0 0 7px;color:var(--reno-ink,#eef3ef)}
+.fav-artist-jump-row{display:flex;gap:8px;flex-wrap:wrap;padding:2px 2px 8px}
+.fav-artist-chip{flex:0 1 auto;max-width:100%;min-height:44px;border-radius:999px;border:1px solid var(--reno-line,#33514a);background:transparent;color:var(--reno-ink,#eef3ef);font:inherit;font-weight:700;cursor:pointer;padding:7px 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-artist-chip:focus-visible,.recent-artist:focus-visible,#syncMicMeterPeak:focus-visible{outline:3px solid var(--reno-gold,#c9a24b);outline-offset:2px}
+.recent-artist{flex:0 0 auto}
+#syncMicMeterPeak{pointer-events:auto!important;cursor:pointer;width:14px;margin-inline-start:-5px;background:linear-gradient(to left,transparent 5px,var(--reno-ink,#eef3ef) 5px,var(--reno-ink,#eef3ef) 9px,transparent 9px);box-shadow:none}
+@media(min-width:901px){
+  body{padding-inline-start:236px!important}
+  .drawer{width:236px!important;padding:16px 12px 28px!important}
+  .drawer .brand{font-size:1.15rem!important}
+  .drawer .brand .ar{font-size:1.5rem!important}
+  .drawer .sub{font-size:.86rem!important;line-height:1.45!important;padding:0 6px!important}
+  .drawer h3.group{margin:16px 6px 6px!important;font-size:.8rem!important}
+  .drawer nav button,.drawer .listbtn{min-height:44px!important;padding:9px 12px!important;border-radius:11px!important;font-size:.95rem}
+  .drawer summary{min-height:44px!important;padding:9px 12px!important}
+  .wrap{max-width:1040px!important;padding-inline:20px!important;box-sizing:border-box}
+  .screen{max-width:1040px!important;padding:20px 4px 48px!important;box-sizing:border-box}
+  .hero{overflow:visible!important;padding:18px 0 8px!important}
+  .hero h1{font-size:clamp(1.8rem,3vw,2.4rem)!important;max-width:none!important;overflow-wrap:anywhere}
+  .hero .lead{max-width:68ch!important;font-size:.98rem!important}
+  .searchbar{flex-wrap:nowrap!important}
+  .searchbar #q{min-width:0;min-height:48px!important;font-size:1rem!important}
+  .searchbar .btn{min-height:48px!important;padding-inline:14px!important;font-size:.95rem;white-space:nowrap}
+  .chips,.mood-row{flex-wrap:wrap!important;overflow:visible!important}
+  .chips button,.mood-row button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .miniplayer{inset-inline-start:252px!important}
+  .mini-popup{inset-inline-start:252px!important}
+  .wa-fab{width:48px!important;height:48px!important;bottom:24px!important;inset-inline-end:16px!important}
+}
+@media(min-width:901px) and (max-width:1100px){
+  body{padding-inline-start:208px!important}
+  .drawer{width:208px!important}
+  .miniplayer{inset-inline-start:224px!important}
+  .mini-popup{inset-inline-start:224px!important}
+}
+</style>
+<script id="renovation12Script">
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+  function rowArtist(row){
+    var titleEl=row.querySelector(".lib-text b")||row.querySelector("b");
+    var subEl=row.querySelector(".lib-text small")||row.querySelector("small");
+    var title=titleEl?titleEl.textContent:"",sub=subEl?subEl.textContent:"";
+    if(typeof window.__marksArtistName==="function")
+      return window.__marksArtistName(title,sub);
+    return String(sub||"").trim();
+  }
+
+  /* ===== quick jump between artists inside the favorites ===== */
+  function favArtistGroups(items){
+    var groups=[],byArtist={};
+    (items||[]).forEach(function(item,pos){
+      var artist=typeof item==="string"?item:(item&&item.artist)||"";
+      artist=String(artist||"").trim();
+      if(!artist)return;
+      if(!byArtist[artist]){
+        byArtist[artist]={artist:artist,count:0,firstPos:pos};
+        groups.push(byArtist[artist]);
+      }
+      byArtist[artist].count++;
+    });
+    return groups;
+  }
+  window.__favArtistGroups=favArtistGroups;
+  function favArtistLabel(g){
+    return g.artist+" · "+(g.count===1?"שיר אחד":g.count+" שירים");
+  }
+  window.__favArtistLabel=favArtistLabel;
+  function ensureFavArtistJump(){
+    var list=el("favList"); if(!list)return;
+    var rows=Array.prototype.filter.call(
+      list.querySelectorAll(".lib-item"),
+      function(row){return row.style.display!=="none";});
+    var groups=favArtistGroups(rows.map(function(row){
+      return {artist:rowArtist(row)};
+    }));
+    var bar=el("favArtistJump");
+    if(groups.length<2){
+      if(bar)bar.hidden=true;
+      return;
+    }
+    var sig=groups.map(function(g){
+      return g.artist+"|"+g.firstPos+"|"+g.count;
+    }).join("\n");
+    if(bar&&bar.getAttribute("data-sig")===sig){bar.hidden=false;return;}
+    if(!bar){
+      bar=document.createElement("div");
+      bar.className="fav-artist-jump"; bar.id="favArtistJump";
+      bar.innerHTML='<p class="fav-artist-jump-label">מעבר מהיר בין זמרים במועדפים</p>'+
+        '<div class="fav-artist-jump-row" role="group" aria-label="מעבר מהיר בין קבוצות מועדפים לפי זמר"></div>';
+      var letterBar=el("favListGroupJump");
+      if(letterBar)list.parentNode.insertBefore(bar,letterBar);
+      else list.parentNode.insertBefore(bar,list);
+    }
+    bar.setAttribute("data-sig",sig);
+    bar.hidden=false;
+    var row=bar.querySelector(".fav-artist-jump-row");
+    row.innerHTML="";
+    groups.forEach(function(g){
+      var b=document.createElement("button");
+      b.type="button"; b.className="fav-artist-chip";
+      b.textContent=favArtistLabel(g);
+      b.setAttribute("aria-label","עבור למועדפים של "+g.artist);
+      b.title=b.textContent;
+      b.addEventListener("click",function(){
+        var target=rows[g.firstPos];
+        if(!target)return;
+        target.setAttribute("tabindex","-1");
+        target.scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(function(){
+          var main=target.querySelector(".lib-main");
+          (main||target).focus({preventScroll:true});
+        },350);
+      });
+      row.appendChild(b);
+    });
+  }
+  window.__ensureFavArtistJump=ensureFavArtistJump;
+
+  /* ===== artist page with the full name from recently-added rows ===== */
+  function recentArtistName(title,sub){
+    if(typeof window.__marksArtistName==="function")
+      return window.__marksArtistName(title,sub);
+    return String(sub||"").trim();
+  }
+  window.__recentArtistName=recentArtistName;
+  function ensureRecentArtist(){
+    var list=el("recentList"); if(!list)return;
+    list.querySelectorAll(".lib-item").forEach(function(row){
+      var artist=rowArtist(row);
+      if(!artist)return;
+      var btn=row.querySelector(".recent-artist")||row.querySelector(".lib-artist");
+      if(!btn){
+        btn=document.createElement("button");
+        btn.type="button";
+        btn.addEventListener("click",function(){
+          var name=btn.getAttribute("data-artist");
+          if(name&&window.openArtistPage)window.openArtistPage(name);
+          else if(window.toast)toast("דף הזמר עוד נטען — נסה שוב בעוד רגע");
+        });
+        row.appendChild(btn);
+      }
+      btn.classList.add("lib-artist");
+      btn.classList.add("recent-artist");
+      btn.setAttribute("data-artist",artist);
+      btn.textContent="דף זמר: "+artist;
+      btn.setAttribute("aria-label",
+        "פתח דף זמר של "+artist+" מהנוספו־לאחרונה");
+      btn.title="דף זמר: "+artist;
+    });
+  }
+  window.__ensureRecentArtist=ensureRecentArtist;
+
+  /* ===== reset the mic meter peak by clicking the peak marker itself ===== */
+  function peakMarkerResetDue(eventType,key){
+    if(eventType==="click")return true;
+    return eventType==="keydown"&&(key==="Enter"||key===" "||key==="Spacebar");
+  }
+  window.__peakMarkerResetDue=peakMarkerResetDue;
+  function ensurePeakMarkerReset(){
+    var marker=el("syncMicMeterPeak");
+    if(!marker)return;
+    marker.removeAttribute("aria-hidden");
+    marker.setAttribute("role","button");
+    marker.setAttribute("tabindex","0");
+    marker.setAttribute("aria-label","אפס שיא מד העוצמה");
+    marker.title="לחיצה על סמן השיא מאפסת את השיא";
+    var hint=el("syncMicMeterHint");
+    if(hint&&hint.textContent.indexOf("סמן השיא עצמו")<0)
+      hint.textContent+=" לחיצה על סמן השיא עצמו גם מאפסת את השיא.";
+    if(marker.getAttribute("data-peak-marker")==="1")return;
+    marker.setAttribute("data-peak-marker","1");
+    var lastResetAt=0;
+    function resetPeak(e){
+      if(e){e.preventDefault();e.stopPropagation();}
+      var now=Date.now();
+      if(now-lastResetAt<600)return;
+      lastResetAt=now;
+      if(window.__resetMicPeak)window.__resetMicPeak();
+      if(window.toast)toast("שיא מד העוצמה אופס");
+      if(navigator.vibrate)navigator.vibrate(30);
+    }
+    marker.addEventListener("pointerdown",function(e){e.stopPropagation();});
+    marker.addEventListener("pointerup",function(e){e.stopPropagation();});
+    marker.addEventListener("click",function(e){
+      if(peakMarkerResetDue("click"))resetPeak(e);
+    });
+    marker.addEventListener("keydown",function(e){
+      if(peakMarkerResetDue("keydown",e.key))resetPeak(e);
+    });
+  }
+  window.__ensurePeakMarkerReset=ensurePeakMarkerReset;
+
+  ensureFavArtistJump(); ensureRecentArtist(); ensurePeakMarkerReset();
+  setInterval(function(){
+    ensureFavArtistJump(); ensureRecentArtist(); ensurePeakMarkerReset();
+  },800);
+})();
+</script>
 </body>
 
 </html>

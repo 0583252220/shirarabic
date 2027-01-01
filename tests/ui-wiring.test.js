@@ -504,6 +504,58 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(peakDoubleTapDue(1000,1000,450),false,'same instant is not a double tap');
 }
 
+// renovation 12: slim desktop layout with no clipping, quick jump
+// between favorites by artist, artist page with the full name from
+// recently-added rows, and mic peak reset from the peak marker itself
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation12Script')&&s.includes('renovation12Style'),f+': renovation12 present');
+  assert(s.includes('@media(min-width:901px)')&&s.includes('padding-inline-start:236px')&&s.includes('.drawer{width:236px'),f+': slim desktop sidebar');
+  assert(s.includes('overflow-x:clip')&&s.includes('.hero h1{font-size:clamp(1.8rem,3vw,2.4rem)')&&s.includes('max-width:none'),f+': desktop title never clipped');
+  assert(s.includes('.chips,.mood-row{flex-wrap:wrap!important;overflow:visible!important}'),f+': desktop chips wrap instead of clipping');
+  assert(s.includes('.searchbar{flex-wrap:nowrap!important}')&&s.includes('min-height:48px'),f+': thin desktop search');
+  assert(s.includes('favArtistJump')&&s.includes('מעבר מהיר בין זמרים במועדפים')&&s.includes('__favArtistGroups'),f+': favorites jump by artist');
+  assert(s.includes('fav-artist-chip')&&s.includes('עבור למועדפים של '),f+': favorite artist chips scroll to group');
+  assert(s.includes('recent-artist')&&s.includes('מהנוספו־לאחרונה')&&s.includes('__recentArtistName'),f+': artist page with full name from recently added');
+  assert(s.includes('__ensureRecentArtist')&&s.includes('"דף זמר: "+artist'),f+': recently-added button shows full artist name');
+  assert(s.includes('__peakMarkerResetDue')&&s.includes('data-peak-marker')&&s.includes('לחיצה על סמן השיא עצמו גם מאפסת את השיא'),f+': peak reset from the marker itself');
+  assert(s.includes('syncMicMeterPeak')&&s.includes('pointer-events:auto!important'),f+': peak marker is clickable');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  global.window.__marksArtistName=function(title,sub){
+    if(sub)return sub;
+    const parts=String(title||'').split(' — ');
+    return parts.length>1?parts[parts.length-1].trim():'';
+  };
+  eval(section('function favArtistGroups','window.__favArtistLabel'));
+  const groups=favArtistGroups([
+    {artist:'פיירוז'},{artist:'אום כולתום'},{artist:'פיירוז'},{artist:''},
+  ]);
+  assert.strictEqual(groups.length,2,'favorites grouped by artist');
+  assert.strictEqual(groups[0].artist,'פיירוז','first favorite artist');
+  assert.strictEqual(groups[0].count,2,'favorite artist song count');
+  assert.strictEqual(groups[0].firstPos,0,'favorite artist first position');
+  assert.strictEqual(groups[1].firstPos,1,'second favorite artist position');
+  assert.strictEqual(favArtistLabel(groups[0]),'פיירוז · 2 שירים','favorite artist label');
+  assert.strictEqual(favArtistLabel(groups[1]),'אום כולתום · שיר אחד','favorite artist singular label');
+  eval(section('function recentArtistName','window.__recentArtistName'));
+  assert.strictEqual(recentArtistName('נסם עלינא אלהווא','פיירוז'),'פיירוז','recently added full artist name');
+  assert.strictEqual(recentArtistName('חכאית גרמי — פריד אלאטרש',''),'פריד אלאטרש','recently added artist after dash');
+  assert.strictEqual(recentArtistName('שיר בלי זמר',''),'', 'recently added without artist gets no button');
+  eval(section('function peakMarkerResetDue','window.__peakMarkerResetDue'));
+  assert.strictEqual(peakMarkerResetDue('click'),true,'clicking peak marker resets');
+  assert.strictEqual(peakMarkerResetDue('keydown','Enter'),true,'Enter on peak marker resets');
+  assert.strictEqual(peakMarkerResetDue('keydown',' '),true,'Space on peak marker resets');
+  assert.strictEqual(peakMarkerResetDue('keydown','a'),false,'other keys do not reset peak');
+  assert.strictEqual(peakMarkerResetDue('pointerdown'),false,'pointerdown alone does not reset peak');
+}
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
