@@ -9634,6 +9634,196 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
   },800);
 })();
 </script>
+
+<style id="renovation11Style">
+.marks-artist-jump{margin:10px 0}
+.marks-artist-jump[hidden]{display:none}
+.marks-artist-jump-label{font-weight:800;margin:0 0 7px;color:var(--reno-ink,#eef3ef)}
+.marks-artist-jump-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.marks-artist-chip{flex:0 0 auto;max-width:78vw;min-height:44px;border-radius:999px;border:1px solid var(--reno-line,#33514a);background:transparent;color:var(--reno-ink,#eef3ef);font:inherit;font-weight:700;cursor:pointer;padding:7px 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marks-artist-chip:focus-visible,.top-artist:focus-visible{outline:3px solid var(--reno-gold,#c9a24b);outline-offset:2px}
+.top-artist{flex:0 0 auto}
+</style>
+<script id="renovation11Script">
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+
+  /* ===== quick jump between artists inside the bookmarks ===== */
+  function marksArtistName(title,sub){
+    var t=String(title||"").trim(),s=String(sub||"").trim();
+    if(typeof window.__libraryHistoryArtistName==="function"){
+      var a=window.__libraryHistoryArtistName(t,s);
+      if(a)return a;
+    }
+    if(typeof window.__libraryArtistName==="function"){
+      var b=window.__libraryArtistName(t,s);
+      if(b)return b;
+    }
+    return s;
+  }
+  window.__marksArtistName=marksArtistName;
+  function marksArtistGroups(marks){
+    var groups=[],byArtist={};
+    (marks||[]).forEach(function(m){
+      var artist=marksArtistName(m.title,m.sub);
+      if(!artist)return;
+      if(!byArtist[artist]){
+        byArtist[artist]={artist:artist,songs:{},songCount:0,count:0,
+          firstSongId:m.songId};
+        groups.push(byArtist[artist]);
+      }
+      var g=byArtist[artist];
+      if(!g.songs[m.songId]){g.songs[m.songId]=1;g.songCount++;}
+      g.count++;
+    });
+    return groups;
+  }
+  window.__marksArtistGroups=marksArtistGroups;
+  function marksArtistLabel(g){
+    var songs=g.songCount===1?"שיר אחד":g.songCount+" שירים";
+    var marks=g.count===1?"סימון אחד":g.count+" סימונים";
+    return g.artist+" · "+songs+" · "+marks;
+  }
+  window.__marksArtistLabel=marksArtistLabel;
+  var marksArtistSig="";
+  function ensureMarksArtistJump(){
+    var list=el("marksList");
+    if(!list||typeof window.__collectMarks!=="function")return;
+    var rows=list.querySelectorAll(".marks-row");
+    var marks=window.__collectMarks();
+    var bar=el("marksArtistJump");
+    if(rows.length!==marks.length){
+      if(bar)bar.hidden=true;
+      marksArtistSig="";
+      return;
+    }
+    var visible=marks.filter(function(m,i){return rows[i]&&!rows[i].hidden;});
+    var groups=marksArtistGroups(visible);
+    if(groups.length<2){
+      if(bar)bar.hidden=true;
+      marksArtistSig="";
+      return;
+    }
+    var sig=groups.map(function(g){
+      return g.artist+"|"+g.firstSongId+"|"+g.songCount+"|"+g.count;
+    }).join("\n");
+    if(bar&&sig===marksArtistSig){bar.hidden=false;return;}
+    marksArtistSig=sig;
+    if(!bar){
+      bar=document.createElement("div");
+      bar.className="marks-artist-jump"; bar.id="marksArtistJump";
+      bar.innerHTML='<p class="marks-artist-jump-label">מעבר מהיר בין זמרים בסימניות</p>'+
+        '<div class="marks-artist-jump-row" role="group" aria-label="מעבר מהיר בין קבוצות סימניות לפי זמר"></div>';
+      list.parentNode.insertBefore(bar,list);
+    }
+    bar.hidden=false;
+    var row=bar.querySelector(".marks-artist-jump-row");
+    row.innerHTML="";
+    groups.forEach(function(g){
+      var b=document.createElement("button");
+      b.type="button"; b.className="marks-artist-chip";
+      b.textContent=marksArtistLabel(g);
+      b.setAttribute("aria-label","עבור לסימניות של "+g.artist);
+      b.title=b.textContent;
+      b.addEventListener("click",function(){
+        var head=list.querySelector(
+          '.marks-group[data-song="'+g.firstSongId+'"]');
+        if(!head)return;
+        head.setAttribute("tabindex","-1");
+        head.scrollIntoView({behavior:"smooth",block:"start"});
+        setTimeout(function(){head.focus({preventScroll:true});},350);
+      });
+      row.appendChild(b);
+    });
+  }
+  window.__ensureMarksArtistJump=ensureMarksArtistJump;
+
+  /* ===== artist page with the full name from most-played rows ===== */
+  function topArtistName(title,sub){
+    return marksArtistName(title,sub);
+  }
+  window.__topArtistName=topArtistName;
+  function ensureTopArtist(){
+    var list=el("topList"); if(!list)return;
+    list.querySelectorAll(".lib-item").forEach(function(row){
+      var titleEl=row.querySelector(".lib-text b")||row.querySelector("b");
+      var subEl=row.querySelector(".lib-text small")||row.querySelector("small");
+      var artist=topArtistName(
+        titleEl?titleEl.textContent:"",subEl?subEl.textContent:"");
+      if(!artist)return;
+      var btn=row.querySelector(".top-artist")||row.querySelector(".lib-artist");
+      if(!btn){
+        btn=document.createElement("button");
+        btn.type="button";
+        btn.addEventListener("click",function(){
+          var name=btn.getAttribute("data-artist");
+          if(name&&window.openArtistPage)window.openArtistPage(name);
+          else if(window.toast)toast("דף הזמר עוד נטען — נסה שוב בעוד רגע");
+        });
+        row.appendChild(btn);
+      }
+      btn.classList.add("lib-artist");
+      btn.classList.add("top-artist");
+      btn.setAttribute("data-artist",artist);
+      btn.textContent="דף זמר: "+artist;
+      btn.setAttribute("aria-label",
+        "פתח דף זמר של "+artist+" מהכי־מושמעים");
+      btn.title="דף זמר: "+artist;
+    });
+  }
+  window.__ensureTopArtist=ensureTopArtist;
+
+  /* ===== reset the mic meter peak with a double click / double tap ===== */
+  function peakDoubleTapDue(lastMs,nowMs,windowMs){
+    var last=Number(lastMs)||0,now=Number(nowMs)||0;
+    var win=Number(windowMs)||450;
+    return last>0&&now>last&&now-last<=win;
+  }
+  window.__peakDoubleTapDue=peakDoubleTapDue;
+  function ensurePeakDoubleTap(){
+    var bar=el("syncMicMeterBar");
+    if(!bar)return;
+    bar.title="לחיצה ארוכה או לחיצה כפולה על המד מאפסת את השיא";
+    var hint=el("syncMicMeterHint");
+    if(hint&&hint.textContent.indexOf("לחיצה כפולה")<0)
+      hint.textContent+=" לחיצה כפולה על המד גם מאפסת את השיא.";
+    if(bar.getAttribute("data-peak-double-tap")==="1")return;
+    bar.setAttribute("data-peak-double-tap","1");
+    var downAt=0,lastTapAt=0,lastResetAt=0;
+    function resetPeak(){
+      var now=Date.now();
+      if(now-lastResetAt<600)return;
+      lastResetAt=now; lastTapAt=0;
+      if(window.__resetMicPeak)window.__resetMicPeak();
+      if(window.toast)toast("שיא מד העוצמה אופס");
+      if(navigator.vibrate)navigator.vibrate(30);
+    }
+    bar.addEventListener("pointerdown",function(){downAt=Date.now();});
+    bar.addEventListener("pointerup",function(){
+      var now=Date.now();
+      var held=downAt?now-downAt:0;
+      downAt=0;
+      if(held>=550){lastTapAt=0;return;}
+      if(peakDoubleTapDue(lastTapAt,now,450))resetPeak();
+      else lastTapAt=now;
+    });
+    bar.addEventListener("pointercancel",function(){
+      downAt=0; lastTapAt=0;
+    });
+    bar.addEventListener("dblclick",function(e){
+      e.preventDefault();
+      resetPeak();
+    });
+  }
+  window.__ensurePeakDoubleTap=ensurePeakDoubleTap;
+
+  ensureMarksArtistJump(); ensureTopArtist(); ensurePeakDoubleTap();
+  setInterval(function(){
+    ensureMarksArtistJump(); ensureTopArtist(); ensurePeakDoubleTap();
+  },800);
+})();
+</script>
 </body>
 
 </html>

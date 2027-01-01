@@ -452,6 +452,58 @@ for(const f of ['index.html','audio.html']){
 }
 
 
+
+// renovation 11: quick jump between bookmark groups by artist,
+// artist page with the full name from most-played rows, and mic
+// peak reset with a double click / double tap on the meter
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation11Script')&&s.includes('renovation11Style'),f+': renovation11 present');
+  assert(s.includes('marksArtistJump')&&s.includes('מעבר מהיר בין זמרים בסימניות')&&s.includes('__marksArtistGroups'),f+': bookmark jump by artist');
+  assert(s.includes('marks-artist-chip')&&s.includes('עבור לסימניות של '),f+': artist bookmark chips scroll to group');
+  assert(s.includes('top-artist')&&s.includes('מהכי־מושמעים')&&s.includes('__topArtistName'),f+': artist page with full name from most played');
+  assert(s.includes('__ensureTopArtist')&&s.includes('"דף זמר: "+artist'),f+': most-played button shows full artist name');
+  assert(s.includes('__peakDoubleTapDue')&&s.includes('data-peak-double-tap')&&s.includes('לחיצה כפולה על המד גם מאפסת את השיא'),f+': peak reset by double tap on meter');
+  assert(s.includes('dblclick')&&s.includes('pointerup'),f+': double click and double tap both wired');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  global.window.__libraryHistoryArtistName=function(title,sub){
+    if(sub)return sub;
+    const parts=String(title||'').split(' — ');
+    return parts.length>1?parts[parts.length-1].trim():'';
+  };
+  global.window.__libraryArtistName=function(title,sub){return sub||'';};
+  eval(section('function marksArtistName','window.__marksArtistLabel'));
+  const groups=marksArtistGroups([
+    {songId:'a',title:'אינתה עומרי',sub:'אום כולתום'},
+    {songId:'a',title:'אינתה עומרי',sub:'אום כולתום'},
+    {songId:'b',title:'נסם עלינא אלהווא',sub:'פיירוז'},
+    {songId:'c',title:'חכאית גרמי — פריד אלאטרש',sub:''},
+    {songId:'d',title:'שיר בלי זמר',sub:''},
+  ]);
+  assert.strictEqual(groups.length,3,'bookmarks grouped by artist');
+  assert.strictEqual(groups[0].artist,'אום כולתום','first bookmark artist');
+  assert.strictEqual(groups[0].songCount,1,'artist group song count');
+  assert.strictEqual(groups[0].count,2,'artist group mark count');
+  assert.strictEqual(groups[2].artist,'פריד אלאטרש','artist from title after dash');
+  assert.strictEqual(marksArtistLabel(groups[0]),'אום כולתום · שיר אחד · 2 סימונים','artist group label');
+  eval(section('function topArtistName','window.__topArtistName'));
+  assert.strictEqual(topArtistName('נסם עלינא אלהווא','פיירוז'),'פיירוז','most played full artist name');
+  assert.strictEqual(topArtistName('חכאית גרמי — פריד אלאטרש',''),'פריד אלאטרש','most played artist after dash');
+  assert.strictEqual(topArtistName('שיר בלי זמר',''),'', 'most played without artist gets no button');
+  eval(section('function peakDoubleTapDue','window.__peakDoubleTapDue'));
+  assert.strictEqual(peakDoubleTapDue(1000,1300,450),true,'double tap on meter is due');
+  assert.strictEqual(peakDoubleTapDue(1000,1600,450),false,'slow second tap does not reset peak');
+  assert.strictEqual(peakDoubleTapDue(0,1200,450),false,'first tap never resets peak');
+  assert.strictEqual(peakDoubleTapDue(1000,1000,450),false,'same instant is not a double tap');
+}
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
