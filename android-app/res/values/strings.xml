@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">נגן ותעתיק של שירים בערבית</string>
+    <string name="sc_daily">מיקס יומי</string>
+    <string name="sc_daily_long">נגן את המיקס היומי</string>
+    <string name="sc_search">חיפוש</string>
+    <string name="sc_search_long">חפש שיר בעברית</string>
+    <string name="sc_fav">מועדפים</string>
+    <string name="sc_fav_long">פתח את הספרייה והמועדפים</string>
+</resources>

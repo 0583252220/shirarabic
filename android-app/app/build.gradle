@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.shirarabic.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.shirarabic.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 589
+        versionName '61.2-phase588'
+    }
+
+    // הקוד והמשאבים נשארים במקומם הקיים (src/, res/, AndroidManifest.xml בשורש)
+    // כדי ש-build.sh הקיים ימשיך לעבוד בלי שינוי.
+    sourceSets {
+        main {
+            manifest.srcFile '../AndroidManifest.xml'
+            java.srcDirs = ['../src']
+            res.srcDirs = ['../res']
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // אין מפתח חתימה בריפו בכוונה. חתימת release נעשית מחוץ לגיטהאב.
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    // האמנות נשמרת באיכות מלאה, כמו ב-build.sh (--no-crunch)
+    aaptOptions {
+        cruncherEnabled = false
+    }
+    lint {
+        abortOnError false
+    }
+}

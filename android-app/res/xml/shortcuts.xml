@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="daily" android:enabled="true"
+        android:icon="@drawable/icon"
+        android:shortcutShortLabel="@string/sc_daily"
+        android:shortcutLongLabel="@string/sc_daily_long">
+        <intent android:action="com.shirarabic.app.SHORTCUT"
+            android:targetPackage="com.shirarabic.app"
+            android:targetClass="com.shirarabic.app.MainActivity">
+            <extra android:name="shortcut" android:value="daily" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut android:shortcutId="search" android:enabled="true"
+        android:icon="@drawable/icon"
+        android:shortcutShortLabel="@string/sc_search"
+        android:shortcutLongLabel="@string/sc_search_long">
+        <intent android:action="com.shirarabic.app.SHORTCUT"
+            android:targetPackage="com.shirarabic.app"
+            android:targetClass="com.shirarabic.app.MainActivity">
+            <extra android:name="shortcut" android:value="search" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut android:shortcutId="favorites" android:enabled="true"
+        android:icon="@drawable/icon"
+        android:shortcutShortLabel="@string/sc_fav"
+        android:shortcutLongLabel="@string/sc_fav_long">
+        <intent android:action="com.shirarabic.app.SHORTCUT"
+            android:targetPackage="com.shirarabic.app"
+            android:targetClass="com.shirarabic.app.MainActivity">
+            <extra android:name="shortcut" android:value="favorites" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>
