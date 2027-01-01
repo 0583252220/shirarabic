@@ -398,6 +398,60 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(historyArtistName(''),'', 'empty drawer history gets no button');
 }
 
+
+// renovation 10: quick jump between groups inside the library,
+// artist page from a history row in the library itself, and mic
+// peak reset with a long press on the meter
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation10Script')&&s.includes('renovation10Style'),f+': renovation10 present');
+  assert(s.includes('library-group-jump')&&s.includes('מעבר מהיר בין קבוצות בספרייה')&&s.includes('__libraryGroups'),f+': library group jump');
+  assert(s.includes('library-group-chip')&&s.includes('בספרייה, '),f+': library group chips scroll to group');
+  for(const id of ['playlistList','favList','historyList','topList','allList','recentList'])
+    assert(s.includes(id+'GroupJump')||s.includes('"'+id+'"'),f+': library group list covered '+id);
+  assert(s.includes('library-history-artist')&&s.includes('מהיסטוריית הספרייה'),f+': artist page from library history row');
+  assert(s.includes('__libraryHistoryArtistName')&&s.includes('__ensureLibraryHistoryArtist'),f+': library history artist logic');
+  assert(s.includes('__peakLongPressDue')&&s.includes('data-peak-long-press')&&s.includes('לחיצה ארוכה על המד מאפסת את השיא'),f+': peak reset by long press on meter');
+  assert(s.includes('pointerdown')&&s.includes('pointercancel')&&s.includes('syncMicMeterHint'),f+': long press cancels on move or release');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  eval(section('function libraryGroupKey','window.__libraryGroups'));
+  const groups=libraryGroups(['אינתה עומרי','אול המיסה','בנאדי עליך','אלבום / רשימה · חכאית גרמי','חכאית גרמי','נסם עלינא אלהווא']);
+  assert.strictEqual(groups.length,4,'library rows grouped by first letter');
+  assert.strictEqual(groups[0].key,'א','first library group key');
+  assert.strictEqual(groups[0].count,2,'first library group count');
+  assert.strictEqual(groups[2].key,'ח','album prefix stripped before library grouping');
+  assert.strictEqual(groups[2].firstPos,3,'library group first position');
+  global.window.__artistFromQuery=function(q){
+    return q.includes('פיירוז')?{name:'פיירוז',known:true}:{name:q,known:false};
+  };
+  global.window.__historyArtistName=function(q){
+    const parts=String(q||'').split(' — ');
+    return parts.length>1&&parts[parts.length-1].trim()==='פריד אלאטרש'?'פריד אלאטרש':'';
+  };
+  global.window.__libraryArtistName=function(title,sub){
+    if(sub)return sub;
+    const parts=String(title||'').split(' — ');
+    return parts.length>1?parts[parts.length-1].trim():'';
+  };
+  eval(section('function libraryHistoryArtistName','window.__libraryHistoryArtistName'));
+  assert.strictEqual(libraryHistoryArtistName('נסם עלינא אלהווא','פיירוז'),'פיירוז','library history known artist');
+  assert.strictEqual(libraryHistoryArtistName('חכאית גרמי — פריד אלאטרש',''),'פריד אלאטרש','library history artist after dash');
+  assert.strictEqual(libraryHistoryArtistName('שיר כלשהו','ערוץ השירים'),'ערוץ השירים','library history falls back to channel');
+  assert.strictEqual(libraryHistoryArtistName('שיר בלי זמר',''),'', 'library history without artist gets no button');
+  eval(section('function peakLongPressDue','window.__peakLongPressDue'));
+  assert.strictEqual(peakLongPressDue(1000,1600,550),true,'long press on meter is due');
+  assert.strictEqual(peakLongPressDue(1000,1300,550),false,'short press does not reset peak');
+  assert.strictEqual(peakLongPressDue(0,5000,550),false,'no press start never resets peak');
+}
+
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
