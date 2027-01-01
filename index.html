@@ -10935,6 +10935,54 @@ html,body{overflow-x:clip}
   paint(); setInterval(paint,800);
 })();
 </script>
+
+<style id="renovation22Style">
+/* round 22: live A-B loop + line-repeat chip, only when active (app parity) */
+.loop-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;margin-top:6px;margin-inline-start:6px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;max-width:100%;white-space:normal;text-align:start}
+.loop-chip[hidden]{display:none!important}
+@media(min-width:901px){.loop-chip{min-height:36px;font-size:.88rem}}
+</style>
+<script id="renovation22Script">
+(function(){
+  "use strict";
+  function fmt(sec){
+    sec=Math.max(0,Math.round(Number(sec||0)));
+    var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+    var mm=h?String(m).padStart(2,"0"):String(m);
+    return (h?h+":":"")+mm+":"+String(s).padStart(2,"0");
+  }
+  function loopLabel(a,b,lineRepeat){
+    var parts=[];
+    if(a!=null&&b!=null)parts.push("קטע חוזר "+fmt(a)+"–"+fmt(b));
+    else if(a!=null)parts.push("התחלת קטע "+fmt(a)+" · סמן סוף");
+    else if(b!=null)parts.push("סוף קטע "+fmt(b)+" · סמן התחלה");
+    if(lineRepeat)parts.push("חזרה על שורה פעילה");
+    return parts.join(" · ");
+  }
+  window.__loopLabel=loopLabel;
+  function paint(){
+    var title=document.getElementById("nowTitle");
+    if(!title||!title.parentNode)return;
+    var chip=document.getElementById("loopChip");
+    if(!chip){
+      chip=document.createElement("div");
+      chip.id="loopChip"; chip.className="loop-chip";
+      chip.setAttribute("role","status"); chip.setAttribute("aria-live","polite");
+      var t=document.getElementById("tempoChip");
+      if(t&&t.parentNode)t.parentNode.insertBefore(chip,t.nextSibling);
+      else title.parentNode.insertBefore(chip,title.nextSibling);
+    }
+    var a=(typeof abA!=="undefined")?abA:null;
+    var b=(typeof abB!=="undefined")?abB:null;
+    var hasSong=!!String(title.textContent||"").trim();
+    var label=hasSong?loopLabel(a,b,!!window.__loopLine):"";
+    chip.hidden=!label;
+    if(label&&chip.textContent!==label)chip.textContent=label;
+  }
+  window.__paintLoopChip=paint;
+  paint(); setInterval(paint,800);
+})();
+</script>
 </body>
 
 </html>
