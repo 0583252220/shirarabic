@@ -10846,6 +10846,52 @@ html,body{overflow-x:clip}
   paint(); setInterval(paint,800);
 })();
 </script>
+
+<style id="renovation20Style">
+/* round 20: live repeat/shuffle state chip (app parity) */
+.mode-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;margin-top:6px;margin-inline-start:6px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;max-width:100%;white-space:normal;text-align:start}
+.mode-chip[hidden]{display:none!important}
+@media(min-width:901px){.mode-chip{min-height:36px;font-size:.88rem}}
+</style>
+<script id="renovation20Script">
+(function(){
+  "use strict";
+  function modeLabel(repeat,shuffle){
+    var parts=[];
+    if(repeat)parts.push("חזרה פעילה");
+    if(shuffle)parts.push("ערבוב פעיל");
+    if(!parts.length)return "נגינה רגילה · בלי חזרה ובלי ערבוב";
+    return parts.join(" · ");
+  }
+  window.__modeLabel=modeLabel;
+  function on(id){
+    var b=document.getElementById(id);
+    if(!b)return false;
+    return b.getAttribute("aria-pressed")==="true"||b.classList.contains("on")||b.classList.contains("active");
+  }
+  function paint(){
+    var title=document.getElementById("nowTitle");
+    if(!title||!title.parentNode)return;
+    var chip=document.getElementById("modeChip");
+    if(!chip){
+      chip=document.createElement("div");
+      chip.id="modeChip"; chip.className="mode-chip";
+      chip.setAttribute("role","status"); chip.setAttribute("aria-live","polite");
+      var q=document.getElementById("queueChip");
+      if(q&&q.parentNode)q.parentNode.insertBefore(chip,q.nextSibling);
+      else title.parentNode.insertBefore(chip,title.nextSibling);
+    }
+    var hasSong=!!String(title.textContent||"").trim();
+    chip.hidden=!hasSong;
+    if(hasSong){
+      var label=modeLabel(on("repeatBtn"),on("shuffleBtn"));
+      if(chip.textContent!==label)chip.textContent=label;
+    }
+  }
+  window.__paintModeChip=paint;
+  paint(); setInterval(paint,800);
+})();
+</script>
 </body>
 
 </html>
