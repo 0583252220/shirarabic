@@ -3176,6 +3176,18 @@ function resultCard(title, sub, letter, badge, fn, opts){
     acts.appendChild(add); acts.appendChild(fav);
     b.appendChild(acts);
   }
+  if(opts.channel){
+    var artistBtn=document.createElement("button"); artistBtn.type="button";
+    artistBtn.className="result-artist";
+    artistBtn.textContent="דף זמר מהערוץ: "+opts.channel;
+    artistBtn.setAttribute("aria-label","פתח דף זמר מהערוץ "+opts.channel);
+    artistBtn.addEventListener("click",function(){
+      if(window.openArtistPage)
+        window.openArtistPage(opts.channel,{channelId:opts.channelId||"",channelName:opts.channel});
+      else if(typeof toast==="function")toast("דף הזמר עוד נטען — נסה שוב בעוד רגע");
+    });
+    b.appendChild(artistBtn);
+  }
   return b;
 }
 /* ============ Live search: every result, any artist, any query ============
@@ -3208,6 +3220,11 @@ function parseSearchItems(data){
   var parsed = [];
   items.forEach(function(it){
     var p = null;
+    var channelId = "";
+    var um = String(it.uploaderUrl || "").match(/channel\/([\w-]+)/);
+    if(um) channelId = um[1];
+    if(it.snippet && it.snippet.channelId) channelId = it.snippet.channelId;
+    if(it.authorId) channelId = it.authorId;
     if(it.id && it.id.videoId && it.snippet)
       p = {id:it.id.videoId, title:it.snippet.title, sub:it.snippet.channelTitle || "", kind:"song"};
     else if(it.id && it.id.playlistId && it.snippet)
@@ -3226,6 +3243,7 @@ function parseSearchItems(data){
     if(p && (p.kind==="playlist" ? !!p.playlistId : /^[A-Za-z0-9_-]{6,20}$/.test(p.id))){
       p.duration = it.duration || it.lengthSeconds || 0;
       p.views = it.views || it.viewCount || 0;
+      p.channelId = channelId;
       parsed.push(p);
     }
   });
@@ -3264,6 +3282,8 @@ function mergeResults(state, parsed){
       old.hits = (old.hits || 1) + 1;
       if(!old.duration && p.duration) old.duration = p.duration;
       if(!old.views && p.views) old.views = p.views;
+      if(!old.channelId && p.channelId) old.channelId = p.channelId;
+      if(!old.sub && p.sub) old.sub = p.sub;
     } else {
       p.hits = 1; state.byId[p.id] = p; state.results.push(p); added++;
     }
@@ -3358,7 +3378,7 @@ function renderLiveResults(state){
       loadVideo(p.id, heTitle, p.title);
       setLines([{ar:p.title, he:heTitle, t:null}]);
       fetchLyrics(p.title, {id:p.id, duration:p.duration});
-    }, {thumb:isPl?"":"https://i.ytimg.com/vi/"+p.id+"/mqdefault.jpg", duration:p.duration, channel:p.sub, views:p.views, item:isPl?null:{id:p.id,title:heTitle,sub:p.title}}));
+    }, {thumb:isPl?"":"https://i.ytimg.com/vi/"+p.id+"/mqdefault.jpg", duration:p.duration, channel:p.sub, channelId:p.channelId, views:p.views, item:isPl?null:{id:p.id,title:heTitle,sub:p.title}}));
   });
   var more = document.createElement("button");
   more.type = "button"; more.className = "btn teal"; more.id = "loadMoreResults";
@@ -7695,6 +7715,7 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     var st=artistState, added=0;
     parsed.forEach(function(p){
       if(typeof isArabicSongResult==="function"&&
+         !(st.channelId&&p.channelId===st.channelId)&&
          !isArabicSongResult({ar:st.ar,raw:st.name},p))return;
       var old=st.byId[p.id];
       if(old){
@@ -7725,6 +7746,27 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     }).catch(function(){src.token=null;return 0;});
   }
   function fetchChannel(st){
+    if(st.channelId){
+      var preset=st.channelId;
+      var presetJobs=PIPED_INSTANCES.slice(0,5).map(function(base){
+        return fetchJsonTimeout(base+"/channel/"+encodeURIComponent(preset),9000)
+          .then(function(data){
+            if(!artistState||artistState.seq!==st.seq||!data)return 0;
+            var added=mergeArtist(parseArtistItems(data));
+            var tabs=(data.tabs||[]).filter(function(t){return /playlist/i.test(t.name||"");});
+            var tabJobs=tabs.slice(0,1).map(function(t){
+              if(typeof t.data!=="string")return Promise.resolve(0);
+              return fetchJsonTimeout(base+"/channels/tabs?data="+encodeURIComponent(t.data),9000)
+                .then(function(td){
+                  if(!artistState||artistState.seq!==st.seq)return 0;
+                  return mergeArtist(parseArtistItems(td));
+                }).catch(function(){return 0;});
+            });
+            return Promise.all(tabJobs).then(function(){return added;});
+          }).catch(function(){return 0;});
+      });
+      return Promise.all(presetJobs);
+    }
     var freq={};
     st.results.forEach(function(p){if(p.channelId)freq[p.channelId]=(freq[p.channelId]||0)+1;});
     var best="",bestN=1;
@@ -7761,14 +7803,17 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
       });
   }
   var artistSeq=0;
-  window.openArtistPage=function(name){
+  window.openArtistPage=function(name,opts){
+    opts=opts||{};
     ensureArtistSection();
     if(window.closeDrawer)closeDrawer();
     var info=artistInfoFor(name);
-    var ar=info?info[1]:(typeof hebrewToArabic==="function"?hebrewToArabic(name):name);
+    var ar=info?info[1]:(opts.arName||(/[\u0600-\u06FF]/.test(name)?name:
+      (typeof hebrewToArabic==="function"?hebrewToArabic(name):name)));
     var seq=++artistSeq;
     artistState={seq:seq,name:name,ar:ar,results:[],byId:{},shown:18,tab:"all",
-      loading:true,loadingMore:false,channelId:"",sources:[]};
+      loading:true,loadingMore:false,channelId:opts.channelId||"",
+      channelName:opts.channelName||"",sources:[]};
     el("artistName").textContent=name;
     el("artistArName").textContent=ar;
     var circle=el("artistCircle");
@@ -7783,6 +7828,7 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     }
     if(window.gotoId)gotoId("artistSec",null,{focus:false});
     var queries=[ar,ar+" حفلة",ar+" ألبوم",name];
+    if(opts.channelName&&queries.indexOf(opts.channelName)<0)queries.push(opts.channelName);
     PIPED_INSTANCES.slice(0,8).forEach(function(base){
       artistState.sources.push({kind:"piped",base:base,token:null,query:ar,seq:seq});
     });
@@ -8253,6 +8299,240 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     if(el("syncAutoCal")&&el("dlgAutoCal"))clearInterval(autoTimer);
   },700);
   setTimeout(function(){clearInterval(autoTimer);},20000);
+})();
+</script>
+
+<style id="renovation4Style">
+.result-artist{display:block;width:calc(100% - 16px);min-height:44px;margin:0 8px 8px;border-radius:999px;border:1px solid var(--reno-line,#33514a);background:transparent;color:var(--reno-ink,#eef3ef);font-weight:700;cursor:pointer;padding:8px 12px;text-align:right;overflow-wrap:anywhere}
+.result-artist:focus-visible,.marks-tools input:focus-visible,.marks-tools select:focus-visible,.marks-tools button:focus-visible{outline:3px solid var(--reno-gold,#c9a24b);outline-offset:2px}
+.marks-tools{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+.marks-tools input,.marks-tools select,.marks-tools button{min-height:48px;border-radius:14px;border:1px solid var(--reno-line,#33514a);background:var(--reno-panel,#14201c);color:var(--reno-ink,#eef3ef);padding:10px 13px;font:inherit}
+.marks-tools button{cursor:pointer;font-weight:700}
+.marks-empty-filter{color:var(--reno-muted,#a9b8b1);line-height:1.55}
+@media (min-width:640px){.marks-tools{grid-template-columns:2fr 1fr auto}}
+</style>
+<script id="renovation4Script">
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+  function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function songId(){return (window.currentVideo&&window.currentVideo.id)||"";}
+  function fmtOff(v){var n=Math.round(v*10)/10;return (n>0?"+":"")+n+" שנ׳";}
+  function autoStatus(msg){var s=el("syncAutoStatus");if(s)s.textContent=msg;}
+
+  /* ===== calibration from a short microphone recording ===== */
+  var micRecorder=null,micStream=null,micChunks=[],micStartSong=0,micTimer=null,micLeft=0;
+  function micButton(){return el("syncMicCal");}
+  function stopMicTracks(){
+    if(micStream)micStream.getTracks().forEach(function(t){t.stop();});
+    micStream=null;
+    if(micTimer)clearInterval(micTimer);
+    micTimer=null;
+  }
+  async function runMicCal(blob,startSongTime){
+    if(typeof window.aiDecodeAudio!=="function"||typeof window.aiLoadModel!=="function"||
+       typeof window.__autoCalOffset!=="function"){
+      autoStatus("השמיעה במכשיר לא זמינה כרגע. אפשר לכייל ידנית לשורה שנשמעת.");
+      return;
+    }
+    if(window.aiBusy){autoStatus("השמיעה כבר עובדת — חכה שתסיים.");return;}
+    window.aiBusy=true;
+    try{
+      autoStatus("מאזין להקלטה הקצרה במכשיר ומשווה לשורות השיר… ההקלטה לא נשלחה לשום שרת.");
+      var audio=await window.aiDecodeAudio(blob);
+      var transcriber=await window.aiLoadModel();
+      var out=await transcriber(audio,{
+        language:"arabic",task:"transcribe",
+        return_timestamps:true,chunk_length_s:30,stride_length_s:5
+      });
+      var chunks=((out&&out.chunks)||[]).map(function(c){
+        var t=(c&&c.timestamp&&c.timestamp[0]!=null)?c.timestamp[0]:(c&&c.t);
+        return {text:(c&&c.text)||"",t:(t==null?null:startSongTime+t)};
+      });
+      var res=window.__autoCalOffset(window.lines||[],chunks);
+      if(!res){
+        autoStatus("לא נמצאו מספיק שורות תואמות בהקלטה הקצרה, אז ההיסט לא שונה. נסה שוב כשהשיר נשמע ברור, או כייל ידנית.");
+        return;
+      }
+      if(typeof setSyncOffsetFor==="function")setSyncOffsetFor(songId(),res.offset);
+      autoStatus("הכיול מהמיקרופון קבע היסט "+fmtOff(res.offset)+" לפי "+res.used+
+        " שורות תואמות מהשמיעה. אם עדיין לא מדויק, אפשר לתקן בצעדים למעלה.");
+      if(window.toast)toast("היסט הסנכרון כויל מהמיקרופון: "+fmtOff(res.offset));
+      if(window.showLine&&(window.lines||[]).length)showLine(window.cur||0);
+    }catch(e){
+      autoStatus("הכיול מהמיקרופון לא הצליח: "+(e&&e.message?e.message:e)+" ההיסט לא שונה.");
+    }finally{window.aiBusy=false;}
+  }
+  window.__runMicCal=runMicCal;
+  async function toggleMicCal(){
+    var b=micButton();
+    if(micRecorder&&micRecorder.state==="recording"){micRecorder.stop();return;}
+    var lines=(window.lines||[]).filter(function(L){return L&&L.t!=null&&L.ar;});
+    if(!songId()){autoStatus("בחר שיר קודם, ואז אפשר לכייל מהמיקרופון.");return;}
+    if(lines.length<3){
+      autoStatus("עוד אין מספיק שורות עם זמן מדויק בשיר הזה. חפש מילים שוב, או כייל ידנית לשורה שנשמעת.");
+      return;
+    }
+    var playing=false,now=0;
+    try{
+      playing=!!(window.player&&player.getPlayerState&&player.getPlayerState()===1);
+      now=(window.player&&player.getCurrentTime)?player.getCurrentTime():0;
+    }catch(e){}
+    if(!playing){
+      autoStatus("נגן את השיר קודם. בזמן שהוא נשמע, הקלט עד 25 שניות ושר יחד איתו או קרב את המכשיר לקול.");
+      return;
+    }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){
+      autoStatus("אין גישה למיקרופון בדפדפן הזה. אפשר לכייל מקובץ שמע או ידנית.");
+      return;
+    }
+    try{
+      micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      micChunks=[];
+      micRecorder=new MediaRecorder(micStream);
+      try{micStartSong=player.getCurrentTime();}catch(e){micStartSong=now;}
+      micRecorder.ondataavailable=function(e){if(e.data&&e.data.size)micChunks.push(e.data);};
+      micRecorder.onstop=function(){
+        var blob=new Blob(micChunks,{type:(micRecorder&&micRecorder.mimeType)||"audio/webm"});
+        var start=micStartSong;
+        stopMicTracks();
+        micRecorder=null;
+        if(b)b.innerHTML="כיול מהמיקרופון<small>בזמן שהשיר מתנגן, הקלט עד 25 שניות ושר יחד איתו. האתר מאזין במכשיר וקובע את ההיסט לבד. ההקלטה לא נשלחה לשום שרת, ואין מודל חיצוני בתשלום.</small>";
+        runMicCal(blob,start);
+      };
+      micRecorder.start();
+      micLeft=25;
+      if(b)b.textContent="עצור הקלטה לכיול · נשארו 25 שניות";
+      autoStatus("מקליט מהמיקרופון… שר יחד עם השיר. אפשר לעצור בכל רגע, וההקלטה תיעצר לבד אחרי 25 שניות.");
+      micTimer=setInterval(function(){
+        micLeft--;
+        if(micLeft<=0){
+          if(micRecorder&&micRecorder.state==="recording")micRecorder.stop();
+          return;
+        }
+        if(b)b.textContent="עצור הקלטה לכיול · נשארו "+micLeft+" שניות";
+      },1000);
+    }catch(e){
+      stopMicTracks(); micRecorder=null;
+      autoStatus("אין גישה למיקרופון בדפדפן הזה. אפשר לכייל מקובץ שמע או ידנית.");
+    }
+  }
+  function ensureMicCal(){
+    var ways=document.querySelector("#syncDialog .ways");
+    if(ways&&!el("syncMicCal")){
+      var b=document.createElement("button");
+      b.type="button"; b.id="syncMicCal";
+      b.innerHTML="כיול מהמיקרופון<small>בזמן שהשיר מתנגן, הקלט עד 25 שניות ושר יחד איתו. האתר מאזין במכשיר וקובע את ההיסט לבד. ההקלטה לא נשלחה לשום שרת, ואין מודל חיצוני בתשלום.</small>";
+      b.addEventListener("click",toggleMicCal);
+      var reset=el("syncReset");
+      if(reset)ways.insertBefore(b,reset);else ways.appendChild(b);
+    }
+    var srcWays=document.querySelector("#sourcesDialog .ways");
+    if(srcWays&&!el("dlgMicCal")){
+      var way=document.createElement("button");
+      way.type="button"; way.id="dlgMicCal";
+      way.innerHTML="כיול מהמיקרופון<small>פותח את הסנכרון: בזמן שהשיר מתנגן מקליטים עד 25 שניות, וההיסט נקבע לבד מהשמיעה.</small>";
+      way.addEventListener("click",function(){
+        var d=el("sourcesDialog"); if(d&&d.close)d.close();
+        if(window.__openSync)window.__openSync();
+      });
+      srcWays.appendChild(way);
+    }
+  }
+
+  /* ===== search and artist filter inside library bookmarks ===== */
+  function normMarkText(s){
+    return String(s||"").toLowerCase()
+      .replace(/[׳’']/g,"")
+      .replace(/\s+/g," ").trim();
+  }
+  function markArtist(mark){return String((mark&&(mark.sub||mark.title))||"");}
+  function filterMarks(marks,query,artist){
+    var q=normMarkText(query), a=String(artist||"");
+    return (marks||[]).filter(function(mark){
+      if(a&&markArtist(mark)!==a)return false;
+      if(!q)return true;
+      var hay=normMarkText([mark.title,mark.sub,mark.he,mark.ar,mark.note,
+        "שורה "+((mark.idx||0)+1)].join(" "));
+      return q.split(" ").every(function(w){return !w||hay.indexOf(w)>=0;});
+    });
+  }
+  window.__filterMarks=filterMarks;
+  var marksArtistSig="";
+  function ensureMarksTools(){
+    var list=el("marksList");
+    if(!list||el("marksTools"))return;
+    var tools=document.createElement("div");
+    tools.className="marks-tools"; tools.id="marksTools";
+    tools.innerHTML='<input type="search" id="marksSearch" placeholder="חיפוש בסימניות: שיר, שורה או הערה" aria-label="חיפוש בסימניות">'+
+      '<select id="marksArtistFilter" aria-label="סינון סימניות לפי זמר"><option value="">כל הזמרים</option></select>'+
+      '<button type="button" id="marksClearFilter">נקה סינון</button>';
+    list.parentNode.insertBefore(tools,list);
+    el("marksSearch").addEventListener("input",applyMarksFilter);
+    el("marksArtistFilter").addEventListener("change",applyMarksFilter);
+    el("marksClearFilter").addEventListener("click",function(){
+      el("marksSearch").value=""; el("marksArtistFilter").value="";
+      applyMarksFilter();
+      el("marksSearch").focus();
+    });
+  }
+  function refreshMarksArtists(marks){
+    var sel=el("marksArtistFilter"); if(!sel)return;
+    var names=[];
+    marks.forEach(function(m){
+      var a=markArtist(m);
+      if(a&&names.indexOf(a)<0)names.push(a);
+    });
+    names.sort(function(a,b){return a.localeCompare(b,"he");});
+    var sig=names.join("\n");
+    if(sig===marksArtistSig)return;
+    marksArtistSig=sig;
+    var current=sel.value;
+    sel.innerHTML='<option value="">כל הזמרים</option>';
+    names.forEach(function(a){
+      var o=document.createElement("option");
+      o.value=a; o.textContent=a;
+      sel.appendChild(o);
+    });
+    sel.value=names.indexOf(current)>=0?current:"";
+  }
+  function applyMarksFilter(){
+    ensureMarksTools();
+    var list=el("marksList"); if(!list||typeof window.__collectMarks!=="function")return;
+    var marks=window.__collectMarks();
+    refreshMarksArtists(marks);
+    var q=el("marksSearch")?el("marksSearch").value:"";
+    var artist=el("marksArtistFilter")?el("marksArtistFilter").value:"";
+    var shown=filterMarks(marks,q,artist);
+    var shownKeys={};
+    shown.forEach(function(m){shownKeys[m.songId+"|"+m.idx]=1;});
+    var rows=list.querySelectorAll(".marks-row");
+    rows.forEach(function(row,i){
+      var m=marks[i];
+      row.hidden=!(m&&shownKeys[m.songId+"|"+m.idx]);
+    });
+    var empty=el("marksEmptyFilter");
+    if(marks.length&&!shown.length){
+      if(!empty){
+        empty=document.createElement("p");
+        empty.className="marks-empty-filter"; empty.id="marksEmptyFilter";
+        list.parentNode.insertBefore(empty,list.nextSibling);
+      }
+      empty.hidden=false;
+      empty.textContent="אין סימניות שמתאימות לחיפוש או לזמר שבחרת. נקה את הסינון כדי לראות את כולן.";
+    }else if(empty)empty.hidden=true;
+    var note=el("marksListNote");
+    if(note&&marks.length){
+      var text=(q||artist)?
+        "מוצגות "+shown.length+" מתוך "+marks.length+" שורות מסומנות. הקשה מנגנת את השיר וקופצת לשורה המסומנת.":
+        marks.length+" שורות מסומנות בכל השירים. הקשה מנגנת את השיר וקופצת לשורה המסומנת.";
+      if(note.textContent!==text)note.textContent=text;
+    }
+  }
+  window.__applyMarksFilter=applyMarksFilter;
+
+  ensureMicCal(); ensureMarksTools(); applyMarksFilter();
+  setInterval(function(){ensureMicCal();ensureMarksTools();applyMarksFilter();},800);
 })();
 </script>
 </body>

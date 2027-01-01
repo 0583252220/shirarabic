@@ -136,6 +136,41 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(autoCalOffset(lines,chunks.slice(0,2)),null,'auto cal: too few matches keeps offset');
   assert.strictEqual(autoCalOffset([{ar:'يا حبيبي',t:null}],chunks),null,'auto cal: untimed lines refused');
 }
+
+// renovation 4: microphone calibration, bookmark search/filter,
+// artist page from a search result channel
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation4Script')&&s.includes('renovation4Style'),f+': renovation4 present');
+  assert(s.includes('syncMicCal')&&s.includes('כיול מהמיקרופון')&&s.includes('עד 25 שניות'),f+': mic calibration way');
+  assert(s.includes('getUserMedia')&&s.includes('MediaRecorder')&&s.includes('__runMicCal'),f+': mic recording wired');
+  assert(s.includes('ההקלטה לא נשלחה לשום שרת'),f+': mic recording stays on device');
+  assert(s.includes('marksSearch')&&s.includes('marksArtistFilter')&&s.includes('חיפוש בסימניות'),f+': bookmark search and artist filter');
+  assert(s.includes('__filterMarks')&&s.includes('כל הזמרים'),f+': bookmark filter logic');
+  assert(s.includes('result-artist')&&s.includes('דף זמר מהערוץ'),f+': artist from result channel');
+  assert(s.includes('channelId:p.channelId')&&s.includes('opts.channelId'),f+': channel id carried to artist page');
+  assert(s.includes('channelName:opts.channel'),f+': channel name carried to artist page');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  eval(section('function normMarkText','window.__filterMarks'));
+  const marks=[
+    {songId:'a',idx:2,title:'אינתה עומרי',sub:'אום כולתום',he:'אינתה עומרי',ar:'انت عمري',note:'כאן עוצרים'},
+    {songId:'b',idx:0,title:'נסם עלינא',sub:'פיירוז',he:'נסם עלינא אלהווא',ar:'نسم علينا الهوى',note:''},
+    {songId:'c',idx:5,title:'חכאית גרמי',sub:'פריד אלאטרש',he:'חכאית גרמי',ar:'حكاية غرامي',note:'פתיחה'},
+  ];
+  assert.strictEqual(filterMarks(marks,'עוצרים','').length,1,'marks search by note');
+  assert.strictEqual(filterMarks(marks,'','פיירוז').length,1,'marks filter by artist');
+  assert.strictEqual(filterMarks(marks,'שורה 6','פריד אלאטרש').length,1,'marks search by line and artist');
+  assert.strictEqual(filterMarks(marks,'לא קיים','').length,0,'marks search no match');
+  assert.strictEqual(filterMarks(marks,'','').length,3,'marks no filter keeps all');
+}
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
