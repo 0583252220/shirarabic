@@ -87,6 +87,55 @@ for(const f of ['index.html','audio.html']){
   assert(s.includes('updateBar')&&s.includes('גרסה חדשה של האתר מוכנה'),f+': pwa update notice');
   assert(s.includes('preconnect')&&s.includes('lrclib.net'),f+': speed preconnect');
 }
+// renovation 3: auto calibration from hearing, library-wide bookmarks,
+// artist page straight from free search
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation3Script')&&s.includes('renovation3Style'),f+': renovation3 present');
+  assert(s.includes('syncAutoCal')&&s.includes('כיול אוטומטי מהשמיעה'),f+': auto calibration way');
+  assert(s.includes('__autoCalOffset')&&s.includes('aiDecodeAudio')&&s.includes('aiLoadModel'),f+': hearing on device');
+  assert(s.includes('הקובץ לא נשלח לשום שרת'),f+': hearing stays on device, honest');
+  assert(s.includes('marksTab')&&s.includes('סימניות והערות מכל השירים'),f+': library bookmarks tab');
+  assert(s.includes('__collectMarks')&&s.includes('shirarabic:lineNotesIndex'),f+': marks across songs');
+  assert(s.includes('artistFromSearchBtn')&&s.includes('__artistFromQuery'),f+': artist from free search');
+  assert(s.includes('playerArtistBtn')&&s.includes('דף זמר: '),f+': artist page from player');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  global.window={ARTIST_INFO:[
+    ['אום כולתום','أم كلثوم','umm-kulthum',''],
+    ['פריד אלאטרש','فريد الأطرش','farid-al-atrash',''],
+    ['פיירוז','فيروز','fairuz',''],
+  ]};
+  eval(section('function normQ','window.__artistFromQuery'));
+  assert.strictEqual(artistFromQuery('פיירוז').name,'פיירוז','free search: known artist');
+  assert.strictEqual(artistFromQuery('אום כולתום אינתה עומרי').name,'אום כולתום','free search: artist inside song query');
+  assert.strictEqual(artistFromQuery('فريد الأطرش').name,'פריד אלאטרש','free search: arabic artist name');
+  assert.strictEqual(artistFromQuery('זמר חדש לגמרי').known,false,'free search: unknown singer offered');
+  assert.strictEqual(artistFromQuery('שיר ארוך מאוד עם הרבה מאוד מילים כאן עכשיו'),null,'free search: long song query no artist chip');
+  eval(section('function normArTokens','window.__autoCalOffset'));
+  const lines=[
+    {ar:'يا حبيبي يا نور العين',t:12},
+    {ar:'تملي معاك ولو حتى بعيد',t:20},
+    {ar:'في قلبي هواك دايما',t:28},
+    {ar:'نسّم علينا الهوا',t:36},
+  ];
+  const chunks=[
+    {text:'يا حبيبي يا نور العين',timestamp:[10,12]},
+    {text:'تملي معاك ولو حتى بعيد عني',timestamp:[18,20]},
+    {text:'في قلبي هواك',timestamp:[26,28]},
+    {text:'كلام تاني خالص مالوش علاقه',timestamp:[30,32]},
+  ];
+  const res=autoCalOffset(lines,chunks);
+  assert(res&&res.offset===2&&res.used>=3,'auto cal: median offset from hearing');
+  assert.strictEqual(autoCalOffset(lines,chunks.slice(0,2)),null,'auto cal: too few matches keeps offset');
+  assert.strictEqual(autoCalOffset([{ar:'يا حبيبي',t:null}],chunks),null,'auto cal: untimed lines refused');
+}
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
