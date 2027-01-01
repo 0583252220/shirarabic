@@ -11219,6 +11219,244 @@ html,body{overflow-x:clip}
   }
 })();
 </script>
+
+<style id="renovation24Style">
+/* round 24: saved words you can see, search and practice (app parity), thin and clear */
+.saved-words{margin:4px 0 10px;max-width:100%}
+.saved-words>button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:normal}
+.sw-panel{margin-top:6px;padding:8px;border:1px solid var(--reno-line,rgba(255,255,255,.22));border-radius:14px;background:var(--reno-panel,rgba(11,16,15,.92));color:var(--reno-ink,#eef3ef)}
+.sw-panel[hidden]{display:none!important}
+.sw-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw-row input{flex:1 1 150px;min-width:0;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.95rem}
+.sw-row input::placeholder{color:var(--reno-ink,#eef3ef);opacity:.65}
+.sw-row button,.sw-chip button{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;white-space:normal}
+.sw-status{font-size:.9rem;font-weight:700;opacity:.92;margin:6px 2px;min-height:1.2em}
+.sw-list{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.sw-chip{display:inline-flex;flex-wrap:wrap;gap:2px;align-items:center;border:1px solid var(--reno-line,rgba(255,255,255,.22));border-radius:999px;padding:2px}
+.sw-chip .sw-word{font-weight:800;padding:4px 8px;overflow-wrap:anywhere}
+@media(min-width:901px){.saved-words>button,.sw-row input,.sw-row button,.sw-chip button{min-height:36px;font-size:.88rem}.saved-words{max-width:760px;margin-inline:auto}}
+</style>
+<script id="renovation24Script">
+(function(){
+  "use strict";
+  function savedWordsNorm(t){
+    return String(t||"").toLowerCase()
+      .replace(/[\u0591-\u05C7\u064B-\u0652\u0670\u0640]/g,"")
+      .replace(/[׳'’]/g,"").replace(/\s+/g," ").trim();
+  }
+  function savedWordsClean(arr){
+    var seen={},out=[];
+    (arr||[]).slice().reverse().forEach(function(w){
+      var word=String(w||"").trim(),key=savedWordsNorm(word);
+      if(!word||!key||seen[key])return;
+      seen[key]=1;out.push(word);
+    });
+    return out.slice(0,200);
+  }
+  function savedWordsFilter(arr,q){
+    var nq=savedWordsNorm(q);
+    if(!nq)return (arr||[]).slice();
+    return (arr||[]).filter(function(w){return savedWordsNorm(w).indexOf(nq)>=0;});
+  }
+  function savedWordsLabel(shown,total){
+    if(!total)return "עוד לא שמרת מילים — לחץ על מילה בתעתיק הרץ ובחר ״שמור מילה״";
+    if(!shown)return "לא נמצאה מילה שמורה כזו — נסה חלק אחר של המילה";
+    return "מילים שמורות: "+shown+(shown!==total?" מתוך "+total:"")+" · לחץ על מילה כדי לחפש אותה בשיר";
+  }
+  window.__savedWordsClean=savedWordsClean;
+  window.__savedWordsFilter=savedWordsFilter;
+  window.__savedWordsLabel=savedWordsLabel;
+  var lyrics=document.getElementById("lyrics");
+  if(!lyrics||document.getElementById("savedWords"))return;
+  var wrap=document.createElement("div");
+  wrap.className="saved-words";wrap.id="savedWords";
+  wrap.innerHTML='<button type="button" id="savedWordsToggle" aria-expanded="false" aria-controls="savedWordsPanel">מילים שמורות</button>'+
+    '<div class="sw-panel" id="savedWordsPanel" hidden>'+
+    '<div class="sw-row"><input type="search" id="savedWordsInput" placeholder="חפש במילים השמורות…" aria-label="חיפוש במילים השמורות">'+
+    '<button type="button" id="savedWordsPractice">מילה לתרגול</button></div>'+
+    '<div class="sw-status" id="savedWordsStatus" role="status" aria-live="polite"></div>'+
+    '<div class="sw-list" id="savedWordsList"></div></div>';
+  var anchor=document.getElementById("songSearch");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor.nextSibling);
+  else lyrics.parentNode.insertBefore(wrap,lyrics);
+  var toggle=document.getElementById("savedWordsToggle"),
+      panel=document.getElementById("savedWordsPanel"),
+      inp=document.getElementById("savedWordsInput"),
+      status=document.getElementById("savedWordsStatus"),
+      list=document.getElementById("savedWordsList"),
+      practice=document.getElementById("savedWordsPractice");
+  var lastRemoved=null;
+  function load(){
+    try{return savedWordsClean(JSON.parse(localStorage.getItem("myWords")||"[]"));}
+    catch(e){return [];}
+  }
+  function store(words){
+    try{localStorage.setItem("myWords",JSON.stringify(words.slice().reverse().slice(-200)));}catch(e){}
+  }
+  function searchInSong(word){
+    var songInp=document.getElementById("songSearchInput"),
+        next=document.getElementById("songSearchNext");
+    if(!songInp)return;
+    songInp.value=word.replace(/[\u0591-\u05C7]/g,"");
+    songInp.dispatchEvent(new Event("input",{bubbles:true}));
+    if(next&&!next.disabled)next.click();
+    songInp.scrollIntoView({block:"center",behavior:"smooth"});
+  }
+  function paint(){
+    var all=load(),shown=savedWordsFilter(all,inp.value);
+    toggle.textContent="מילים שמורות"+(all.length?" ("+all.length+")":"");
+    status.textContent=savedWordsLabel(shown.length,all.length);
+    list.innerHTML="";
+    shown.forEach(function(word){
+      var chip=document.createElement("span");chip.className="sw-chip";
+      var label=document.createElement("span");label.className="sw-word";label.textContent=word;
+      var go=document.createElement("button");go.type="button";go.textContent="חפש בשיר";
+      go.setAttribute("aria-label","חפש את המילה "+word+" בשיר");
+      go.addEventListener("click",function(){searchInSong(word);});
+      var del=document.createElement("button");del.type="button";del.textContent="✕";
+      del.setAttribute("aria-label","הסר את המילה "+word+" מהשמורות");
+      del.addEventListener("click",function(){
+        lastRemoved=word;
+        store(load().filter(function(w){return savedWordsNorm(w)!==savedWordsNorm(word);}));
+        paint();
+        status.textContent="הוסרה: "+word+" · ";
+        var undo=document.createElement("button");undo.type="button";undo.textContent="בטל הסרה";
+        undo.addEventListener("click",function(){
+          var words=load();
+          if(words.indexOf(lastRemoved)<0)words.unshift(lastRemoved);
+          store(words);lastRemoved=null;paint();
+        });
+        status.appendChild(undo);
+      });
+      chip.appendChild(label);chip.appendChild(go);chip.appendChild(del);
+      list.appendChild(chip);
+    });
+  }
+  toggle.addEventListener("click",function(){
+    panel.hidden=!panel.hidden;
+    toggle.setAttribute("aria-expanded",panel.hidden?"false":"true");
+    if(!panel.hidden){paint();inp.focus();}
+  });
+  inp.addEventListener("input",paint);
+  practice.addEventListener("click",function(){
+    var all=load();
+    if(!all.length){status.textContent=savedWordsLabel(0,0);return;}
+    var word=all[Math.floor(Math.random()*all.length)];
+    inp.value=word;paint();
+    status.textContent="לתרגול: "+word+" · נסה לומר אותה, ואז לחץ ״חפש בשיר״";
+  });
+  paint();
+  setInterval(function(){
+    if(!panel.hidden)paint();
+    else toggle.textContent="מילים שמורות"+(load().length?" ("+load().length+")":"");
+  },1500);
+})();
+</script>
+
+<style id="renovation25Style">
+/* round 25: skip the intro + stop after this song (app parity), thin and clear */
+.song-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;max-width:100%}
+.song-actions button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:normal}
+.song-actions button[aria-pressed="true"]{outline:2px solid var(--gold2,#d9b45c);outline-offset:-2px}
+.song-actions button:disabled{opacity:.5;cursor:default}
+.song-actions .sa-status{flex:1 1 100%;font-size:.9rem;font-weight:700;color:var(--reno-ink,#eef3ef);opacity:.92;min-height:1.2em}
+@media(min-width:901px){.song-actions button{min-height:36px;font-size:.88rem}.song-actions{max-width:760px;margin-inline:auto}}
+</style>
+<script id="renovation25Script">
+(function(){
+  "use strict";
+  function songClock(sec){
+    sec=Math.max(0,Math.round(Number(sec)||0));
+    var m=Math.floor(sec/60),s=sec%60;
+    return m+":"+(s<10?"0":"")+s;
+  }
+  function introTarget(arr){
+    var list=arr||[];
+    for(var i=0;i<list.length;i++){
+      var t=list[i]&&list[i].t;
+      if(t!=null&&isFinite(Number(t)))return {index:i,t:Number(t)};
+    }
+    return null;
+  }
+  function introLabel(target){
+    if(!target)return "דלג לפתיחה — אין עדיין זמן לשורה הראשונה";
+    if(target.t<=3)return "השירה מתחילה מיד — אין פתיחה לדלג עליה";
+    return "דלג לפתיחה · לשורה הראשונה ("+songClock(target.t)+")";
+  }
+  function stopAfterLabel(on,hasSong){
+    if(!hasSong)return "עצור בסוף השיר — בחר שיר קודם";
+    return on?"✓ יעצור בסוף השיר הזה — לחץ לבטל":"עצור בסוף השיר הזה";
+  }
+  function shouldStopAfter(flagId,currentId){
+    return !!flagId&&!!currentId&&flagId===currentId;
+  }
+  window.__songClock=songClock;
+  window.__introTarget=introTarget;
+  window.__introLabel=introLabel;
+  window.__stopAfterLabel=stopAfterLabel;
+  window.__shouldStopAfter=shouldStopAfter;
+  var lyrics=document.getElementById("lyrics");
+  if(!lyrics||document.getElementById("songActions"))return;
+  var wrap=document.createElement("div");
+  wrap.className="song-actions";wrap.id="songActions";
+  wrap.innerHTML='<button type="button" id="skipIntroBtn">דלג לפתיחה</button>'+
+    '<button type="button" id="stopAfterBtn" aria-pressed="false">עצור בסוף השיר הזה</button>'+
+    '<span class="sa-status" id="songActionsStatus" role="status" aria-live="polite"></span>';
+  var anchor=document.getElementById("savedWords")||document.getElementById("songSearch");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor.nextSibling);
+  else lyrics.parentNode.insertBefore(wrap,lyrics);
+  var skip=document.getElementById("skipIntroBtn"),
+      stop=document.getElementById("stopAfterBtn"),
+      status=document.getElementById("songActionsStatus");
+  var stopForId="";
+  function currentId(){
+    return (window.currentVideo&&window.currentVideo.id)||"";
+  }
+  function paint(){
+    var target=introTarget(window.lines||[]);
+    skip.textContent=introLabel(target);
+    skip.disabled=!target||target.t<=3;
+    skip.setAttribute("aria-label",skip.textContent);
+    var id=currentId();
+    if(stopForId&&stopForId!==id)stopForId="";
+    var on=shouldStopAfter(stopForId,id);
+    stop.textContent=stopAfterLabel(on,!!id);
+    stop.disabled=!id;
+    stop.setAttribute("aria-pressed",on?"true":"false");
+    stop.setAttribute("aria-label",stop.textContent);
+  }
+  skip.addEventListener("click",function(){
+    var target=introTarget(window.lines||[]);
+    if(!target||target.t<=3){paint();return;}
+    var kid=lyrics.children[target.index];
+    if(kid)kid.click();
+    status.textContent="דילגתי לפתיחה — עכשיו בשורה הראשונה ("+songClock(target.t)+")";
+    if(typeof toast==="function")toast(status.textContent);
+  });
+  stop.addEventListener("click",function(){
+    var id=currentId();
+    if(!id){paint();return;}
+    stopForId=shouldStopAfter(stopForId,id)?"":id;
+    paint();
+    status.textContent=stopForId
+      ?"בסדר — השיר הזה ייגמר ולא יעבור לבא"
+      :"בוטל — בסוף השיר ימשיך כרגיל";
+    if(typeof toast==="function")toast(status.textContent);
+  });
+  var prevEnded=window.onTrackEnded;
+  window.onTrackEnded=function(){
+    if(shouldStopAfter(stopForId,currentId())){
+      stopForId="";paint();
+      status.textContent="עצרתי בסוף השיר, כמו שביקשת";
+      if(typeof toast==="function")toast(status.textContent);
+      return;
+    }
+    if(typeof prevEnded==="function")prevEnded();
+  };
+  paint();
+  setInterval(paint,900);
+})();
+</script>
 </body>
 
 </html>
