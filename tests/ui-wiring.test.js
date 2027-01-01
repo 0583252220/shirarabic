@@ -206,6 +206,55 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(artistFromCatalogTitle('אינתה עומרי'),'','no artist separator gives empty');
 }
 
+// renovation 6: live mic volume meter, quick jump between bookmark
+// groups, artist page from library and favorites rows
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation6Script')&&s.includes('renovation6Style'),f+': renovation6 present');
+  assert(s.includes('syncMicMeter')&&s.includes('מד עוצמה חי')&&s.includes('בדוק עוצמת קול לפני ההקלטה'),f+': live volume meter before recording');
+  assert(s.includes('createAnalyser')&&s.includes('getFloatTimeDomainData')&&s.includes('__micLevelState'),f+': meter reads mic level on device');
+  assert(s.includes('startMicMeter(micStream,"מקליט עכשיו")'),f+': meter also live while recording');
+  assert(s.includes('עוצמה טובה לכיול')&&s.includes('חלש מדי')&&s.includes('חזק מדי'),f+': meter guidance in plain Hebrew');
+  assert(s.includes('marksJump')&&s.includes('מעבר מהיר בין קבוצות שירים')&&s.includes('__marksJumpTargets'),f+': quick jump between bookmark groups');
+  assert(s.includes('scrollIntoView({behavior:"smooth",block:"start"})'),f+': jump scrolls to the group');
+  assert(s.includes('__ensureLibraryArtist')&&s.includes('lib-artist')&&s.includes('drawer-artist'),f+': artist page from library and favorites');
+  for(const id of ['playlistList','favList','historyList','topList','allList','recentList'])
+    assert(s.includes('"'+id+'"'),f+': library list covered '+id);
+  assert(s.includes('__libraryArtistName'),f+': library artist name logic');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  eval(section('function micLevelPercent','window.__micLevelState'));
+  assert.strictEqual(micLevelPercent(0),0,'meter silence is zero');
+  assert.strictEqual(micLevelPercent(0.1),32,'meter rms maps to percent');
+  assert.strictEqual(micLevelPercent(1),100,'meter caps at 100');
+  assert(micLevelState(3).includes('חלש מדי'),'meter too quiet guidance');
+  assert(micLevelState(50).includes('טובה'),'meter good level guidance');
+  assert(micLevelState(97).includes('חזק מדי'),'meter too loud guidance');
+  eval(section('function marksJumpTargets','window.__marksJumpTargets'));
+  const targets=marksJumpTargets([
+    {songId:'a',title:'אינתה עומרי',sub:'אום כולתום',marks:[{},{}]},
+    {songId:'b',title:'נסם עלינא',sub:'פיירוז',marks:[{}]},
+  ]);
+  assert.strictEqual(targets.length,2,'jump targets per group');
+  assert.strictEqual(targets[0].label,'אינתה עומרי · אום כולתום','jump target label');
+  assert.strictEqual(targets[0].count,2,'jump target count');
+  global.window.__artistFromQuery=function(q){
+    return q.includes('פיירוז')?{name:'פיירוז',known:true}:null;
+  };
+  eval(section('function libraryArtistName','window.__libraryArtistName'));
+  assert.strictEqual(libraryArtistName('נסם עלינא אלהווא','פיירוז'),'פיירוז','library row known artist');
+  assert.strictEqual(libraryArtistName('שיר כלשהו','ערוץ השירים'),'ערוץ השירים','library row falls back to channel');
+  assert.strictEqual(libraryArtistName('חכאית גרמי — פריד אלאטרש',''),'פריד אלאטרש','library row artist from title');
+  assert.strictEqual(libraryArtistName('שיר בלי זמר',''),'', 'library row without artist gets no button');
+}
+
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
