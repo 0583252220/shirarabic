@@ -560,7 +560,7 @@ const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
 const sw=fs.readFileSync('sw.js','utf8');
-assert(sw.includes('shirarabic-v21')&&sw.includes('./audio.html'),'sw caches audio separately');
+assert(sw.includes('shirarabic-v22')&&sw.includes('./audio.html'),'sw caches audio separately');
 for(const f of ['index.html','audio.html']){
   const s=fs.readFileSync(f,'utf8');
   assert(s.includes('.suggest .t{flex:1;min-width:0;color:#17302f'),f+': suggestion Hebrew readable opposite Arabic');
@@ -771,7 +771,7 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(resultsCountLabel(1),'נמצאה תוצאה אחת','one result label');
   assert.strictEqual(resultsCountLabel(12),'נמצאו 12 תוצאות','many results label');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21'),'service worker cache bumped');
+  assert(sw.includes('shirarabic-v22'),'service worker cache bumped');
   assert(!sw.includes('.png'),'kosher-safe cache has no image files');
 }
 
@@ -816,7 +816,7 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(remainingLabel(40,40),'אלה כל התוצאות · 40','all results label');
   assert.strictEqual(remainingLabel(0,0),'','no results no remaining label');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21'),'service worker cache bumped round 17');
+  assert(sw.includes('shirarabic-v22'),'service worker cache bumped round 17');
   assert(!sw.includes('.png'),'kosher-safe cache has no image files round 17');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy mentions no video or images round 17');
@@ -853,7 +853,7 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(seekTargetLabel(0.5,240),'יעד 2:00','seek target half');
   assert.strictEqual(seekTargetLabel(2,240),'יעד 4:00','seek target clamped');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21'),'service worker cache bumped round 18');
+  assert(sw.includes('shirarabic-v22'),'service worker cache bumped round 18');
   assert(!sw.includes('.png'),'kosher-safe cache has no image files round 18');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy mentions no video or images round 18');
@@ -877,7 +877,7 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(queueLabel(-1,12,'x'),'','no queue no chip');
   assert.strictEqual(queueLabel(0,0,''),'','empty queue no chip');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21'),'service worker cache bumped round 19');
+  assert(sw.includes('shirarabic-v22'),'service worker cache bumped round 19');
   assert(!sw.includes('.png'),'kosher-safe cache has no image files round 19');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy mentions no video or images round 19');
@@ -902,7 +902,7 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(modeLabel(false,true),'ערבוב פעיל','mode shuffle');
   assert.strictEqual(modeLabel(true,true),'חזרה פעילה · ערבוב פעיל','mode both');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21'),'service worker cache bumped round 20');
+  assert(sw.includes('shirarabic-v22'),'service worker cache bumped round 20');
   assert(!sw.includes('.png'),'kosher-safe cache has no image files round 20');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy mentions no video or images round 20');
@@ -927,7 +927,7 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(tempoLabel(1,20),'שינה בעוד 20 דק׳','tempo sleep');
   assert.strictEqual(tempoLabel(0.75,5),'מהירות 0.75× · שינה בעוד 5 דק׳','tempo both');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21'),'service worker cache bumped round 21');
+  assert(sw.includes('shirarabic-v22'),'service worker cache bumped round 21');
   assert(!sw.includes('.png'),'kosher-safe cache has no image files round 21');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy mentions no video or images round 21');
@@ -955,7 +955,7 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(loopLabel(null,null,true),'חזרה על שורה פעילה','loop line');
   assert.strictEqual(loopLabel(3665,3725,true),'קטע חוזר 1:01:05–1:02:05 · חזרה על שורה פעילה','loop both hour');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21'),'service worker cache bumped round 22');
+  assert(sw.includes('shirarabic-v22'),'service worker cache bumped round 22');
   assert(!sw.includes('.png'),'kosher-safe cache has no image files round 22');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy mentions no video or images round 22');
@@ -971,7 +971,7 @@ for(const f of ['index.html','audio.html']){
 }
 {
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21'),'service worker cache bumped');
+  assert(sw.includes('shirarabic-v22'),'service worker cache bumped');
   assert(!sw.includes('.png'),'kosher-safe cache has no image files white fix');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy mentions no video or images white fix');
@@ -1006,7 +1006,7 @@ for(const f of ['index.html','audio.html']){
 }
 {
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21')&&!sw.includes('.png'),'cache v21, kosher-safe');
+  assert(sw.includes('shirarabic-v22')&&!sw.includes('.png'),'cache v22, kosher-safe');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy clean play-all round');
   assert(audio.includes('AUDIO_ONLY')||audio.includes('img{display:none!important}'),'kosher no images play-all round');
@@ -1039,7 +1039,7 @@ for(const f of ['index.html','audio.html']){
   assert(songSearchLabel(0,-1,0).includes('לא נמצאה'),'honest empty label');
   assert.strictEqual(songSearchLabel(3,1,5),'נמצאו 3 שורות · עכשיו בשורה 5 (2 מתוך 3) · לחץ שוב לקפוץ לבאה','count label');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21')&&!sw.includes('.png'),'cache v21, kosher-safe');
+  assert(sw.includes('shirarabic-v22')&&!sw.includes('.png'),'cache v22, kosher-safe');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy clean round 23');
   assert(audio.includes('img{display:none!important}'),'kosher images hidden round 23');
@@ -1070,7 +1070,7 @@ for(const f of ['index.html','audio.html']){
   assert(savedWordsLabel(0,3).includes('לא נמצאה'),'honest no-match saved label');
   assert(savedWordsLabel(2,5).includes('2 מתוך 5'),'saved count label');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21')&&!sw.includes('.png'),'cache v21, kosher-safe');
+  assert(sw.includes('shirarabic-v22')&&!sw.includes('.png'),'cache v22, kosher-safe');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy clean round 24');
   assert(audio.includes('img{display:none!important}'),'kosher images hidden round 24');
@@ -1108,11 +1108,52 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(shouldStopAfter25('abc','xyz'),false,'stop does not leak to next song');
   assert.strictEqual(shouldStopAfter25('','abc'),false,'no flag, no stop');
   const sw=fs.readFileSync('sw.js','utf8');
-  assert(sw.includes('shirarabic-v21')&&!sw.includes('.png'),'cache v21, kosher-safe');
+  assert(sw.includes('shirarabic-v22')&&!sw.includes('.png'),'cache v22, kosher-safe');
   const audio=fs.readFileSync('audio.html','utf8');
   assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy clean round 25');
   assert(audio.includes('img{display:none!important}'),'kosher images hidden round 25');
   const block=s.slice(s.indexOf('renovation25Style'));
   const ablock=audio.slice(audio.indexOf('renovation25Style'));
   assert.strictEqual(block,ablock,'round 25 block identical on both sites');
+}
+
+// round 26: continue where you left off, both sites
+{
+  for(const f of ['index.html','audio.html']){
+    const s=fs.readFileSync(f,'utf8');
+    assert(s.includes('renovation26Style')&&s.includes('renovation26Script'),f+': round 26 present');
+    const style=s.slice(s.indexOf('renovation26Style'),s.indexOf('renovation26Script'));
+    assert(style.includes('@media(min-width:901px)'),f+': desktop-only thin resume bar round 26');
+    assert(!style.includes('@media(max-width:'),f+': no phone-width overrides in round 26');
+    assert(s.includes('resumeBtn')&&s.includes('המשך מאיפה שעצרת'),f+': resume button wired');
+    assert(s.includes('resumeForgetBtn')&&s.includes('שכח את המקום'),f+': forget resume place');
+    assert(s.includes('resumeStatus')&&s.includes('aria-live="polite"'),f+': honest live status round 26');
+    assert(s.includes('localStorage.setItem(KEY')&&s.includes('player.seekTo(p.t,true)'),f+': resume saved and seeked');
+    assert(!s.includes('רומנטי')&&!s.includes('עדכן עכשיו'),f+': clean, silent update round 26');
+  }
+  const s=fs.readFileSync('index.html','utf8');
+  const r26=s.indexOf('renovation26Script');const a=s.indexOf('function resumeClock',r26),b=s.indexOf('window.__resumeClock',a);
+  assert(a>=0&&b>a,'resume section');
+  eval(s.slice(a,b)+';globalThis.__r26={resumeClock:resumeClock,resumeClean:resumeClean,resumeValid:resumeValid,resumeLabel:resumeLabel,shouldSaveResume:shouldSaveResume};');
+  const resumeClock26=globalThis.__r26.resumeClock,resumeClean26=globalThis.__r26.resumeClean,resumeValid26=globalThis.__r26.resumeValid,resumeLabel26=globalThis.__r26.resumeLabel,shouldSaveResume26=globalThis.__r26.shouldSaveResume;
+  assert.strictEqual(resumeClock26(75),'1:15','resume clock');
+  assert.strictEqual(resumeClean26({id:'bad id!',t:60}),null,'bad id rejected');
+  assert.strictEqual(resumeClean26({id:'abc123_-XY',t:5,d:300}),null,'too early, nothing to resume');
+  assert.strictEqual(resumeClean26({id:'abc123_-XY',t:295,d:300}),null,'near end, nothing to resume');
+  assert.deepStrictEqual(resumeClean26({id:'abc123_-XY',title:'אנתה עומרי',sub:'',t:75.9,d:300,at:1000}),{id:'abc123_-XY',title:'אנתה עומרי',sub:'',t:75,d:300,at:1000},'resume point normalized');
+  assert.strictEqual(resumeValid26({id:'abc123_-XY',t:75,d:300,at:1000},1000+31*24*60*60*1000),false,'stale resume expires');
+  assert.strictEqual(resumeValid26({id:'abc123_-XY',t:75,d:300,at:1000},1000+60*1000),true,'fresh resume valid');
+  assert(resumeLabel26(null).includes('אין מקום שמור'),'honest empty resume label');
+  assert(resumeLabel26({id:'abc123_-XY',title:'אנתה עומרי',t:75,d:300}).includes('אנתה עומרי (1:15)'),'resume label shows song and place before tapping');
+  assert.strictEqual(shouldSaveResume26(75,300),true,'save mid-song');
+  assert.strictEqual(shouldSaveResume26(5,300),false,'do not save intro seconds');
+  assert.strictEqual(shouldSaveResume26(295,300),false,'do not save near end');
+  const sw=fs.readFileSync('sw.js','utf8');
+  assert(sw.includes('shirarabic-v22')&&!sw.includes('.png'),'cache v22, kosher-safe');
+  const audio=fs.readFileSync('audio.html','utf8');
+  assert(!audio.includes('סרטון')&&!audio.includes('תמונ'),'kosher copy clean round 26');
+  assert(audio.includes('img{display:none!important}'),'kosher images hidden round 26');
+  const block=s.slice(s.indexOf('renovation26Style'));
+  const ablock=audio.slice(audio.indexOf('renovation26Style'));
+  assert.strictEqual(block,ablock,'round 26 block identical on both sites');
 }

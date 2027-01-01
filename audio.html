@@ -11457,6 +11457,135 @@ html,body{overflow-x:clip}
   setInterval(paint,900);
 })();
 </script>
+<style id="renovation26Style">
+/* round 26: continue where you left off (app parity), thin and clear */
+.resume-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;max-width:100%}
+.resume-bar button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:normal;text-align:start}
+.resume-bar button:focus-visible{outline:2px solid var(--gold2,#d9b45c);outline-offset:2px}
+.resume-bar .rb-status{flex:1 1 100%;font-size:.9rem;font-weight:700;color:var(--reno-ink,#eef3ef);opacity:.92;min-height:1.2em}
+@media(min-width:901px){.resume-bar button{min-height:36px;font-size:.88rem}.resume-bar{max-width:760px;margin-inline:auto}}
+</style>
+<script id="renovation26Script">
+(function(){
+  "use strict";
+  function resumeClock(sec){
+    sec=Math.max(0,Math.round(Number(sec)||0));
+    var m=Math.floor(sec/60),s=sec%60;
+    return m+":"+(s<10?"0":"")+s;
+  }
+  function resumeClean(p){
+    if(!p||typeof p!=="object")return null;
+    var id=String(p.id||"");
+    if(!/^[A-Za-z0-9_-]{6,20}$/.test(id))return null;
+    var t=Math.floor(Number(p.t)||0),d=Math.floor(Number(p.d)||0),at=Number(p.at)||0;
+    if(t<8)return null;
+    if(d>0&&d-t<=12)return null;
+    return {id:id,title:String(p.title||"השיר האחרון"),sub:String(p.sub||""),t:t,d:d,at:at};
+  }
+  function resumeValid(p,now){
+    var c=resumeClean(p);
+    if(!c)return false;
+    if(!c.at)return true;
+    var age=(Number(now)||Date.now())-c.at;
+    return age>=-60000&&age<=30*24*60*60*1000;
+  }
+  function resumeLabel(p){
+    var c=resumeClean(p);
+    if(!c)return "אין מקום שמור להמשיך ממנו";
+    return "▶ המשך מאיפה שעצרת · "+c.title+" ("+resumeClock(c.t)+")";
+  }
+  function shouldSaveResume(t,d){
+    t=Number(t)||0;d=Number(d)||0;
+    return t>=8&&d>0&&(d-t)>12;
+  }
+  window.__resumeClock=resumeClock;
+  window.__resumeClean=resumeClean;
+  window.__resumeValid=resumeValid;
+  window.__resumeLabel=resumeLabel;
+  window.__shouldSaveResume=shouldSaveResume;
+  var lyrics=document.getElementById("lyrics");
+  if(!lyrics||document.getElementById("resumeBar"))return;
+  var KEY="resumePoint";
+  var wrap=document.createElement("div");
+  wrap.className="resume-bar";wrap.id="resumeBar";wrap.hidden=true;
+  wrap.innerHTML='<button type="button" id="resumeBtn">המשך מאיפה שעצרת</button>'+
+    '<button type="button" id="resumeForgetBtn">✕ שכח את המקום</button>'+
+    '<span class="rb-status" id="resumeStatus" role="status" aria-live="polite"></span>';
+  var anchor=document.getElementById("songActions")||document.getElementById("savedWords")||document.getElementById("songSearch");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor.nextSibling);
+  else lyrics.parentNode.insertBefore(wrap,lyrics);
+  var btn=document.getElementById("resumeBtn"),
+      forget=document.getElementById("resumeForgetBtn"),
+      status=document.getElementById("resumeStatus");
+  function load(){
+    try{
+      var p=JSON.parse(localStorage.getItem(KEY)||"null");
+      return resumeValid(p,Date.now())?resumeClean(p):null;
+    }catch(e){return null;}
+  }
+  function clearSaved(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+  }
+  function currentId(){
+    return (window.currentVideo&&window.currentVideo.id)||"";
+  }
+  function paint(){
+    var p=load();
+    if(!p||p.id===currentId()){wrap.hidden=true;return;}
+    wrap.hidden=false;
+    btn.textContent=resumeLabel(p);
+    btn.setAttribute("aria-label",btn.textContent+" — לחץ כדי להמשיך משם");
+    forget.setAttribute("aria-label","שכח את המקום השמור של "+p.title);
+  }
+  btn.addEventListener("click",function(){
+    var p=load();
+    if(!p){paint();return;}
+    status.textContent="ממשיך מאיפה שעצרת ("+resumeClock(p.t)+")";
+    if(typeof toast==="function")toast(status.textContent);
+    if(typeof loadVideo==="function")loadVideo(p.id,p.title,p.sub);
+    if(typeof fetchLyrics==="function")fetchLyrics(p.sub||p.title,{id:p.id});
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      try{
+        if(window.playerReady&&window.player&&player.seekTo){
+          player.seekTo(p.t,true);
+          if(player.playVideo)player.playVideo();
+          clearInterval(iv);paint();return;
+        }
+      }catch(e){}
+      if(tries>=24)clearInterval(iv);
+    },500);
+    paint();
+  });
+  forget.addEventListener("click",function(){
+    clearSaved();paint();
+    status.textContent="שכחתי את המקום — אפשר להתחיל מהתחלה";
+    if(typeof toast==="function")toast(status.textContent);
+  });
+  function saveTick(){
+    try{
+      var id=currentId();
+      if(!id||!window.playerReady||!window.player||!player.getCurrentTime)return;
+      var t=player.getCurrentTime()||0,d=player.getDuration?player.getDuration()||0:0;
+      if(shouldSaveResume(t,d)){
+        localStorage.setItem(KEY,JSON.stringify({
+          id:id,
+          title:(window.currentVideo&&window.currentVideo.title)||"השיר האחרון",
+          sub:(window.currentVideo&&window.currentVideo.sub)||"",
+          t:Math.floor(t),d:Math.floor(d),at:Date.now()
+        }));
+      }else if(d>0&&d-t<=12){
+        var p=load();
+        if(p&&p.id===id)clearSaved();
+      }
+    }catch(e){}
+    paint();
+  }
+  paint();
+  setInterval(saveTick,2000);
+})();
+</script>
 </body>
 
 </html>
