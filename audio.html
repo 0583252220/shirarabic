@@ -11586,6 +11586,171 @@ html,body{overflow-x:clip}
   setInterval(saveTick,2000);
 })();
 </script>
+<style id="renovation27Style">
+/* round 27: yearly listening summary (app parity), thin and clear */
+.year-summary{margin:4px 0 10px;max-width:100%}
+.year-summary>button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:normal;text-align:start}
+.year-summary>button:focus-visible,.ys-panel button:focus-visible{outline:2px solid var(--gold2,#d9b45c);outline-offset:2px}
+.ys-panel{margin-top:6px;padding:8px;border:1px solid var(--reno-line,rgba(255,255,255,.22));border-radius:14px;background:var(--reno-panel,rgba(11,16,15,.92));color:var(--reno-ink,#eef3ef)}
+.ys-panel[hidden]{display:none!important}
+.ys-lines{margin:2px 2px 8px;font-size:.95rem;font-weight:700;line-height:1.7;overflow-wrap:anywhere}
+.ys-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ys-row button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--reno-line,rgba(255,255,255,.22));background:rgba(11,16,15,.92);color:var(--reno-ink,#eef3ef);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:normal}
+.ys-status{flex:1 1 100%;font-size:.9rem;font-weight:700;opacity:.92;min-height:1.2em}
+@media(min-width:901px){.year-summary>button,.ys-row button{min-height:36px;font-size:.88rem}.year-summary{max-width:760px;margin-inline:auto}}
+</style>
+<script id="renovation27Script">
+(function(){
+  "use strict";
+  function statsDayKey(d){
+    d=d instanceof Date?d:new Date(d);
+    if(isNaN(d.getTime()))return "";
+    var m=d.getMonth()+1,day=d.getDate();
+    return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+  }
+  function statsClean(p,year){
+    year=Math.floor(Number(year)||new Date().getFullYear());
+    var out={year:year,seconds:0,plays:{},days:{}};
+    if(!p||typeof p!=="object"||Math.floor(Number(p.year)||0)!==year)return out;
+    out.seconds=Math.min(366*24*60*60,Math.max(0,Math.floor(Number(p.seconds)||0)));
+    var plays=(p.plays&&typeof p.plays==="object")?p.plays:{};
+    Object.keys(plays).slice(0,500).forEach(function(id){
+      if(!/^[A-Za-z0-9_-]{6,20}$/.test(id))return;
+      var e=plays[id]||{},count=Math.min(100000,Math.max(0,Math.floor(Number(e.count)||0)));
+      if(!count)return;
+      out.plays[id]={title:String(e.title||"שיר").slice(0,120),count:count};
+    });
+    var days=(p.days&&typeof p.days==="object")?p.days:{};
+    Object.keys(days).forEach(function(k){
+      if(new RegExp("^"+year+"-\\d{2}-\\d{2}$").test(k))out.days[k]=1;
+    });
+    return out;
+  }
+  function statsTop(p){
+    var s=statsClean(p,p&&p.year),best=null;
+    Object.keys(s.plays).forEach(function(id){
+      var e=s.plays[id];
+      if(!best||e.count>best.count)best={id:id,title:e.title,count:e.count};
+    });
+    return best;
+  }
+  function statsTotals(p){
+    var s=statsClean(p,p&&p.year),plays=0;
+    Object.keys(s.plays).forEach(function(id){plays+=s.plays[id].count;});
+    return {year:s.year,seconds:s.seconds,plays:plays,songs:Object.keys(s.plays).length,
+      days:Object.keys(s.days).length,top:statsTop(s)};
+  }
+  function statsTimeLabel(sec){
+    sec=Math.max(0,Math.floor(Number(sec)||0));
+    if(sec<60)return "פחות מדקה";
+    var mins=Math.floor(sec/60),h=Math.floor(mins/60),m=mins%60;
+    if(!h)return mins+(mins===1?" דקה":" דקות");
+    var hs=h===1?"שעה":h+" שעות";
+    if(!m)return hs;
+    return hs+" ו־"+m+(m===1?" דקה":" דקות");
+  }
+  function statsSummaryLabel(p){
+    var t=statsTotals(p);
+    if(!t.plays&&!t.seconds)
+      return "עוד לא נספרה האזנה השנה — נגן שיר והסיכום יתמלא לבד";
+    var parts=["השנה שמעת "+statsTimeLabel(t.seconds),
+      t.plays+(t.plays===1?" שיר התחיל":" שירים התחילו"),
+      t.songs+(t.songs===1?" שיר שונה":" שירים שונים"),
+      t.days+(t.days===1?" יום האזנה":" ימי האזנה")];
+    if(t.top)parts.push("הכי הרבה: "+t.top.title+" ("+t.top.count+(t.top.count===1?" פעם":" פעמים")+")");
+    return parts.join(" · ");
+  }
+  window.__statsDayKey=statsDayKey;
+  window.__statsClean=statsClean;
+  window.__statsTop=statsTop;
+  window.__statsTotals=statsTotals;
+  window.__statsTimeLabel=statsTimeLabel;
+  window.__statsSummaryLabel=statsSummaryLabel;
+  var historyList=document.getElementById("historyList");
+  if(!historyList||document.getElementById("yearSummary"))return;
+  var KEY="shirarabic:listenStats";
+  var wrap=document.createElement("div");
+  wrap.className="year-summary";wrap.id="yearSummary";
+  wrap.innerHTML='<button type="button" id="yearSummaryToggle" aria-expanded="false" aria-controls="yearSummaryPanel">סיכום האזנה השנה</button>'+
+    '<div class="ys-panel" id="yearSummaryPanel" hidden>'+
+    '<p class="ys-lines" id="yearSummaryLines"></p>'+
+    '<div class="ys-row"><button type="button" id="yearSummaryCopy">העתק סיכום</button>'+
+    '<button type="button" id="yearSummaryReset">אפס סיכום</button>'+
+    '<span class="ys-status" id="yearSummaryStatus" role="status" aria-live="polite"></span></div></div>';
+  historyList.parentNode.insertBefore(wrap,historyList);
+  var toggle=document.getElementById("yearSummaryToggle"),
+      panel=document.getElementById("yearSummaryPanel"),
+      lines=document.getElementById("yearSummaryLines"),
+      copyBtn=document.getElementById("yearSummaryCopy"),
+      resetBtn=document.getElementById("yearSummaryReset"),
+      status=document.getElementById("yearSummaryStatus");
+  var backup=null,lastCountedId="";
+  function load(){
+    try{return statsClean(JSON.parse(localStorage.getItem(KEY)||"null"),new Date().getFullYear());}
+    catch(e){return statsClean(null,new Date().getFullYear());}
+  }
+  function save(s){
+    try{localStorage.setItem(KEY,JSON.stringify(statsClean(s,new Date().getFullYear())));}catch(e){}
+  }
+  function paint(){
+    var s=load(),t=statsTotals(s);
+    toggle.textContent="סיכום האזנה השנה"+(t.seconds>=60?" · "+statsTimeLabel(t.seconds):"");
+    toggle.setAttribute("aria-label",toggle.textContent+" — לחץ לפתוח");
+    lines.textContent=statsSummaryLabel(s);
+  }
+  toggle.addEventListener("click",function(){
+    panel.hidden=!panel.hidden;
+    toggle.setAttribute("aria-expanded",panel.hidden?"false":"true");
+    if(!panel.hidden)paint();
+  });
+  copyBtn.addEventListener("click",function(){
+    var text="הסיכום שלי ב־shirarabic: "+statsSummaryLabel(load());
+    function done(ok){
+      status.textContent=ok?"הסיכום הועתק — אפשר להדביק ולשתף":"לא הצלחתי להעתיק כאן — הסיכום כתוב למעלה";
+      if(typeof toast==="function")toast(status.textContent);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});
+    else done(false);
+  });
+  resetBtn.addEventListener("click",function(){
+    backup=load();
+    save(statsClean(null,new Date().getFullYear()));
+    lastCountedId="";paint();
+    status.textContent="הסיכום אופס · ";
+    var undo=document.createElement("button");undo.type="button";undo.textContent="בטל איפוס";
+    undo.addEventListener("click",function(){
+      if(backup)save(backup);
+      backup=null;paint();
+      status.textContent="הסיכום חזר כמו שהיה";
+    });
+    status.appendChild(undo);
+  });
+  function tick(){
+    try{
+      var id=(window.currentVideo&&window.currentVideo.id)||"";
+      var state=(window.playerReady&&window.player&&player.getPlayerState)?player.getPlayerState():-1;
+      if(state===0)lastCountedId="";
+      if(state===1&&/^[A-Za-z0-9_-]{6,20}$/.test(id)){
+        var s=load();
+        s.seconds+=2;
+        s.days[statsDayKey(new Date())]=1;
+        if(lastCountedId!==id){
+          var title=(window.currentVideo&&window.currentVideo.title)||"שיר";
+          if(!s.plays[id])s.plays[id]={title:String(title).slice(0,120),count:0};
+          s.plays[id].title=String(title).slice(0,120);
+          s.plays[id].count++;
+          lastCountedId=id;
+        }
+        save(s);
+      }
+    }catch(e){}
+    paint();
+  }
+  paint();
+  setInterval(tick,2000);
+})();
+</script>
 </body>
 
 </html>
