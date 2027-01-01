@@ -61,9 +61,23 @@ for(const f of ['index.html','audio.html']){
   assert(s.includes('libraryAddAllStyle')&&s.includes('הוסף הכל לתור'),f+': add all to queue');
   assert(s.includes('__addAllToQueue')&&s.includes('כל השירים כבר בתור'),f+': add-all keeps queue');
   assert(s.includes('function searchQueryVariants')&&s.includes('searchQueryVariants(ar, raw)'),f+': search variants');
+  // renovation: Farid + nikud + short + exact line + sources dialog
+  assert(s.includes('renovationStyle')&&s.includes('renovationScript'),f+': renovation present');
+  assert(s.includes('חכאית גרמי')&&s.includes('حكاية غرامي')&&s.includes('פריד אלאטרש'),f+': Farid Hakayat Gharami');
+  assert(s.includes('אול המיסה')&&s.includes('ארביע')&&s.includes('בנאדי עליך'),f+': Farid songs');
+  assert(s.includes('חִכַאיִת')&&s.includes('גַּרְמִי')&&s.includes('nikudify')&&s.includes('ניקוד פיוטים'),f+': nikud piyutim');
+  assert(s.includes('toggleShort')&&s.includes('גרסה קצרה לשיר ארוך'),f+': short version');
+  assert(s.includes('__manualLine')&&s.includes('block:"center"'),f+': exact line tracking centered');
+  assert(s.includes('sourcesDialog')&&s.includes('מילים, מקורות ותעתיק'),f+': sources dialog');
+  assert(s.includes('searchLyricsOvh')&&s.includes('mergeLyricLines'),f+': parallel lyric sources merged');
+  assert(s.includes('openPlaylist')&&s.includes('אלבומים ורשימות'),f+': albums and playlists');
+  assert(s.includes('isArabicSongResult'),f+': arabic-only search gate');
+  assert(!s.includes('רומנטי'),f+': still clean framing');
 }
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
+assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
 const sw=fs.readFileSync('sw.js','utf8');
 assert(sw.includes('shirarabic-v3')&&sw.includes('./audio.html'),'sw caches audio separately');
+
 console.log('all ui-wiring cases passed');

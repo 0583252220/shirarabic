@@ -182,4 +182,27 @@ check('backup restore replaces site keys, keeps foreign',
   dstStore.dump()['other-app'] === 'keep');
 
 if (failures) { console.error(failures + ' failures'); process.exit(1); }
+
+/* --- renovation: playlists, arabic-only gate, lyric merge --- */
+const pl = parseSearchItems({items:[
+  {url:'/playlist?list=PL123456789', title:'فريد الأطرش أجمل الأغاني', uploaderName:'قناة'},
+  {id:{playlistId:'PL987654321'}, snippet:{title:'Fairuz album', channelTitle:'Fairuz'}},
+  {url:'/watch?v=abcdefghijk', title:'فيروز نسم علينا الهوى', uploaderName:'x'}
+]});
+check('playlists parsed as albums/lists', pl.filter(x=>x.kind==='playlist').length===2 && pl[0].playlistId==='PL123456789');
+check('song still parsed', pl.some(x=>x.kind==='song'&&x.id==='abcdefghijk'));
+const gateState={ar:'فيروز',raw:'פיירוז',results:[],byId:{}};
+mergeResults(gateState,[
+  {id:'aaaaaaaaaaa',title:'Stefan Legar - new song',sub:'someone',kind:'song'},
+  {id:'bbbbbbbbbbb',title:'فيروز نسم علينا الهوى',sub:'Fairuz',kind:'song'},
+  {id:'ccccccccccc',title:'Fairuz Nassam Alayna',sub:'Fairuz',kind:'song'}
+]);
+check('unrelated non-arabic result rejected', !gateState.byId['aaaaaaaaaaa']);
+check('arabic and known-artist results kept', !!gateState.byId['bbbbbbbbbbb'] && !!gateState.byId['ccccccccccc']);
+const merged = mergeLyricLines(
+  [{ar:'حكاية غرامي حكاية طويلة',he:'חכאית גרמי חכאיה טוילה',t:10},
+   {ar:'يا حبيبي قلبي بيدعي لك',he:'יא חביבי קלבי בידעילך',t:60}],
+  'حكاية غرامي حكاية طويلة\nبدايتها ذكرى الليالي الجميلة\nوحرماني منها ما بين يوم وليلة\nيا حبيبي قلبي بيدعي لك');
+check('lyric sources merged with timing kept', merged.length===4 && merged[0].t===10 && merged[3].t===60 && merged.every(L=>L.t!=null));
+
 console.log('all lyrics/search cases passed');
