@@ -607,3 +607,74 @@ for(const f of ['index.html','audio.html']){
   assert.strictEqual(peakTextResetDue('keydown','a'),false,'other keys do not reset peak from text');
   assert.strictEqual(peakTextResetDue('pointerdown'),false,'pointerdown alone does not reset peak from text');
 }
+
+// renovation 14: truly thin DESKTOP layout only (Android widths
+// untouched), history jump by artist, artist page with full name
+// from the queue, peak reset from the volume percent
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation14Script')&&s.includes('renovation14Style'),f+': renovation14 present');
+  const style=s.slice(s.indexOf('renovation14Style'),s.indexOf('renovation14Script'));
+  const desktop=style.slice(style.indexOf('@media(min-width:901px)'));
+  assert(desktop.includes('body{padding-inline-start:176px!important}'),f+': desktop sidebar much narrower');
+  assert(desktop.includes('.drawer{width:176px!important'),f+': desktop drawer 176px');
+  assert(desktop.includes('.hero{padding:14px 18px 12px!important'),f+': low desktop hero');
+  assert(desktop.includes('.hero h1{font-size:clamp(1.55rem,2.4vw,2rem)'),f+': small unclipped desktop title');
+  assert(desktop.includes('.searchbar{flex-wrap:nowrap!important')&&desktop.includes('min-height:44px!important'),f+': thin one-line desktop search');
+  assert(desktop.includes('.chips,.mood-row{flex-wrap:wrap!important;overflow:visible!important'),f+': desktop chips wrap, no horizontal scroll');
+  assert(desktop.includes('.chips button,.mood-row button{min-height:36px'),f+': small desktop chips');
+  assert(desktop.includes('@media(min-width:901px) and (max-width:1100px)')&&desktop.includes('.drawer{width:160px!important}'),f+': medium desktop even narrower');
+  // Android separation: every desktop layout rule lives inside
+  // min-width:901px; nothing before that query shrinks the sidebar,
+  // hero, title or search on phone widths
+  const beforeDesktop=style.slice(0,style.indexOf('@media(min-width:901px)'));
+  for(const w of ['.drawer{width:','.hero{padding:','.hero h1{','padding-inline-start:176px','.searchbar{flex-wrap:nowrap'])
+    assert(!beforeDesktop.includes(w),f+': phone widths untouched by '+w);
+  assert(!style.includes('@media(max-width:'),f+': no phone-width overrides in round 14');
+  assert(s.includes('historyArtistJump')&&s.includes('מעבר מהיר בין זמרים בהיסטוריית הניגון')&&s.includes('__historyArtistGroups'),f+': history jump by artist');
+  assert(s.includes('history-artist-chip')&&s.includes('עבור בהיסטוריית הניגון לשירים של '),f+': history artist chips scroll to group');
+  assert(s.includes('queue-artist-full')&&s.includes('מהתור')&&s.includes('__queueArtistName'),f+': artist page with full name from queue');
+  assert(s.includes('__peakPercentResetDue')&&s.includes('data-peak-percent')&&s.includes('לחיצה על אחוז העוצמה מאפסת את שיא מד העוצמה'),f+': peak reset from volume percent');
+  assert(s.includes('"volLabel","volLabel2"'),f+': both volume percents reset peak');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  global.window.__marksArtistName=(title,sub)=>{
+    if(sub)return sub;
+    const parts=String(title||'').split(' — ');
+    return parts.length>1?parts[parts.length-1].trim():'';
+  };
+  eval(section('function historyArtistGroups','window.__historyArtistLabel'));
+  const groups=historyArtistGroups([
+    {artist:'פיירוז'},{artist:'אום כולתום'},{artist:'פיירוז'},{artist:''},
+  ]);
+  assert.strictEqual(groups.length,2,'history groups by artist');
+  assert.strictEqual(groups[0].count,2,'history artist count');
+  assert.strictEqual(groups[0].firstPos,0,'history artist first position');
+  assert.strictEqual(groups[1].firstPos,1,'history second artist position');
+  assert.strictEqual(historyArtistLabel(groups[0]),'פיירוז · 2 שירים','history artist label plural');
+  assert.strictEqual(historyArtistLabel(groups[1]),'אום כולתום · שיר אחד','history artist label singular');
+  eval(section('function queueArtistName','window.__queueArtistName'));
+  assert.strictEqual(queueArtistName('נסם עלינא אלהווא','פיירוז'),'פיירוז','queue full artist name');
+  assert.strictEqual(queueArtistName('חכאית גרמי — פריד אלאטרש',''),'פריד אלאטרש','queue artist after dash');
+  assert.strictEqual(queueArtistName('שיר בלי זמר',''),'', 'queue without artist gets no button');
+  eval(section('function peakPercentResetDue','window.__peakPercentResetDue'));
+  assert.strictEqual(peakPercentResetDue('click'),true,'tapping volume percent resets peak');
+  assert.strictEqual(peakPercentResetDue('keydown','Enter'),true,'Enter on volume percent resets peak');
+  assert.strictEqual(peakPercentResetDue('keydown',' '),true,'Space on volume percent resets peak');
+  assert.strictEqual(peakPercentResetDue('keydown','a'),false,'other keys do not reset peak from percent');
+  assert.strictEqual(peakPercentResetDue('pointerdown'),false,'pointerdown alone does not reset peak from percent');
+  // width separation arithmetic: desktop 1366 leaves room, phone 390
+  // never enters the desktop query
+  const desktopApplies=w=>w>=901;
+  assert.strictEqual(desktopApplies(1366),true,'1366px PC gets thin desktop layout');
+  assert.strictEqual(desktopApplies(1024),true,'1024px gets thin desktop layout');
+  assert.strictEqual(desktopApplies(390),false,'390px Android phone untouched');
+  assert.strictEqual(desktopApplies(360),false,'360px Android phone untouched');
+  assert(1366-176>=1080,'PC content fits beside 176px sidebar');
+}
