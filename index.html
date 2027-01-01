@@ -9213,10 +9213,11 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     }
     bar.hidden=false;
     bar.innerHTML="";
+    var jumpLab=document.createElement("span");jumpLab.textContent="קפיצה לאות:";jumpLab.style.cssText="flex:0 0 auto;align-self:center;font-weight:700;opacity:.85";bar.appendChild(jumpLab);
     groups.forEach(function(g){
       var b=document.createElement("button");
       b.type="button"; b.className="artist-group-chip";
-      b.textContent=g.key+" · "+g.count;
+      b.textContent=g.key+" ("+g.count+")";
       b.setAttribute("aria-label","עבור לקבוצת "+g.key+" בדף הזמר, "+g.count+" תוצאות");
       b.addEventListener("click",function(){
         var target=cards[g.firstPos];
@@ -9379,10 +9380,11 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     }
     bar.hidden=false;
     bar.innerHTML="";
+    var jumpLab=document.createElement("span");jumpLab.textContent="קפיצה לאות:";jumpLab.style.cssText="flex:0 0 auto;align-self:center;font-weight:700;opacity:.85";bar.appendChild(jumpLab);
     groups.forEach(function(g){
       var b=document.createElement("button");
       b.type="button"; b.className="search-group-chip";
-      b.textContent=g.key+" · "+g.count;
+      b.textContent=g.key+" ("+g.count+")";
       b.setAttribute("aria-label","עבור לקבוצת "+g.key+" בתוצאות החיפוש, "+g.count+" תוצאות");
       b.addEventListener("click",function(){
         var target=cards[g.firstPos];
@@ -9508,10 +9510,11 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
       bar.setAttribute("data-sig",sig);
       bar.hidden=false;
       bar.innerHTML="";
+      var jumpLab=document.createElement("span");jumpLab.textContent="קפיצה לאות:";jumpLab.style.cssText="flex:0 0 auto;align-self:center;font-weight:700;opacity:.85";bar.appendChild(jumpLab);
       groups.forEach(function(g){
         var b=document.createElement("button");
         b.type="button"; b.className="library-group-chip";
-        b.textContent=g.key+" · "+g.count;
+        b.textContent=g.key+" ("+g.count+")";
         b.setAttribute("aria-label","עבור לקבוצת "+g.key+" בספרייה, "+
           libraryListNames[id]+", "+g.count+" שירים");
         b.addEventListener("click",function(){
