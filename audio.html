@@ -8346,6 +8346,19 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     return Math.max(c,p-2);
   }
   window.__micPeakNext=micPeakNext;
+  function micPeakResetValue(current){
+    return Math.max(0,Math.min(100,Number(current)||0));
+  }
+  window.__micPeakResetValue=micPeakResetValue;
+  window.__resetMicPeak=function(){
+    micMeterPeak=micPeakResetValue(micMeterLevel);
+    micPeakAt=Date.now();
+    if(micMeterLevel>0)
+      setMicMeter(micMeterLevel,"מד עוצמה חי · עוצמה "+micMeterLevel+"% · שיא אחרון "+micMeterPeak+"% · "+micLevelState(micMeterLevel),micMeterPeak);
+    else
+      setMicMeter(0,"מד העוצמה כבוי. בדוק עוצמה לפני ההקלטה, כשהשיר מתנגן בקול ברור.",0);
+    return micMeterPeak;
+  };
   function setMicMeter(pct,text,peak){
     var fill=el("syncMicMeterFill"),label=el("syncMicMeterText"),bar=el("syncMicMeterBar");
     var mark=el("syncMicMeterPeak");
@@ -8438,12 +8451,16 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     var box=document.createElement("div");
     box.className="mic-meter"; box.id="syncMicMeter";
     box.innerHTML='<div class="mic-meter-head"><span>מד עוצמה חי</span>'+
-      '<button type="button" id="syncMicPreview">בדוק עוצמת קול לפני ההקלטה</button></div>'+
+      '<span class="mic-meter-actions"><button type="button" id="syncMicPreview">בדוק עוצמת קול לפני ההקלטה</button>'+
+      '<button type="button" id="syncMicPeakReset">אפס שיא</button></span></div>'+
       '<div class="mic-meter-track" id="syncMicMeterBar" role="meter" aria-label="עוצמת קול מהמיקרופון" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+
       '<span id="syncMicMeterFill"></span><span class="mic-meter-peak" id="syncMicMeterPeak" aria-hidden="true" hidden></span></div>'+
       '<p id="syncMicMeterText" role="status">מד העוצמה כבוי. בדוק עוצמה לפני ההקלטה, כשהשיר מתנגן בקול ברור.</p>';
     afterBtn.parentNode.insertBefore(box,afterBtn.nextSibling);
     el("syncMicPreview").addEventListener("click",toggleMicPreview);
+    el("syncMicPeakReset").addEventListener("click",function(){
+      if(window.__resetMicPeak)window.__resetMicPeak();
+    });
   }
   function stopMicTracks(){
     if(micStream)micStream.getTracks().forEach(function(t){t.stop();});
@@ -9134,6 +9151,138 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
 
   ensureSongClusterJumps(); ensureQueueRecoArtist();
   setInterval(function(){ensureSongClusterJumps();ensureQueueRecoArtist();},800);
+})();
+</script>
+<style id="renovation8Style">
+.mic-meter-actions{display:flex;gap:8px;flex-wrap:wrap}
+.artist-group-jump{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:4px 0 8px;scrollbar-width:thin}
+.artist-group-chip{flex:0 0 auto;min-height:44px;border-radius:999px;border:1px solid var(--reno-line,#33514a);background:transparent;color:var(--reno-ink,#eef3ef);font:inherit;font-weight:700;cursor:pointer;padding:7px 13px;white-space:nowrap}
+.artist-group-chip:focus-visible,.mini-artist:focus-visible{outline:3px solid var(--reno-gold,#c9a24b);outline-offset:2px}
+.mini-artist{flex:0 1 auto;min-width:0;max-width:30vw;min-height:44px;border-radius:999px;border:1px solid rgba(255,247,224,.45);background:rgba(255,247,224,.1);color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-artist[hidden]{display:none}
+@media (max-width:520px){.mini-artist{max-width:24vw;padding-inline:9px}}
+</style>
+<script id="renovation8Script">
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+
+  /* ===== quick jump between groups inside the artist page ===== */
+  function artistGroupKey(title){
+    var t=String(title||"").replace(/^אלבום \/ רשימה ·\s*/,"").trim();
+    var m=t.match(/[A-Za-z\u05D0-\u05EA\u0621-\u064A]/);
+    return m?m[0].toUpperCase():"♪";
+  }
+  window.__artistGroupKey=artistGroupKey;
+  function artistGroups(titles){
+    var groups=[],byKey={};
+    (titles||[]).forEach(function(title,pos){
+      var key=artistGroupKey(title);
+      if(!byKey[key]){
+        byKey[key]={key:key,count:0,firstPos:pos};
+        groups.push(byKey[key]);
+      }
+      byKey[key].count++;
+    });
+    return groups;
+  }
+  window.__artistGroups=artistGroups;
+  var artistGroupSig="";
+  function ensureArtistGroupJump(){
+    var sec=el("artistSec"),box=el("artistResults"),status=el("artistStatus");
+    if(!sec||!box||!status)return;
+    var cards=Array.prototype.slice.call(box.querySelectorAll(".result-card"));
+    var titles=cards.map(function(card){
+      var t=card.querySelector(".t")||card.querySelector("b");
+      return t?t.textContent.trim():"";
+    });
+    var groups=artistGroups(titles);
+    var bar=el("artistGroupJump");
+    if(cards.length<6||groups.length<2){
+      if(bar)bar.hidden=true;
+      artistGroupSig="";
+      return;
+    }
+    var sig=titles.join("\n");
+    if(bar&&sig===artistGroupSig){bar.hidden=false;return;}
+    artistGroupSig=sig;
+    if(!bar){
+      bar=document.createElement("div");
+      bar.className="artist-group-jump"; bar.id="artistGroupJump";
+      bar.setAttribute("role","group");
+      bar.setAttribute("aria-label","מעבר מהיר בין קבוצות בדף הזמר");
+      status.parentNode.insertBefore(bar,status.nextSibling);
+    }
+    bar.hidden=false;
+    bar.innerHTML="";
+    groups.forEach(function(g){
+      var b=document.createElement("button");
+      b.type="button"; b.className="artist-group-chip";
+      b.textContent=g.key+" · "+g.count;
+      b.setAttribute("aria-label","עבור לקבוצת "+g.key+" בדף הזמר, "+g.count+" תוצאות");
+      b.addEventListener("click",function(){
+        var target=cards[g.firstPos];
+        if(!target)return;
+        target.setAttribute("tabindex","-1");
+        target.scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(function(){target.focus({preventScroll:true});},350);
+      });
+      bar.appendChild(b);
+    });
+  }
+  window.__ensureArtistGroupJump=ensureArtistGroupJump;
+
+  /* ===== artist page straight from the mini player ===== */
+  function miniArtistName(title,sub){
+    var t=String(title||"").trim(),s=String(sub||"").trim();
+    if(typeof window.__artistFromQuery==="function"){
+      var a=window.__artistFromQuery(t+" "+s);
+      if(a&&a.known&&a.name)return a.name;
+    }
+    if(typeof window.__libraryArtistName==="function"){
+      var fromLib=window.__libraryArtistName(t,s);
+      if(fromLib)return fromLib;
+    }
+    if(typeof window.__recoArtistName==="function"){
+      var fromReco=window.__recoArtistName(t,s,"");
+      if(fromReco)return fromReco;
+    }
+    return "";
+  }
+  window.__miniArtistName=miniArtistName;
+  function ensureMiniArtist(){
+    var mini=el("miniPlayer");
+    if(!mini)return;
+    var btn=el("miniArtistBtn");
+    if(!btn){
+      btn=document.createElement("button");
+      btn.type="button"; btn.className="mini-artist"; btn.id="miniArtistBtn";
+      btn.textContent="דף זמר";
+      btn.addEventListener("click",function(){
+        var artist=btn.getAttribute("data-artist");
+        if(artist&&window.openArtistPage)window.openArtistPage(artist);
+        else if(window.toast)toast("דף הזמר עוד נטען — נסה שוב בעוד רגע");
+      });
+      var next=el("miniNext");
+      if(next)mini.insertBefore(btn,next); else mini.appendChild(btn);
+    }
+    var cv=window.currentVideo;
+    var artist=cv?miniArtistName(cv.title,cv.sub):"";
+    if(artist){
+      btn.hidden=false;
+      btn.setAttribute("data-artist",artist);
+      btn.setAttribute("aria-label","פתח דף זמר של "+artist+" מהמיני־נגן");
+      btn.title="דף זמר: "+artist;
+    }else{
+      btn.hidden=true;
+      btn.removeAttribute("data-artist");
+      btn.removeAttribute("title");
+    }
+  }
+  window.__ensureMiniArtist=ensureMiniArtist;
+
+  ensureArtistGroupJump(); ensureMiniArtist();
+  setInterval(function(){ensureArtistGroupJump();ensureMiniArtist();},800);
 })();
 </script>
 </body>

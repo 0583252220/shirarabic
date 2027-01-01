@@ -308,6 +308,53 @@ for(const f of ['index.html','audio.html']){
 }
 
 
+
+// renovation 8: manual mic peak reset, quick jump between groups
+// inside the artist page, artist page from the mini player
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation8Script')&&s.includes('renovation8Style'),f+': renovation8 present');
+  assert(s.includes('syncMicPeakReset')&&s.includes('אפס שיא')&&s.includes('__resetMicPeak'),f+': manual peak reset button');
+  assert(s.includes('__micPeakResetValue')&&s.includes('micMeterPeak=micPeakResetValue(micMeterLevel)'),f+': peak resets to current level');
+  assert(s.includes('artistGroupJump')&&s.includes('מעבר מהיר בין קבוצות בדף הזמר')&&s.includes('__artistGroups'),f+': artist page group jump');
+  assert(s.includes('artist-group-chip')&&s.includes('עבור לקבוצת '),f+': artist group chips scroll to group');
+  assert(s.includes('miniArtistBtn')&&s.includes('mini-artist')&&s.includes('מהמיני־נגן'),f+': artist page from mini player');
+  assert(s.includes('__miniArtistName')&&s.includes('__ensureMiniArtist'),f+': mini artist logic');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  eval(section('function micPeakResetValue','window.__micPeakResetValue'));
+  assert.strictEqual(micPeakResetValue(42),42,'peak reset keeps current level');
+  assert.strictEqual(micPeakResetValue(0),0,'peak reset while idle is zero');
+  assert.strictEqual(micPeakResetValue(140),100,'peak reset caps at 100');
+  eval(section('function artistGroupKey','window.__artistGroups'));
+  const groups=artistGroups(['אינתה עומרי','אול המיסה','בנאדי עליך','אלבום / רשימה · חכאית גרמי','חכאית גרמי']);
+  assert.strictEqual(groups.length,3,'artist results grouped by first letter');
+  assert.strictEqual(groups[0].key,'א','first artist group key');
+  assert.strictEqual(groups[0].count,2,'first artist group count');
+  assert.strictEqual(groups[2].key,'ח','album prefix stripped before grouping');
+  assert.strictEqual(groups[2].firstPos,3,'artist group first position');
+  global.window.__artistFromQuery=function(q){
+    return q.includes('פיירוז')?{name:'פיירוז',known:true}:null;
+  };
+  global.window.__libraryArtistName=function(title,sub){
+    if(sub)return sub;
+    const parts=String(title||'').split(' — ');
+    return parts.length>1?parts[parts.length-1].trim():'';
+  };
+  global.window.__recoArtistName=function(){return '';};
+  eval(section('function miniArtistName','window.__miniArtistName'));
+  assert.strictEqual(miniArtistName('נסם עלינא אלהווא','פיירוז'),'פיירוז','mini player known artist');
+  assert.strictEqual(miniArtistName('חכאית גרמי — פריד אלאטרש',''),'פריד אלאטרש','mini player artist from title');
+  assert.strictEqual(miniArtistName('שיר כלשהו','ערוץ השירים'),'ערוץ השירים','mini player falls back to channel');
+  assert.strictEqual(miniArtistName('שיר בלי זמר',''),'', 'mini player without artist hides button');
+}
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
