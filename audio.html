@@ -8322,7 +8322,7 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
 
   /* ===== calibration from a short microphone recording ===== */
   var micRecorder=null,micStream=null,micChunks=[],micStartSong=0,micTimer=null,micLeft=0;
-  var micPreviewStream=null,micAudioCtx=null,micAnalyser=null,micMeterRaf=0,micMeterLevel=0;
+  var micPreviewStream=null,micAudioCtx=null,micAnalyser=null,micMeterRaf=0,micMeterLevel=0,micMeterPeak=0,micPeakAt=0;
   function micButton(){return el("syncMicCal");}
   function micLevelPercent(rms){
     var n=Number(rms)||0;
@@ -8338,18 +8338,35 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     return "חזק מדי — הנמך קצת כדי שהקול לא ייחתך";
   }
   window.__micLevelState=micLevelState;
-  function setMicMeter(pct,text){
+  function micPeakNext(prev,current,ageMs){
+    var p=Math.max(0,Math.min(100,Number(prev)||0));
+    var c=Math.max(0,Math.min(100,Number(current)||0));
+    if(c>=p)return c;
+    if((Number(ageMs)||0)<1400)return p;
+    return Math.max(c,p-2);
+  }
+  window.__micPeakNext=micPeakNext;
+  function setMicMeter(pct,text,peak){
     var fill=el("syncMicMeterFill"),label=el("syncMicMeterText"),bar=el("syncMicMeterBar");
+    var mark=el("syncMicMeterPeak");
     if(fill)fill.style.width=pct+"%";
-    if(bar)bar.setAttribute("aria-valuenow",String(pct));
+    if(mark){
+      var pv=(peak==null?micMeterPeak:peak);
+      mark.style.insetInlineStart="calc("+pv+"% - 2px)";
+      mark.hidden=!(pv>0);
+    }
+    if(bar){
+      bar.setAttribute("aria-valuenow",String(pct));
+      bar.setAttribute("aria-valuetext","עוצמה "+pct+"%, שיא אחרון "+(peak==null?micMeterPeak:peak)+"%");
+    }
     if(label)label.textContent=text;
   }
   function stopMicMeter(){
     if(micMeterRaf)cancelAnimationFrame(micMeterRaf);
-    micMeterRaf=0; micAnalyser=null; micMeterLevel=0;
+    micMeterRaf=0; micAnalyser=null; micMeterLevel=0; micMeterPeak=0; micPeakAt=0;
     if(micAudioCtx&&micAudioCtx.close)micAudioCtx.close().catch(function(){});
     micAudioCtx=null;
-    setMicMeter(0,"מד העוצמה כבוי. בדוק עוצמה לפני ההקלטה, כשהשיר מתנגן בקול ברור.");
+    setMicMeter(0,"מד העוצמה כבוי. בדוק עוצמה לפני ההקלטה, כשהשיר מתנגן בקול ברור.",0);
   }
   function startMicMeter(stream,mode){
     stopMicMeter();
@@ -8377,7 +8394,11 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
         }
         var pct=micLevelPercent(Math.sqrt(sum/data.length));
         micMeterLevel=Math.max(pct,Math.round(micMeterLevel*0.82));
-        setMicMeter(micMeterLevel,mode+" · עוצמה "+micMeterLevel+"% · "+micLevelState(micMeterLevel));
+        var nowMs=Date.now();
+        if(micMeterLevel>=micMeterPeak)micPeakAt=nowMs;
+        micMeterPeak=micPeakNext(micMeterPeak,micMeterLevel,nowMs-micPeakAt);
+        if(micMeterPeak===micMeterLevel)micPeakAt=nowMs;
+        setMicMeter(micMeterLevel,mode+" · עוצמה "+micMeterLevel+"% · שיא אחרון "+micMeterPeak+"% · "+micLevelState(micMeterLevel),micMeterPeak);
         micMeterRaf=requestAnimationFrame(tick);
       };
       tick();
@@ -8419,7 +8440,7 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     box.innerHTML='<div class="mic-meter-head"><span>מד עוצמה חי</span>'+
       '<button type="button" id="syncMicPreview">בדוק עוצמת קול לפני ההקלטה</button></div>'+
       '<div class="mic-meter-track" id="syncMicMeterBar" role="meter" aria-label="עוצמת קול מהמיקרופון" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+
-      '<span id="syncMicMeterFill"></span></div>'+
+      '<span id="syncMicMeterFill"></span><span class="mic-meter-peak" id="syncMicMeterPeak" aria-hidden="true" hidden></span></div>'+
       '<p id="syncMicMeterText" role="status">מד העוצמה כבוי. בדוק עוצמה לפני ההקלטה, כשהשיר מתנגן בקול ברור.</p>';
     afterBtn.parentNode.insertBefore(box,afterBtn.nextSibling);
     el("syncMicPreview").addEventListener("click",toggleMicPreview);
@@ -8680,6 +8701,8 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
     rows.forEach(function(row,i){
       var m=marks[i];
       row.setAttribute("data-song",m.songId);
+      row.setAttribute("data-line",String(m.idx));
+      if(m.t!=null)row.setAttribute("data-time",String(m.t));
       if(seen[m.songId])return;
       seen[m.songId]=1;
       var prev=row.previousElementSibling;
@@ -8882,6 +8905,235 @@ button,a.mood-btn,.menu-row,.seg button{min-height:44px}
 
   ensureMarksJump(); ensureLibraryArtist();
   setInterval(function(){ensureMarksJump();ensureLibraryArtist();},800);
+})();
+</script>
+
+<style id="renovation7Style">
+.mic-meter-track{position:relative}
+.mic-meter-peak{position:absolute;top:-3px;bottom:-3px;width:4px;border-radius:999px;background:var(--reno-ink,#eef3ef);box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.mic-meter-peak[hidden]{display:none}
+.marks-cluster-jump,.notes-cluster-jump{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:4px 0 8px;scrollbar-width:thin}
+.marks-cluster-chip,.notes-cluster-chip{flex:0 0 auto;min-height:44px;border-radius:999px;border:1px solid var(--reno-line,#33514a);background:transparent;color:var(--reno-ink,#eef3ef);font:inherit;font-weight:700;cursor:pointer;padding:7px 13px;white-space:nowrap}
+.marks-cluster-chip:focus-visible,.notes-cluster-chip:focus-visible,.reco-artist:focus-visible,.continue-artist:focus-visible,.queue-artist:focus-visible{outline:3px solid var(--reno-gold,#c9a24b);outline-offset:2px}
+.reco-wrap,.continue-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.reco-wrap>.reco-card,.continue-wrap>.continue-card{flex:1;width:100%}
+.reco-artist,.continue-artist,.queue-artist{min-height:44px;border-radius:999px;border:1px solid var(--reno-line,#33514a);background:transparent;color:var(--reno-ink,#eef3ef);font:inherit;font-weight:700;cursor:pointer;padding:7px 13px;overflow-wrap:anywhere}
+</style>
+<script id="renovation7Script">
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+
+  /* ===== quick jump between bookmark clusters inside one song ===== */
+  function markClusters(marks){
+    var sorted=(marks||[]).slice().sort(function(a,b){return (a.idx||0)-(b.idx||0);});
+    var clusters=[],cur=null,prev=null;
+    sorted.forEach(function(m,pos){
+      var gapLine=prev?((m.idx||0)-(prev.idx||0)):0;
+      var gapTime=(prev&&m.t!=null&&prev.t!=null)?Math.abs(m.t-prev.t):0;
+      if(!cur||gapLine>8||gapTime>75){
+        cur={startIdx:m.idx||0,endIdx:m.idx||0,count:0,firstPos:pos,
+          startTime:(m.t!=null?m.t:null),endTime:(m.t!=null?m.t:null)};
+        clusters.push(cur);
+      }
+      cur.endIdx=m.idx||0; cur.count++;
+      if(m.t!=null)cur.endTime=m.t;
+      prev=m;
+    });
+    return clusters;
+  }
+  window.__markClusters=markClusters;
+  function clusterLabel(c){
+    var range=c.startIdx===c.endIdx?("שורה "+(c.startIdx+1)):
+      ("שורות "+(c.startIdx+1)+"–"+(c.endIdx+1));
+    return range+" · "+c.count+" סימונים";
+  }
+  window.__clusterLabel=clusterLabel;
+  function jumpToRow(row){
+    if(!row)return;
+    row.setAttribute("tabindex","-1");
+    row.scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(function(){row.focus({preventScroll:true});},350);
+  }
+  var clusterSig="";
+  function ensureSongClusterJumps(){
+    var list=el("marksList");
+    if(list){
+      var heads=list.querySelectorAll(".marks-group");
+      var sigParts=[];
+      heads.forEach(function(head){
+        if(head.hidden)return;
+        var rows=[],node=head.nextElementSibling;
+        while(node&&!node.classList.contains("marks-group")){
+          if(node.classList.contains("marks-row")&&!node.hidden)rows.push(node);
+          node=node.nextElementSibling;
+        }
+        var marks=rows.map(function(r){
+          return {idx:parseInt(r.getAttribute("data-line"),10)||0,
+            t:r.getAttribute("data-time")==null?null:parseFloat(r.getAttribute("data-time"))};
+        });
+        var clusters=markClusters(marks);
+        sigParts.push(head.getAttribute("data-song")+":"+clusters.map(function(c){
+          return c.startIdx+"-"+c.endIdx+"x"+c.count;}).join(","));
+        var bar=head.nextElementSibling;
+        var hasBar=bar&&bar.classList.contains("marks-cluster-jump");
+        if(clusters.length<2){
+          if(hasBar)bar.remove();
+          return;
+        }
+        var sig=clusters.map(function(c){return c.startIdx+"-"+c.endIdx+"x"+c.count;}).join(",");
+        if(hasBar&&bar.getAttribute("data-sig")===sig)return;
+        if(!hasBar){
+          bar=document.createElement("div");
+          bar.className="marks-cluster-jump";
+          bar.setAttribute("role","group");
+          bar.setAttribute("aria-label","מעבר מהיר בין קבוצות סימונים בתוך השיר");
+          head.parentNode.insertBefore(bar,head.nextSibling);
+        }
+        bar.setAttribute("data-sig",sig);
+        bar.innerHTML="";
+        clusters.forEach(function(c){
+          var b=document.createElement("button");
+          b.type="button"; b.className="marks-cluster-chip";
+          b.textContent=clusterLabel(c);
+          b.setAttribute("aria-label","עבור בתוך השיר ל"+clusterLabel(c));
+          b.addEventListener("click",function(){
+            var target=null;
+            rows.forEach(function(r){
+              if(!target&&(parseInt(r.getAttribute("data-line"),10)||0)===c.startIdx)target=r;
+            });
+            jumpToRow(target||rows[c.firstPos]);
+          });
+          bar.appendChild(b);
+        });
+      });
+      clusterSig=sigParts.join("|");
+    }
+    /* same quick jump inside the current song notes dialog */
+    var notesList=el("notesList"),dlg=el("notesDialog");
+    if(notesList&&dlg){
+      var btns=Array.prototype.slice.call(notesList.querySelectorAll("button"));
+      var nmarks=btns.map(function(b){
+        var m=/שורה\s+(\d+)/.exec(b.textContent||"");
+        return {idx:m?parseInt(m[1],10)-1:0,t:null};
+      });
+      var nclusters=markClusters(nmarks);
+      var nbar=el("notesClusterJump");
+      if(nclusters.length<2){
+        if(nbar)nbar.remove();
+      }else{
+        var nsig=nclusters.map(function(c){return c.startIdx+"-"+c.endIdx+"x"+c.count;}).join(",");
+        if(!nbar){
+          nbar=document.createElement("div");
+          nbar.className="notes-cluster-jump"; nbar.id="notesClusterJump";
+          nbar.setAttribute("role","group");
+          nbar.setAttribute("aria-label","מעבר מהיר בין קבוצות סימונים בתוך השיר");
+          notesList.parentNode.insertBefore(nbar,notesList);
+        }
+        if(nbar.getAttribute("data-sig")!==nsig){
+          nbar.setAttribute("data-sig",nsig);
+          nbar.innerHTML="";
+          nclusters.forEach(function(c){
+            var b=document.createElement("button");
+            b.type="button"; b.className="notes-cluster-chip";
+            b.textContent=clusterLabel(c);
+            b.setAttribute("aria-label","עבור בתוך השיר ל"+clusterLabel(c));
+            b.addEventListener("click",function(){
+              var target=btns[c.firstPos];
+              if(!target)return;
+              target.scrollIntoView({behavior:"smooth",block:"center"});
+              setTimeout(function(){target.focus({preventScroll:true});},350);
+            });
+            nbar.appendChild(b);
+          });
+        }
+      }
+    }
+  }
+  window.__ensureSongClusterJumps=ensureSongClusterJumps;
+
+  /* ===== artist page from queue and recommendations ===== */
+  function recoArtistName(title,desc,why){
+    var t=String(title||"").trim();
+    if(typeof window.__artistFromQuery==="function"){
+      var a=window.__artistFromQuery(t+" "+String(desc||"")+" "+String(why||""));
+      if(a&&a.known&&a.name)return a.name;
+    }
+    if(typeof window.__libraryArtistName==="function"){
+      var fromLib=window.__libraryArtistName(t,"");
+      if(fromLib)return fromLib;
+    }
+    var mix=/^מיקס\s+(.+)$/.exec(t);
+    if(mix)return mix[1].trim();
+    return "";
+  }
+  window.__recoArtistName=recoArtistName;
+  function artistBtn(artist,cls){
+    var b=document.createElement("button");
+    b.type="button"; b.className=cls;
+    b.textContent="דף זמר: "+artist;
+    b.setAttribute("data-artist",artist);
+    b.setAttribute("aria-label","פתח דף זמר של "+artist);
+    b.addEventListener("click",function(){
+      if(window.openArtistPage)window.openArtistPage(artist);
+      else if(window.toast)toast("דף הזמר עוד נטען — נסה שוב בעוד רגע");
+    });
+    return b;
+  }
+  function wrapWithArtist(card,artist,wrapCls,btnCls){
+    if(!card||!artist)return;
+    var parent=card.parentNode;
+    if(parent&&parent.classList.contains(wrapCls)){
+      if(!parent.querySelector("."+btnCls))parent.appendChild(artistBtn(artist,btnCls));
+      return;
+    }
+    var wrap=document.createElement("div");
+    wrap.className=wrapCls;
+    parent.insertBefore(wrap,card);
+    wrap.appendChild(card);
+    wrap.appendChild(artistBtn(artist,btnCls));
+  }
+  function ensureQueueRecoArtist(){
+    /* queue rows: playlist is the queue */
+    var queue=el("playlistList");
+    if(queue){
+      queue.querySelectorAll(".lib-item").forEach(function(row){
+        if(row.querySelector(".lib-artist,.queue-artist"))return;
+        var titleEl=row.querySelector(".lib-text b")||row.querySelector("b");
+        var subEl=row.querySelector(".lib-text small")||row.querySelector("small");
+        var artist=(typeof window.__libraryArtistName==="function")?
+          window.__libraryArtistName(titleEl?titleEl.textContent:"",subEl?subEl.textContent:""):"";
+        if(artist)row.appendChild(artistBtn(artist,"queue-artist"));
+      });
+    }
+    /* recommendations */
+    var grid=el("recoGrid");
+    if(grid){
+      grid.querySelectorAll(".reco-card").forEach(function(card){
+        var titleEl=card.querySelector("b");
+        var descEl=card.querySelector("small");
+        var whyEl=card.querySelector(".why");
+        var artist=recoArtistName(
+          titleEl?titleEl.textContent:"",
+          descEl?descEl.textContent:"",
+          whyEl?whyEl.textContent:"");
+        wrapWithArtist(card,artist,"reco-wrap","reco-artist");
+      });
+    }
+    /* continue listening rail */
+    var rail=el("continueRail");
+    if(rail){
+      rail.querySelectorAll(".continue-card").forEach(function(card){
+        var titleEl=card.querySelector(".continue-title");
+        var artist=recoArtistName(titleEl?titleEl.textContent:"","","");
+        wrapWithArtist(card,artist,"continue-wrap","continue-artist");
+      });
+    }
+  }
+  window.__ensureQueueRecoArtist=ensureQueueRecoArtist;
+
+  ensureSongClusterJumps(); ensureQueueRecoArtist();
+  setInterval(function(){ensureSongClusterJumps();ensureQueueRecoArtist();},800);
 })();
 </script>
 </body>

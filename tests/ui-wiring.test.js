@@ -255,6 +255,59 @@ for(const f of ['index.html','audio.html']){
 }
 
 
+
+// renovation 7: mic meter peak hold, quick jump between bookmark
+// clusters inside one song, artist page from queue and recommendations
+for(const f of ['index.html','audio.html']){
+  const s=fs.readFileSync(f,'utf8');
+  assert(s.includes('renovation7Script')&&s.includes('renovation7Style'),f+': renovation7 present');
+  assert(s.includes('syncMicMeterPeak')&&s.includes('mic-meter-peak')&&s.includes('שיא אחרון'),f+': meter peak marker and label');
+  assert(s.includes('__micPeakNext')&&s.includes('aria-valuetext'),f+': peak hold logic and accessible value');
+  assert(s.includes('__markClusters')&&s.includes('marks-cluster-jump')&&s.includes('notes-cluster-jump'),f+': in-song cluster jumps');
+  assert(s.includes('מעבר מהיר בין קבוצות סימונים בתוך השיר'),f+': in-song jump label');
+  assert(s.includes('data-line')&&s.includes('clusterLabel'),f+': cluster rows carry line index');
+  assert(s.includes('__ensureQueueRecoArtist')&&s.includes('queue-artist')&&s.includes('reco-artist'),f+': artist from queue and recommendations');
+  assert(s.includes('recoGrid')&&s.includes('continueRail')&&s.includes('playlistList'),f+': queue, recommendations and continue rail covered');
+  assert(s.includes('__recoArtistName'),f+': recommendation artist logic');
+}
+{
+  const s=fs.readFileSync('index.html','utf8');
+  function section(from,to){
+    const a=s.indexOf(from),b=s.indexOf(to,a);
+    assert(a>=0&&b>a,'section '+from);
+    return s.slice(a,b);
+  }
+  eval(section('function micPeakNext','window.__micPeakNext'));
+  assert.strictEqual(micPeakNext(40,70,0),70,'peak rises to new level');
+  assert.strictEqual(micPeakNext(70,30,500),70,'peak holds briefly');
+  assert.strictEqual(micPeakNext(70,30,2000),68,'peak decays slowly after hold');
+  assert.strictEqual(micPeakNext(32,30,5000),30,'peak never below current level');
+  eval(section('function markClusters','window.__markClusters'));
+  const clusters=markClusters([
+    {idx:0,t:10},{idx:2,t:20},{idx:4,t:30},
+    {idx:30,t:200},{idx:33,t:215},
+    {idx:60,t:400},
+  ]);
+  assert.strictEqual(clusters.length,3,'marks split into in-song clusters');
+  assert.strictEqual(clusters[0].count,3,'first cluster count');
+  assert.strictEqual(clusters[1].startIdx,30,'second cluster starts after gap');
+  assert.strictEqual(clusters[2].firstPos,5,'third cluster position');
+  assert.strictEqual(markClusters([{idx:1},{idx:3}]).length,1,'close marks stay one cluster');
+  global.window.__artistFromQuery=function(q){
+    return q.includes('פיירוז')?{name:'פיירוז',known:true}:null;
+  };
+  global.window.__libraryArtistName=function(title){
+    const parts=String(title||'').split(' — ');
+    return parts.length>1?parts[parts.length-1].trim():'';
+  };
+  eval(section('function recoArtistName','window.__recoArtistName'));
+  assert.strictEqual(recoArtistName('מיקס בוקר של פיירוז','פיירוז ומשפחת רחבאני','מהגדולים'),'פיירוז','reco known artist');
+  assert.strictEqual(recoArtistName('חכאית גרמי — פריד אלאטרש','שורת הפתיחה','מהקטלוג'),'פריד אלאטרש','reco catalog artist from title');
+  assert.strictEqual(recoArtistName('מיקס טרב קלאסי','','מהגדולים'),'טרב קלאסי','reco mix fallback');
+  assert.strictEqual(recoArtistName('שיר בלי זמר','',''),'', 'reco without artist gets no button');
+}
+
+
 const audio=fs.readFileSync('audio.html','utf8');
 for(const w of ['תמונה','תמונות','וידאו','סרטון']) assert(!audio.includes(w),'audio mentions '+w);
 assert(audio.includes('AUDIO_ONLY)?"":artistPhotoFor'),'audio catalog does not load singer images');
