@@ -3148,7 +3148,7 @@ function resultCard(title, sub, letter, badge, fn, opts){
   var metaLine = [opts.channel, fmtViews(opts.views)].filter(Boolean).join(" · ");
   var mEl = main.querySelector(".m");
   if(metaLine){ mEl.textContent = metaLine; } else { mEl.remove(); }
-  main.addEventListener("click", fn);
+  main.addEventListener("click", function(e){ if(typeof autoTimer!=="undefined") clearTimeout(autoTimer); if(typeof hideSuggest==="function") hideSuggest(); var _q=$("q"); if(_q&&document.activeElement===_q)_q.blur(); fn(e); });
   if(opts.item){
     var acts=document.createElement("span"); acts.className="result-actions";
     var add=document.createElement("button"); add.type="button"; add.className="result-act";
@@ -3360,6 +3360,7 @@ function renderResultFilters(state){
 }
 function renderLiveResults(state){
   if(state.seq !== liveSeq) return;
+  if(window.__pressingResult){ window.__pendingLiveRender=state; return; }
   var box = $("liveResults") || $("results");
   rankResults(state);
   renderResultFilters(state);
@@ -4215,8 +4216,11 @@ CHIPS.forEach(function(t){
 /* ============ Wire up ============ */
 $("q").addEventListener("input", onQueryInput);
 $("q").addEventListener("keydown", onQueryKey);
-$("q").addEventListener("focus", function(){ showSuggest(); });
+/* suggestions open while typing only: focusing search must not pop them over results the user is about to click */
 document.addEventListener("click", function(e){ if(!e.target.closest(".searchwrap")) hideSuggest(); });
+document.addEventListener("pointerdown", function(e){ if(e.target.closest && e.target.closest(".result-main")){ window.__pressingResult=true; clearTimeout(autoTimer); hideSuggest(); } }, true);
+document.addEventListener("pointerup", function(){ if(!window.__pressingResult) return; window.__pressingResult=false; var st=window.__pendingLiveRender; window.__pendingLiveRender=null; if(st) setTimeout(function(){ renderLiveResults(st); }, 350); }, true);
+document.addEventListener("pointercancel", function(){ window.__pressingResult=false; window.__pendingLiveRender=null; }, true);
 $("searchForm").addEventListener("submit", function(e){ e.preventDefault(); doSearch(); });
 $("tryResults").addEventListener("click", function(){ doSearch(); });
 $("copyArabic").addEventListener("click", function(){ copyText($("arabicQuery").textContent, this); });
